@@ -18,6 +18,9 @@ class ResolverTest {
     @Test fun twoLaneNhIs90() =
         assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(RoadFacts(RoadType.NH, 2, false, false)))
 
+    @Test fun threeLaneTwoWayNhIs90() =
+        assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(RoadFacts(RoadType.NH, 3, false, false)))
+
     @Test fun twoLaneShIs80() =
         assertEquals(Known(80, RoadClass.SH_OTHER), r.resolve(RoadFacts(RoadType.SH, 2, false, false)))
 

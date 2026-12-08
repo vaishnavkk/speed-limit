@@ -44,11 +44,13 @@ class LimitResolver(
         return known(cls)
     }
 
-    // 4+ lanes AND divided -> multi-lane class; 2 lanes or fewer -> other; anything else -> unknown
+    // 4+ lanes AND divided -> multi-lane class.
+    // 3 lanes or fewer can never be a four-lane divided road, so it is the "other" class.
+    // 4+ lanes without a confirmed divider stays unknown (OSM may draw a divided road as one way).
     private fun laneClass(f: RoadFacts, multi: RoadClass, other: RoadClass): RoadClass? = when {
         f.totalLanes == null || f.divided == null -> null
         f.totalLanes >= 4 && f.divided -> multi
-        f.totalLanes <= 2 -> other
+        f.totalLanes < 4 -> other
         else -> null
     }
 

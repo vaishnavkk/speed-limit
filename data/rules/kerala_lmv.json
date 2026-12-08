@@ -1,0 +1,21 @@
+{
+  "jurisdiction": "Kerala",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "sources": [
+    { "title": "Kerala Transport Dept order, effective 2023-07-01", "url": null,
+      "status": "from news reports; primary PDF not yet checked" },
+    { "title": "Kerala Transport Dept gazette, May 2024 (NH six-lane revision)", "url": null,
+      "status": "from news report; primary PDF not yet checked" }
+  ],
+  "limits": {
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 90,
+    "MC_ROAD": 90,
+    "SH_4_LANE": 90,
+    "SH_OTHER": 80,
+    "MDR": 80,
+    "OTHER": 70,
+    "URBAN": 50
+  }
+}

@@ -21,8 +21,11 @@ class ResolverTest {
     @Test fun twoLaneShIs80() =
         assertEquals(Known(80, RoadClass.SH_OTHER), r.resolve(RoadFacts(RoadType.SH, 2, false, false)))
 
-    @Test fun urbanIs50() =
-        assertEquals(Known(50, RoadClass.URBAN), r.resolve(RoadFacts(RoadType.NH, 4, true, true)))
+    @Test fun urbanOtherRoadIs50() =
+        assertEquals(Known(50, RoadClass.URBAN), r.resolve(RoadFacts(RoadType.OTHER, 2, false, true)))
+
+    @Test fun nhInsideCityLimitsIsUnknown() =
+        assertIs<Unknown>(r.resolve(RoadFacts(RoadType.NH, 4, true, true)))
 
     @Test fun unknownLanesGivesUnknown() =
         assertIs<Unknown>(r.resolve(RoadFacts(RoadType.NH, null, true, false)))

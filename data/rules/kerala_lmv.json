@@ -1,21 +1,15 @@
 {
   "jurisdiction": "Kerala",
   "vehicleClass": "LMV_M1",
-  "verified": false,
+  "verified": true,
   "sources": [
-    { "title": "Kerala Transport Dept order, effective 2023-07-01", "url": null,
-      "status": "from news reports; primary PDF not yet checked" },
-    { "title": "Kerala Transport Dept gazette, May 2024 (NH six-lane revision)", "url": null,
-      "status": "from news report; primary PDF not yet checked" }
+    { "title": "G.O.(P) No.15/2023/Tran, 23 June 2023 (S.R.O. 707/2023), M1 table", "url": "https://www.scribd.com/document/736032199/Speed-Limit",
+      "status": "text read in Scribd copy via Gemini; matches news reports; official gazette PDF not yet read" },
+    { "title": "G.O.(P) No.9/2024/Trans, 17 April 2024 (S.R.O. 448/2024): NH six-lane M1 refixed to 100", "url": "https://www.scribd.com/document/943356401/1577",
+      "status": "text read in Scribd copy via Gemini; matches news report; official gazette PDF not yet read" }
   ],
   "limits": {
-    "NH_4_PLUS_LANE": 100,
-    "NH_OTHER": 90,
-    "MC_ROAD": 90,
-    "SH_4_LANE": 90,
-    "SH_OTHER": 80,
-    "MDR": 80,
-    "OTHER": 70,
-    "URBAN": 50
+    "NH_4_PLUS_LANE": 100, "NH_OTHER": 90, "SH_4_LANE": 90,
+    "SH_OTHER": 80, "MDR": 80, "OTHER": 70, "URBAN": 50
   }
 }

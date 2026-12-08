@@ -1,10 +1,8 @@
 package com.speedlimit.core
 
-enum class RoadType { NH, SH, MC_ROAD, MDR, OTHER, UNKNOWN }
+enum class RoadType { NH, SH, MDR, OTHER, UNKNOWN }
 
-enum class RoadClass {
-    NH_4_PLUS_LANE, NH_OTHER, MC_ROAD, SH_4_LANE, SH_OTHER, MDR, OTHER, URBAN
-}
+enum class RoadClass { NH_4_PLUS_LANE, NH_OTHER, SH_4_LANE, SH_OTHER, MDR, OTHER, URBAN }
 
 /** null means "not known". The resolver never guesses a null. */
 data class RoadFacts(
@@ -29,14 +27,15 @@ class LimitResolver(
 
         when (f.inUrbanLimits) {
             null -> return Resolution.Unknown("urban status unknown")
-            true -> return known(RoadClass.URBAN)
+            true -> return if (f.type == RoadType.NH || f.type == RoadType.SH)
+                Resolution.Unknown("order does not say whether NH/SH inside city limits is 50")
+            else known(RoadClass.URBAN)
             false -> Unit
         }
 
         val cls = when (f.type) {
             RoadType.NH -> laneClass(f, RoadClass.NH_4_PLUS_LANE, RoadClass.NH_OTHER)
             RoadType.SH -> laneClass(f, RoadClass.SH_4_LANE, RoadClass.SH_OTHER)
-            RoadType.MC_ROAD -> RoadClass.MC_ROAD
             RoadType.MDR -> RoadClass.MDR
             RoadType.OTHER -> RoadClass.OTHER
             RoadType.UNKNOWN -> null

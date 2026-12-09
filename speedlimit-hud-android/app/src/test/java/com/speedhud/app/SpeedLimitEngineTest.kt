@@ -34,36 +34,42 @@ class SpeedLimitEngineTest {
     }
 
     @Test
-    fun keralaDividedSixAndFourLaneNhCarIs100() {
+    fun keralaDividedSixAndFourLaneNhCarIs100With5PercentTolerance() {
         val sixLane = OsmRoadContext(
             roadName = "NH 66",
             roadRef = "NH 66",
+            highwayTag = "trunk",
             roadType = RoadType.NH,
             totalLanes = 6,
             isDivided = true,
         )
-        val sixRes = engine.resolve(sixLane, StateCode.KL, VehicleClass.M1_CAR)
+        val sixRes = engine.resolve(sixLane, StateCode.KL, VehicleClass.M1_CAR, useToleranceBuffer = true)
         assertEquals(100, sixRes.limitKmh)
+        assertEquals(105, sixRes.alertThresholdKmh)
+        assertFalse(sixRes.isSpecialZone)
         assertEquals(RoadCategory.NH_SIX_LANE_DIVIDED, sixRes.roadCategory)
 
         val fourLane = sixLane.copy(totalLanes = 4)
-        val fourRes = engine.resolve(fourLane, StateCode.KL, VehicleClass.M1_CAR)
+        val fourRes = engine.resolve(fourLane, StateCode.KL, VehicleClass.M1_CAR, useToleranceBuffer = false)
         assertEquals(100, fourRes.limitKmh)
+        assertEquals(100, fourRes.alertThresholdKmh)
         assertEquals(RoadCategory.NH_FOUR_LANE_DIVIDED, fourRes.roadCategory)
         assertTrue(fourRes.isConfirmedGeometry)
     }
 
     @Test
-    fun keralaUndividedNhCarIs90() {
+    fun keralaUndividedNhCarIs90AndAlertThresholdIs94() {
         val road = OsmRoadContext(
             roadName = "NH 183",
             roadRef = "NH 183",
+            highwayTag = "trunk",
             roadType = RoadType.NH,
             totalLanes = 2,
             isDivided = false,
         )
-        val result = engine.resolve(road, StateCode.KL, VehicleClass.M1_CAR)
+        val result = engine.resolve(road, StateCode.KL, VehicleClass.M1_CAR, useToleranceBuffer = true)
         assertEquals(90, result.limitKmh)
+        assertEquals(94, result.alertThresholdKmh)
         assertEquals(RoadCategory.NH_OTHER, result.roadCategory)
     }
 
@@ -72,6 +78,7 @@ class SpeedLimitEngineTest {
         val road = OsmRoadContext(
             roadName = "NH Bypass",
             roadRef = "NH 85",
+            highwayTag = "trunk",
             roadType = RoadType.NH,
             totalLanes = 4,
             isDivided = false,
@@ -86,12 +93,14 @@ class SpeedLimitEngineTest {
         val mcRoad = OsmRoadContext(
             roadName = "MC Road",
             roadRef = "SH 1",
+            highwayTag = "primary",
             roadType = RoadType.SH,
             totalLanes = 2,
             isDivided = false,
         )
-        val result = engine.resolve(mcRoad, StateCode.KL, VehicleClass.M1_CAR)
+        val result = engine.resolve(mcRoad, StateCode.KL, VehicleClass.M1_CAR, useToleranceBuffer = true)
         assertEquals(80, result.limitKmh)
+        assertEquals(84, result.alertThresholdKmh)
         assertEquals(RoadCategory.SH_OTHER_OR_MDR, result.roadCategory)
     }
 
@@ -100,6 +109,7 @@ class SpeedLimitEngineTest {
         val dividedSh = OsmRoadContext(
             roadName = "SH 1 (Four-Lane Divided Stretch)",
             roadRef = "SH 1",
+            highwayTag = "primary",
             roadType = RoadType.SH,
             totalLanes = 4,
             isDivided = true,
@@ -110,13 +120,22 @@ class SpeedLimitEngineTest {
     }
 
     @Test
+    fun keralaMdrSecondaryAndOtherRoadsResolveCorrectly() {
+        val mdr = OsmRoadContext(highwayTag = "secondary", roadType = RoadType.MDR)
+        assertEquals(80, engine.resolve(mdr, StateCode.KL, VehicleClass.M1_CAR).limitKmh)
+
+        val tertiary = OsmRoadContext(highwayTag = "tertiary", roadType = RoadType.OTHER)
+        assertEquals(70, engine.resolve(tertiary, StateCode.KL, VehicleClass.M1_CAR).limitKmh)
+    }
+
+    @Test
     fun keralaAllVehicleClassesMatchOfficialTable() {
-        val nh6 = OsmRoadContext(roadType = RoadType.NH, totalLanes = 6, isDivided = true)
-        val nh2 = OsmRoadContext(roadType = RoadType.NH, totalLanes = 2, isDivided = false)
-        val sh4 = OsmRoadContext(roadType = RoadType.SH, totalLanes = 4, isDivided = true)
-        val sh2 = OsmRoadContext(roadType = RoadType.SH, totalLanes = 2, isDivided = false)
-        val other = OsmRoadContext(roadType = RoadType.OTHER)
-        val city = OsmRoadContext(roadType = RoadType.OTHER, isMunicipalLimit = true)
+        val nh6 = OsmRoadContext(highwayTag = "trunk", roadType = RoadType.NH, totalLanes = 6, isDivided = true)
+        val nh2 = OsmRoadContext(highwayTag = "trunk", roadType = RoadType.NH, totalLanes = 2, isDivided = false)
+        val sh4 = OsmRoadContext(highwayTag = "primary", roadType = RoadType.SH, totalLanes = 4, isDivided = true)
+        val sh2 = OsmRoadContext(highwayTag = "primary", roadType = RoadType.SH, totalLanes = 2, isDivided = false)
+        val other = OsmRoadContext(highwayTag = "unclassified", roadType = RoadType.OTHER)
+        val city = OsmRoadContext(highwayTag = "tertiary", roadType = RoadType.OTHER, isMunicipalLimit = true)
 
         assertEquals(90, engine.resolve(nh6, StateCode.KL, VehicleClass.M2_M3_BUS).limitKmh)
         assertEquals(85, engine.resolve(nh2, StateCode.KL, VehicleClass.M2_M3_BUS).limitKmh)
@@ -139,28 +158,47 @@ class SpeedLimitEngineTest {
     }
 
     @Test
-    fun schoolAndHospitalZonesAre25Kmh() {
-        val schoolRoad = OsmRoadContext(roadType = RoadType.SH, totalLanes = 2, nearSchool = true)
-        val hospitalRoad = OsmRoadContext(roadType = RoadType.NH, totalLanes = 4, isDivided = true, nearHospital = true)
+    fun schoolAndHospitalZonesHaveTopPriorityAndExact25Threshold() {
+        val schoolRoad = OsmRoadContext(
+            highwayTag = "primary",
+            roadType = RoadType.SH,
+            totalLanes = 2,
+            nearSchool = true,
+            cityName = "Chennai",
+            postedMaxSpeedKmh = 60,
+        )
+        val hospitalRoad = OsmRoadContext(
+            highwayTag = "trunk",
+            roadType = RoadType.NH,
+            totalLanes = 4,
+            isDivided = true,
+            nearHospital = true,
+        )
 
-        val schoolRes = engine.resolve(schoolRoad, StateCode.KL, VehicleClass.M1_CAR)
+        val schoolRes = engine.resolve(schoolRoad, StateCode.KL, VehicleClass.M1_CAR, useToleranceBuffer = true)
         assertEquals(25, schoolRes.limitKmh)
+        assertEquals(25, schoolRes.alertThresholdKmh)
+        assertTrue(schoolRes.isSpecialZone)
         assertEquals(RoadCategory.SCHOOL_ZONE, schoolRes.roadCategory)
 
-        val hospitalRes = engine.resolve(hospitalRoad, StateCode.KL, VehicleClass.M1_CAR)
+        val hospitalRes = engine.resolve(hospitalRoad, StateCode.KL, VehicleClass.M1_CAR, useToleranceBuffer = true)
         assertEquals(25, hospitalRes.limitKmh)
+        assertEquals(25, hospitalRes.alertThresholdKmh)
+        assertTrue(hospitalRes.isSpecialZone)
         assertEquals(RoadCategory.HOSPITAL_ZONE, hospitalRes.roadCategory)
     }
 
     @Test
-    fun tamilNaduRulesMatchMorthAndStateLimits() {
-        val nh4 = OsmRoadContext(roadType = RoadType.NH, totalLanes = 4, isDivided = true)
-        val nh2 = OsmRoadContext(roadType = RoadType.NH, totalLanes = 2, isDivided = false)
-        val sh4 = OsmRoadContext(roadType = RoadType.SH, totalLanes = 4, isDivided = true)
-        val sh2 = OsmRoadContext(roadType = RoadType.SH, totalLanes = 2, isDivided = false)
-        val city = OsmRoadContext(roadType = RoadType.OTHER, isMunicipalLimit = true)
+    fun tamilNaduRulesHaveZeroToleranceAndMatchMorthLimits() {
+        val nh4 = OsmRoadContext(highwayTag = "trunk", roadType = RoadType.NH, totalLanes = 4, isDivided = true)
+        val nh2 = OsmRoadContext(highwayTag = "trunk", roadType = RoadType.NH, totalLanes = 2, isDivided = false)
+        val sh4 = OsmRoadContext(highwayTag = "primary", roadType = RoadType.SH, totalLanes = 4, isDivided = true)
+        val sh2 = OsmRoadContext(highwayTag = "primary", roadType = RoadType.SH, totalLanes = 2, isDivided = false)
+        val city = OsmRoadContext(highwayTag = "tertiary", roadType = RoadType.OTHER, isMunicipalLimit = true)
 
-        assertEquals(100, engine.resolve(nh4, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+        val nh4Res = engine.resolve(nh4, StateCode.TN, VehicleClass.M1_CAR, useToleranceBuffer = true)
+        assertEquals(100, nh4Res.limitKmh)
+        assertEquals(100, nh4Res.alertThresholdKmh)
         assertEquals(70, engine.resolve(nh2, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
         assertEquals(100, engine.resolve(sh4, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
         assertEquals(70, engine.resolve(sh2, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
@@ -180,17 +218,27 @@ class SpeedLimitEngineTest {
 
     @Test
     fun chennaiAndTirunelveliCityOverridesApplyCorrectly() {
-        val arterial = OsmRoadContext(roadType = RoadType.OTHER, isMunicipalLimit = true, cityName = "Chennai")
+        val arterial = OsmRoadContext(
+            highwayTag = "primary",
+            roadType = RoadType.SH,
+            isMunicipalLimit = true,
+            cityName = "Chennai",
+        )
         assertEquals(60, engine.resolve(arterial, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
         assertEquals(50, engine.resolve(arterial, StateCode.TN, VehicleClass.M2_M3_BUS).limitKmh)
         assertEquals(50, engine.resolve(arterial, StateCode.TN, VehicleClass.N_GOODS).limitKmh)
         assertEquals(50, engine.resolve(arterial, StateCode.TN, VehicleClass.TWO_WHEELER).limitKmh)
         assertEquals(40, engine.resolve(arterial, StateCode.TN, VehicleClass.THREE_WHEELER).limitKmh)
 
-        val chennaiResidential = arterial.copy(isResidential = true)
+        val chennaiResidential = arterial.copy(highwayTag = "residential", isResidential = true)
         assertEquals(30, engine.resolve(chennaiResidential, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
 
-        val tirunelveliRoad = OsmRoadContext(roadType = RoadType.OTHER, isMunicipalLimit = true, cityName = "Tirunelveli")
+        val tirunelveliRoad = OsmRoadContext(
+            highwayTag = "secondary",
+            roadType = RoadType.MDR,
+            isMunicipalLimit = true,
+            cityName = "Tirunelveli",
+        )
         VehicleClass.entries.forEach { vc ->
             assertEquals(30, engine.resolve(tirunelveliRoad, StateCode.TN, vc).limitKmh)
         }
@@ -199,33 +247,40 @@ class SpeedLimitEngineTest {
     }
 
     @Test
-    fun lowerPostedMaxSpeedOverridesStatutoryLimit() {
-        val narrowBridge = OsmRoadContext(
-            roadName = "Narrow Bridge",
-            roadRef = "SH 1",
-            roadType = RoadType.SH,
-            totalLanes = 2,
-            isDivided = false,
-            postedMaxSpeedKmh = 30,
+    fun explicitMaxSpeedCappedByStatewideCapAndOutOfRangeIgnored() {
+        val posted110 = OsmRoadContext(
+            roadName = "Express Stretch",
+            roadRef = "NH 66",
+            highwayTag = "trunk",
+            roadType = RoadType.NH,
+            totalLanes = 4,
+            isDivided = true,
+            postedMaxSpeedKmh = 110,
         )
-        val result = engine.resolve(narrowBridge, StateCode.KL, VehicleClass.M1_CAR)
-        assertEquals(30, result.limitKmh)
-        assertTrue(result.isPostedOverride)
+        // KL M1_CAR statewideCap = 100, TWO_WHEELER statewideCap = 60
+        assertEquals(100, engine.resolve(posted110, StateCode.KL, VehicleClass.M1_CAR).limitKmh)
+        assertEquals(60, engine.resolve(posted110, StateCode.KL, VehicleClass.TWO_WHEELER).limitKmh)
+        // TN M1_CAR statewideCap = 120 -> 110 allowed
+        assertEquals(110, engine.resolve(posted110, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+
+        // Out of range (10 km/h < 15) ignored -> falls back to matrix (100 km/h)
+        val outOfRange = posted110.copy(postedMaxSpeedKmh = 10)
+        assertEquals(100, engine.resolve(outOfRange, StateCode.KL, VehicleClass.M1_CAR).limitKmh)
     }
 
     @Test
     fun unknownRoadReturnsNullLimitAndNeverOverspeeds() {
         val result = engine.resolve(null, StateCode.KL, VehicleClass.M1_CAR)
         assertNull(result.limitKmh)
+        assertNull(result.alertThresholdKmh)
         assertEquals(RoadCategory.UNKNOWN, result.roadCategory)
-        assertFalse(engine.isOverspeeding(currentSpeedKmh = 95, limitKmh = result.limitKmh, bufferKmh = 5))
+        assertFalse(engine.isOverspeeding(currentSpeedKmh = 95, alertThresholdKmh = result.alertThresholdKmh))
     }
 
     @Test
-    fun overspeedingRespectsBuffer() {
-        assertFalse(engine.isOverspeeding(currentSpeedKmh = 85, limitKmh = 80, bufferKmh = 5))
-        assertTrue(engine.isOverspeeding(currentSpeedKmh = 86, limitKmh = 80, bufferKmh = 5))
-        assertTrue(engine.isOverspeeding(currentSpeedKmh = 81, limitKmh = 80, bufferKmh = 0))
+    fun overspeedingUsesComputedAlertThreshold() {
+        assertFalse(engine.isOverspeeding(currentSpeedKmh = 84, alertThresholdKmh = 84))
+        assertTrue(engine.isOverspeeding(currentSpeedKmh = 85, alertThresholdKmh = 84))
     }
 
     @Test
@@ -248,7 +303,6 @@ class SpeedLimitEngineTest {
         assertTrue(query.contains("nwr(around:90,13.082700,80.270700)"))
         assertTrue(query.contains("is_in(13.082700,80.270700)->.a"))
 
-        // Crossing roads at intersection: N-S trunk NH 48 vs E-W residential cross street
         val overpassJson = """
             {
               "elements": [
@@ -311,7 +365,6 @@ class SpeedLimitEngineTest {
             }
         """.trimIndent()
 
-        // Heading North (bearing ~0 deg) should select NH 48 (N-S trunk), double 3 lanes -> 6, and detect TN + Chennai + school
         val northCtx = OverpassRoadLookupRepository.parseOverpassResponse(
             jsonBody = overpassJson,
             queryLat = 13.0827,
@@ -327,10 +380,8 @@ class SpeedLimitEngineTest {
         assertTrue(northCtx?.isMunicipalLimit == true)
         assertEquals("Chennai", northCtx?.cityName)
 
-        // School zone takes precedence: 25 km/h
         assertEquals(25, engine.resolve(northCtx, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
 
-        // Heading East (bearing ~90 deg) selects the E-W residential street (and residential oneway is NOT marked divided)
         val eastCtx = OverpassRoadLookupRepository.parseOverpassResponse(
             jsonBody = overpassJson,
             queryLat = 13.0827,

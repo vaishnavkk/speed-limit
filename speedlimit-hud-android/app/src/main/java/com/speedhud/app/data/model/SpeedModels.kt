@@ -113,6 +113,8 @@ data class OsmRoadContext(
 
 data class SpeedLimitResult(
     val limitKmh: Int?,
+    val alertThresholdKmh: Int?,
+    val isSpecialZone: Boolean = false,
     val state: StateCode,
     val vehicleClass: VehicleClass,
     val roadCategory: RoadCategory,
@@ -127,6 +129,8 @@ data class HudState(
     val isTracking: Boolean = false,
     val currentSpeedKmh: Int = 0,
     val speedLimitKmh: Int? = null,
+    val alertThresholdKmh: Int? = null,
+    val isSpecialZone: Boolean = false,
     val isOverspeeding: Boolean = false,
     val roadName: String = "Waiting for GPS...",
     val roadRef: String? = null,
@@ -134,7 +138,7 @@ data class HudState(
     val activeState: StateCode = StateCode.KL,
     val regionPreference: RegionPreference = RegionPreference.AUTO,
     val vehicleClass: VehicleClass = VehicleClass.M1_CAR,
-    val alertBufferKmh: Int = 5,
+    val useToleranceBuffer: Boolean = true,
     val hudMirrorMode: Boolean = false,
     val audioAlertEnabled: Boolean = true,
     val statusMessage: String = "Ready to start HUD",

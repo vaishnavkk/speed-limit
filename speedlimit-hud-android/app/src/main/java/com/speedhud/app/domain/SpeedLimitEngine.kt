@@ -9,7 +9,8 @@ import com.speedhud.app.data.model.SpeedLimitResult
 import com.speedhud.app.data.model.SpeedRulesConfig
 import com.speedhud.app.data.model.StateCode
 import com.speedhud.app.data.model.VehicleClass
-import com.speedhud.app.data.model.VehicleSpeedTable
+import java.util.Locale
+import kotlin.math.floor
 
 class SpeedLimitEngine(
     private val rulesConfig: SpeedRulesConfig,
@@ -51,91 +52,183 @@ class SpeedLimitEngine(
         state: StateCode,
         vehicleClass: VehicleClass,
         cityOverrideName: String? = road?.cityName,
+        useToleranceBuffer: Boolean = true,
     ): SpeedLimitResult {
-        if (road == null || road.roadType == RoadType.UNKNOWN) {
+        if (road == null) {
             return SpeedLimitResult(
                 limitKmh = null,
+                alertThresholdKmh = null,
+                isSpecialZone = false,
                 state = state,
                 vehicleClass = vehicleClass,
                 roadCategory = RoadCategory.UNKNOWN,
-                roadName = road?.roadName ?: "Unknown Road",
-                roadRef = road?.roadRef,
+                roadName = "Unknown Road",
+                roadRef = null,
+                reason = "Road context unavailable",
+                isPostedOverride = false,
+                isConfirmedGeometry = false,
+            )
+        }
+
+        val roadLabel = road.roadName ?: road.roadRef ?: "Current Road"
+
+        // 1. Special zones: school or hospital -> 25 km/h (alertThresholdKmh = 25, isSpecialZone = true)
+        if (road.nearSchool || road.nearHospital) {
+            val zoneLimit = if (road.nearSchool) {
+                rulesConfig.specialZones.schoolZoneKmh
+            } else {
+                rulesConfig.specialZones.hospitalZoneKmh
+            }
+            val category = if (road.nearSchool) RoadCategory.SCHOOL_ZONE else RoadCategory.HOSPITAL_ZONE
+            val zoneLabel = if (road.nearSchool) "School zone" else "Hospital zone"
+            return SpeedLimitResult(
+                limitKmh = zoneLimit,
+                alertThresholdKmh = zoneLimit,
+                isSpecialZone = true,
+                state = state,
+                vehicleClass = vehicleClass,
+                roadCategory = category,
+                roadName = roadLabel,
+                roadRef = road.roadRef,
+                reason = "$zoneLabel ($zoneLimit km/h)",
+                isPostedOverride = false,
+                isConfirmedGeometry = true,
+            )
+        }
+
+        val stateRules = rulesConfig.states[state.name]
+        val vehicleLimits = stateRules?.limits?.get(vehicleClass.name)
+            ?: error("Missing speed limits for ${state.name} / ${vehicleClass.name}")
+        val tolerancePercent = stateRules.tolerancePercent
+
+        // 2. cityOverrides match (use residentialKmh if highwayTag == "residential")
+        val matchedCity = findCityOverride(cityOverrideName)
+        if (matchedCity != null) {
+            val (cityKey, override) = matchedCity
+            val isRes = road.highwayTag.equals("residential", ignoreCase = true) || road.isResidential
+            val cityLimit = if (isRes) override.residentialKmh else override.limitFor(vehicleClass)
+            return SpeedLimitResult(
+                limitKmh = cityLimit,
+                alertThresholdKmh = computeAlertThreshold(cityLimit, useToleranceBuffer, tolerancePercent),
+                isSpecialZone = false,
+                state = state,
+                vehicleClass = vehicleClass,
+                roadCategory = RoadCategory.CITY_LIMIT,
+                roadName = roadLabel,
+                roadRef = road.roadRef,
+                reason = if (isRes) "$cityKey residential ($cityLimit km/h)" else "$cityKey city order ($cityLimit km/h)",
+                isPostedOverride = false,
+                isConfirmedGeometry = true,
+            )
+        }
+
+        // 3. explicitMaxSpeedKmh (if 15..120) -> minOf(explicitMaxSpeedKmh, vehicleLimits.statewideCap)
+        val explicitMax = road.postedMaxSpeedKmh?.takeIf { it in 15..120 }
+        if (explicitMax != null) {
+            val capped = minOf(explicitMax, vehicleLimits.statewideCap)
+            return SpeedLimitResult(
+                limitKmh = capped,
+                alertThresholdKmh = computeAlertThreshold(capped, useToleranceBuffer, tolerancePercent),
+                isSpecialZone = false,
+                state = state,
+                vehicleClass = vehicleClass,
+                roadCategory = classifyMatrix(road).first,
+                roadName = roadLabel,
+                roadRef = road.roadRef,
+                reason = "Posted maxspeed ($capped km/h)",
+                isPostedOverride = true,
+                isConfirmedGeometry = true,
+            )
+        }
+
+        // 4. isMunicipalLimit == true -> vehicleLimits.cityLimit
+        if (road.isMunicipalLimit) {
+            val cityLimit = vehicleLimits.cityLimit
+            return SpeedLimitResult(
+                limitKmh = cityLimit,
+                alertThresholdKmh = computeAlertThreshold(cityLimit, useToleranceBuffer, tolerancePercent),
+                isSpecialZone = false,
+                state = state,
+                vehicleClass = vehicleClass,
+                roadCategory = RoadCategory.CITY_LIMIT,
+                roadName = roadLabel,
+                roadRef = road.roadRef,
+                reason = "${state.displayName}: Municipal / City limit",
+                isPostedOverride = false,
+                isConfirmedGeometry = true,
+            )
+        }
+
+        // 5. Road classification matrix
+        if (road.roadType == RoadType.UNKNOWN && road.highwayTag == null && road.roadRef == null) {
+            return SpeedLimitResult(
+                limitKmh = null,
+                alertThresholdKmh = null,
+                isSpecialZone = false,
+                state = state,
+                vehicleClass = vehicleClass,
+                roadCategory = RoadCategory.UNKNOWN,
+                roadName = roadLabel,
+                roadRef = road.roadRef,
                 reason = "Road class unavailable",
                 isPostedOverride = false,
                 isConfirmedGeometry = false,
             )
         }
 
-        val stateRules = rulesConfig.states[state.name]
-        val table = stateRules?.limits?.get(vehicleClass.name)
-        val (category, confirmedGeometry) = classifyRoadCategory(road)
-        val matchedCityEntry = findCityOverride(cityOverrideName)
-
-        val zoneOrTableLimit = when {
-            category == RoadCategory.SCHOOL_ZONE -> rulesConfig.specialZones.schoolZoneKmh
-            category == RoadCategory.HOSPITAL_ZONE -> rulesConfig.specialZones.hospitalZoneKmh
-            matchedCityEntry != null -> {
-                val override = matchedCityEntry.second
-                if (road.isResidential) override.residentialKmh else override.limitFor(vehicleClass)
-            }
-            else -> table?.let { lookupCategoryLimit(it, category) }
-                ?: rulesConfig.specialZones.fallbackKmh
+        val (category, confirmedGeometry) = classifyMatrix(road)
+        val matrixLimit = when (category) {
+            RoadCategory.NH_SIX_LANE_DIVIDED -> vehicleLimits.nhSixLaneDivided
+            RoadCategory.NH_FOUR_LANE_DIVIDED -> vehicleLimits.nhFourLaneDivided
+            RoadCategory.NH_OTHER -> vehicleLimits.nhOther
+            RoadCategory.SH_FOUR_LANE_DIVIDED -> vehicleLimits.shFourLaneDivided
+            RoadCategory.SH_OTHER_OR_MDR -> vehicleLimits.shOtherOrMdr
+            RoadCategory.OTHER_ROAD -> vehicleLimits.otherRoad
+            else -> rulesConfig.specialZones.fallbackKmh
         }
 
-        val cappedLimit = if (table != null) {
-            minOf(zoneOrTableLimit, table.statewideCap)
-        } else {
-            zoneOrTableLimit
-        }
-
-        val posted = road.postedMaxSpeedKmh?.takeIf { it in 10..140 }
-        val usePostedOverride = posted != null && posted < cappedLimit
-        val effectiveLimit = if (usePostedOverride) posted else cappedLimit
-
-        val reason = when {
-            usePostedOverride -> "Local posted limit ($posted km/h) overrides ${category.displayName}"
-            category == RoadCategory.SCHOOL_ZONE -> "School zone limit (${effectiveLimit} km/h)"
-            category == RoadCategory.HOSPITAL_ZONE -> "Hospital zone limit (${effectiveLimit} km/h)"
-            matchedCityEntry != null -> if (road.isResidential) {
-                "${matchedCityEntry.first} residential zone (${effectiveLimit} km/h)"
-            } else {
-                "${matchedCityEntry.first} city order (${effectiveLimit} km/h)"
-            }
-            category == RoadCategory.SH_FOUR_LANE_DIVIDED -> "${state.displayName}: 4-lane divided SH"
-            category == RoadCategory.SH_OTHER_OR_MDR -> "${state.displayName}: Undivided SH / MDR"
-            category == RoadCategory.NH_SIX_LANE_DIVIDED -> "${state.displayName}: 6+ lane divided NH"
-            category == RoadCategory.NH_FOUR_LANE_DIVIDED -> "${state.displayName}: 4-lane divided NH"
-            category == RoadCategory.NH_OTHER -> "${state.displayName}: Other / undivided NH"
+        val reason = when (category) {
+            RoadCategory.NH_SIX_LANE_DIVIDED -> "${state.displayName}: 6+ lane divided NH"
+            RoadCategory.NH_FOUR_LANE_DIVIDED -> "${state.displayName}: 4-lane divided NH"
+            RoadCategory.NH_OTHER -> "${state.displayName}: Other / undivided NH"
+            RoadCategory.SH_FOUR_LANE_DIVIDED -> "${state.displayName}: 4-lane divided SH"
+            RoadCategory.SH_OTHER_OR_MDR -> "${state.displayName}: Undivided SH / MDR"
             else -> "${state.displayName}: ${category.displayName}"
         }
 
         return SpeedLimitResult(
-            limitKmh = effectiveLimit,
+            limitKmh = matrixLimit,
+            alertThresholdKmh = computeAlertThreshold(matrixLimit, useToleranceBuffer, tolerancePercent),
+            isSpecialZone = false,
             state = state,
             vehicleClass = vehicleClass,
-            roadCategory = if (matchedCityEntry != null &&
-                category != RoadCategory.SCHOOL_ZONE &&
-                category != RoadCategory.HOSPITAL_ZONE
-            ) {
-                RoadCategory.CITY_LIMIT
-            } else {
-                category
-            },
-            roadName = road.roadName ?: road.roadRef ?: category.displayName,
+            roadCategory = category,
+            roadName = roadLabel,
             roadRef = road.roadRef,
             reason = reason,
-            isPostedOverride = usePostedOverride,
+            isPostedOverride = false,
             isConfirmedGeometry = confirmedGeometry,
         )
     }
 
+    fun computeAlertThreshold(
+        limitKmh: Int,
+        useToleranceBuffer: Boolean,
+        tolerancePercent: Int,
+    ): Int {
+        return if (useToleranceBuffer && tolerancePercent > 0) {
+            floor(limitKmh * (1.0 + tolerancePercent / 100.0)).toInt()
+        } else {
+            limitKmh
+        }
+    }
+
     fun isOverspeeding(
         currentSpeedKmh: Int,
-        limitKmh: Int?,
-        bufferKmh: Int,
+        alertThresholdKmh: Int?,
     ): Boolean {
-        if (limitKmh == null) return false
-        return currentSpeedKmh > (limitKmh + bufferKmh.coerceAtLeast(0))
+        if (alertThresholdKmh == null) return false
+        return currentSpeedKmh > alertThresholdKmh
     }
 
     private fun findCityOverride(cityName: String?): Pair<String, CityOverrideRules>? {
@@ -146,45 +239,32 @@ class SpeedLimitEngine(
         return rulesConfig.cityOverrides[key]?.let { key to it }
     }
 
-    private fun lookupCategoryLimit(table: VehicleSpeedTable, category: RoadCategory): Int = when (category) {
-        RoadCategory.NH_SIX_LANE_DIVIDED -> table.nhSixLaneDivided
-        RoadCategory.NH_FOUR_LANE_DIVIDED -> table.nhFourLaneDivided
-        RoadCategory.NH_OTHER -> table.nhOther
-        RoadCategory.SH_FOUR_LANE_DIVIDED -> table.shFourLaneDivided
-        RoadCategory.SH_OTHER_OR_MDR -> table.shOtherOrMdr
-        RoadCategory.CITY_LIMIT -> table.cityLimit
-        RoadCategory.OTHER_ROAD -> table.otherRoad
-        RoadCategory.SCHOOL_ZONE -> rulesConfig.specialZones.schoolZoneKmh
-        RoadCategory.HOSPITAL_ZONE -> rulesConfig.specialZones.hospitalZoneKmh
-        RoadCategory.UNKNOWN -> rulesConfig.specialZones.fallbackKmh
-    }
-
     /**
-     * Maps OSM road metadata into statutory categories.
-     * Under Kerala G.O.(P) No. 15/2023/Tran, 90 km/h on a State Highway strictly requires
-     * a 4-lane divided carriageway; undivided SH 1 (MC Road) resolves to SH_OTHER_OR_MDR (80 km/h).
+     * Road classification matrix:
+     * - isNH: roadRef starts with NH OR highwayTag in trunk|motorway (unless ref starts with SH)
+     * - isSH: roadRef starts with SH OR highwayTag == "primary"
+     * - isMDR: highwayTag == "secondary"
      */
-    private fun classifyRoadCategory(road: OsmRoadContext): Pair<RoadCategory, Boolean> {
-        if (road.nearSchool) return RoadCategory.SCHOOL_ZONE to true
-        if (road.nearHospital) return RoadCategory.HOSPITAL_ZONE to true
-        if (road.isMunicipalLimit || road.isResidential) return RoadCategory.CITY_LIMIT to true
-
-        val lanesKnown = road.totalLanes != null
+    private fun classifyMatrix(road: OsmRoadContext): Pair<RoadCategory, Boolean> {
+        val refUpper = road.roadRef?.trim()?.uppercase(Locale.US).orEmpty()
+        val highway = road.highwayTag?.lowercase(Locale.US)
         val lanes = road.totalLanes ?: 0
+        val lanesKnown = road.totalLanes != null
 
-        return when (road.roadType) {
-            RoadType.NH -> when {
-                lanes >= 6 && road.isDivided -> RoadCategory.NH_SIX_LANE_DIVIDED to true
-                lanes >= 4 && road.isDivided -> RoadCategory.NH_FOUR_LANE_DIVIDED to true
-                else -> RoadCategory.NH_OTHER to lanesKnown
-            }
-            RoadType.SH -> when {
-                lanes >= 4 && road.isDivided -> RoadCategory.SH_FOUR_LANE_DIVIDED to true
-                else -> RoadCategory.SH_OTHER_OR_MDR to lanesKnown
-            }
-            RoadType.MDR -> RoadCategory.SH_OTHER_OR_MDR to true
-            RoadType.OTHER -> RoadCategory.OTHER_ROAD to true
-            RoadType.UNKNOWN -> RoadCategory.UNKNOWN to false
+        val refIsSh = refUpper.startsWith("SH")
+        val refIsNh = refUpper.startsWith("NH")
+
+        val isNH = refIsNh || (!refIsSh && (highway == "trunk" || highway == "motorway" || road.roadType == RoadType.NH))
+        val isSH = !isNH && (refIsSh || highway == "primary" || road.roadType == RoadType.SH)
+        val isMDR = !isNH && !isSH && (highway == "secondary" || road.roadType == RoadType.MDR)
+
+        return when {
+            isNH && road.isDivided && lanes >= 6 -> RoadCategory.NH_SIX_LANE_DIVIDED to true
+            isNH && road.isDivided && lanes >= 4 -> RoadCategory.NH_FOUR_LANE_DIVIDED to true
+            isNH -> RoadCategory.NH_OTHER to lanesKnown
+            isSH && road.isDivided && lanes >= 4 -> RoadCategory.SH_FOUR_LANE_DIVIDED to true
+            isSH || isMDR -> RoadCategory.SH_OTHER_OR_MDR to (isMDR || lanesKnown)
+            else -> RoadCategory.OTHER_ROAD to true
         }
     }
 

@@ -84,8 +84,8 @@ class MainActivity : ComponentActivity() {
                     onRegionPreferenceChange = { region ->
                         scope.launch { preferencesRepository.setRegionPreference(region) }
                     },
-                    onAlertBufferChange = { buffer ->
-                        scope.launch { preferencesRepository.setAlertBufferKmh(buffer) }
+                    onAlertBufferChange = { enabled ->
+                        scope.launch { preferencesRepository.setUseToleranceBuffer(enabled) }
                     },
                     onMirrorToggle = { enabled ->
                         scope.launch { preferencesRepository.setHudMirrorMode(enabled) }

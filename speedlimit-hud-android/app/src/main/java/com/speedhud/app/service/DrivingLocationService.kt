@@ -239,12 +239,12 @@ class DrivingLocationService : Service() {
             state = activeState,
             vehicleClass = currentPrefs.vehicleClass,
             cityOverrideName = cityOverride,
+            useToleranceBuffer = currentPrefs.useToleranceBuffer,
         )
 
         val overspeeding = engine.isOverspeeding(
             currentSpeedKmh = speedKmh,
-            limitKmh = resolution.limitKmh,
-            bufferKmh = currentPrefs.alertBufferKmh,
+            alertThresholdKmh = resolution.alertThresholdKmh,
         )
 
         if (overspeeding && currentPrefs.audioAlertEnabled) {
@@ -263,6 +263,8 @@ class DrivingLocationService : Service() {
             prev.copy(
                 currentSpeedKmh = speedKmh,
                 speedLimitKmh = resolution.limitKmh,
+                alertThresholdKmh = resolution.alertThresholdKmh,
+                isSpecialZone = resolution.isSpecialZone,
                 isOverspeeding = overspeeding,
                 roadName = if (location == null && roadInfo == null) "Waiting for GPS..." else resolution.roadName,
                 roadRef = resolution.roadRef,
@@ -270,7 +272,7 @@ class DrivingLocationService : Service() {
                 activeState = activeState,
                 regionPreference = currentPrefs.regionPreference,
                 vehicleClass = currentPrefs.vehicleClass,
-                alertBufferKmh = currentPrefs.alertBufferKmh,
+                useToleranceBuffer = currentPrefs.useToleranceBuffer,
                 hudMirrorMode = currentPrefs.hudMirrorMode,
                 audioAlertEnabled = currentPrefs.audioAlertEnabled,
                 statusMessage = status,
@@ -400,14 +402,13 @@ class DrivingLocationService : Service() {
                 }
                 val overspeeding = engine.isOverspeeding(
                     currentSpeedKmh = prev.currentSpeedKmh,
-                    limitKmh = prev.speedLimitKmh,
-                    bufferKmh = prefs.alertBufferKmh,
+                    alertThresholdKmh = prev.alertThresholdKmh,
                 )
                 prev.copy(
                     activeState = state,
                     regionPreference = prefs.regionPreference,
                     vehicleClass = prefs.vehicleClass,
-                    alertBufferKmh = prefs.alertBufferKmh,
+                    useToleranceBuffer = prefs.useToleranceBuffer,
                     hudMirrorMode = prefs.hudMirrorMode,
                     audioAlertEnabled = prefs.audioAlertEnabled,
                     isOverspeeding = overspeeding,

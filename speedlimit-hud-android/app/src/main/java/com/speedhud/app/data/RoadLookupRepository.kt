@@ -251,7 +251,7 @@ class OverpassRoadLookupRepository(
                 "IN:SH" in network -> RoadType.SH
                 highway == "motorway" || highway == "trunk" -> RoadType.NH
                 highway == "primary" -> RoadType.SH
-                highway == "secondary" || highway == "tertiary" -> RoadType.MDR
+                highway == "secondary" -> RoadType.MDR
                 highway != null -> RoadType.OTHER
                 else -> RoadType.UNKNOWN
             }

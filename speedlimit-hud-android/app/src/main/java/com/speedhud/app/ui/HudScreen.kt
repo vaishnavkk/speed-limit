@@ -68,7 +68,7 @@ fun HudScreen(
     onStopClick: () -> Unit,
     onVehicleClassChange: (VehicleClass) -> Unit,
     onRegionPreferenceChange: (RegionPreference) -> Unit,
-    onAlertBufferChange: (Int) -> Unit,
+    onAlertBufferChange: (Boolean) -> Unit,
     onMirrorToggle: (Boolean) -> Unit,
     onAudioToggle: (Boolean) -> Unit,
 ) {
@@ -313,7 +313,7 @@ fun HudScreen(
 
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "STATE RULES & OVERSPEED BUFFER",
+                        text = "STATE RULES & TOLERANCE BUFFER",
                         style = MaterialTheme.typography.labelSmall,
                         color = TextMuted,
                         letterSpacing = 1.sp,
@@ -335,19 +335,26 @@ fun HudScreen(
                                 ),
                             )
                         }
-                        listOf(0, 5, 10).forEach { buf ->
-                            FilterChip(
-                                selected = state.alertBufferKmh == buf,
-                                onClick = { onAlertBufferChange(buf) },
-                                label = { Text("+$buf km/h") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF0F766E),
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Color(0xFF1E2532),
-                                    labelColor = Color(0xFFCBD5E1),
-                                ),
-                            )
-                        }
+                        FilterChip(
+                            selected = state.useToleranceBuffer,
+                            onClick = { onAlertBufferChange(!state.useToleranceBuffer) },
+                            label = {
+                                Text(
+                                    if (state.useToleranceBuffer) {
+                                        val pct = if (state.activeState == com.speedhud.app.data.model.StateCode.KL) "5%" else "0%"
+                                        "Tolerance ($pct) ON"
+                                    } else {
+                                        "Tolerance OFF"
+                                    },
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Color(0xFF0F766E),
+                                selectedLabelColor = Color.White,
+                                containerColor = Color(0xFF1E2532),
+                                labelColor = Color(0xFFCBD5E1),
+                            ),
+                        )
                     }
                 }
             }

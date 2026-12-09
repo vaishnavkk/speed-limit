@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.speedhud.app.data.model.RegionPreference
@@ -18,7 +17,7 @@ private val Context.hudDataStore: DataStore<Preferences> by preferencesDataStore
 data class UserHudPreferences(
     val vehicleClass: VehicleClass = VehicleClass.M1_CAR,
     val regionPreference: RegionPreference = RegionPreference.AUTO,
-    val alertBufferKmh: Int = 5,
+    val useToleranceBuffer: Boolean = true,
     val hudMirrorMode: Boolean = false,
     val audioAlertEnabled: Boolean = true,
 )
@@ -28,7 +27,7 @@ class PreferencesRepository(private val context: Context) {
     private object Keys {
         val VEHICLE_CLASS = stringPreferencesKey("vehicle_class")
         val REGION_PREF = stringPreferencesKey("region_preference")
-        val ALERT_BUFFER_KMH = intPreferencesKey("alert_buffer_kmh")
+        val USE_TOLERANCE_BUFFER = booleanPreferencesKey("use_tolerance_buffer")
         val HUD_MIRROR_MODE = booleanPreferencesKey("hud_mirror_mode")
         val AUDIO_ALERT_ENABLED = booleanPreferencesKey("audio_alert_enabled")
     }
@@ -40,13 +39,13 @@ class PreferencesRepository(private val context: Context) {
         val region = prefs[Keys.REGION_PREF]
             ?.let { raw -> RegionPreference.entries.firstOrNull { it.name == raw } }
             ?: RegionPreference.AUTO
-        val buffer = (prefs[Keys.ALERT_BUFFER_KMH] ?: 5).coerceIn(0, 15)
+        val useTolerance = prefs[Keys.USE_TOLERANCE_BUFFER] ?: true
         val mirror = prefs[Keys.HUD_MIRROR_MODE] ?: false
         val audio = prefs[Keys.AUDIO_ALERT_ENABLED] ?: true
         UserHudPreferences(
             vehicleClass = vehicle,
             regionPreference = region,
-            alertBufferKmh = buffer,
+            useToleranceBuffer = useTolerance,
             hudMirrorMode = mirror,
             audioAlertEnabled = audio,
         )
@@ -60,8 +59,8 @@ class PreferencesRepository(private val context: Context) {
         context.hudDataStore.edit { it[Keys.REGION_PREF] = regionPreference.name }
     }
 
-    suspend fun setAlertBufferKmh(bufferKmh: Int) {
-        context.hudDataStore.edit { it[Keys.ALERT_BUFFER_KMH] = bufferKmh.coerceIn(0, 15) }
+    suspend fun setUseToleranceBuffer(enabled: Boolean) {
+        context.hudDataStore.edit { it[Keys.USE_TOLERANCE_BUFFER] = enabled }
     }
 
     suspend fun setHudMirrorMode(enabled: Boolean) {

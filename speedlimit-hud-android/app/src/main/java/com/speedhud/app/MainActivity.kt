@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -19,6 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.speedhud.app.data.PreferencesRepository
 import com.speedhud.app.data.RulesRepository
 import com.speedhud.app.domain.SpeedLimitEngine
@@ -34,6 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        configureHudWindow()
 
         preferencesRepository = PreferencesRepository(applicationContext)
         val rules = RulesRepository(applicationContext).loadRules()
@@ -81,21 +86,45 @@ class MainActivity : ComponentActivity() {
                     onVehicleClassChange = { vc ->
                         scope.launch { preferencesRepository.setVehicleClass(vc) }
                     },
-                    onRegionPreferenceChange = { region ->
-                        scope.launch { preferencesRepository.setRegionPreference(region) }
-                    },
-                    onAlertBufferChange = { enabled ->
-                        scope.launch { preferencesRepository.setUseToleranceBuffer(enabled) }
-                    },
                     onMirrorToggle = { enabled ->
                         scope.launch { preferencesRepository.setHudMirrorMode(enabled) }
                     },
-                    onAudioToggle = { enabled ->
+                    onVoiceToggle = { enabled ->
                         scope.launch { preferencesRepository.setVoiceAlerts(enabled) }
                     },
                 )
             }
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            hideSystemBars()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun configureHudWindow() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
+            )
+        }
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        hideSystemBars()
+    }
+
+    private fun hideSystemBars() {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
     }
 
     private fun checkLocationPermission(): Boolean {

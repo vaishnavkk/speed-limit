@@ -1,65 +1,65 @@
 package com.speedhud.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.speedhud.app.data.model.DrivingHudState
-import com.speedhud.app.data.model.RegionPreference
 import com.speedhud.app.data.model.VehicleClass
+import kotlinx.coroutines.delay
 
-private val HudBgDark = Color(0xFF0A0D12)
-private val HudBgAlert = Color(0xFF2B0909)
-private val CardBg = Color(0xFF141922)
-private val AccentBlue = Color(0xFF3B82F6)
-private val AccentGreen = Color(0xFF22C55E)
-private val AlertRed = Color(0xFFEF4444)
-private val SignRed = Color(0xFFD92D20)
-private val TextMuted = Color(0xFF94A3B8)
+private val PureBlack = Color(0xFF000000)
+private val CircleNormalRed = Color(0xFFD32F2F)
+private val CircleOverspeedRed = Color(0xFFFF3B30)
+private val CircleSpecialYellow = Color(0xFFFFD60A)
+private val DimGray = Color(0xFF8E8E93)
+private val SubtleGray = Color(0xFF636366)
+private val ControlBarBg = Color(0xFF121214)
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HudScreen(
     state: DrivingHudState,
@@ -67,385 +67,269 @@ fun HudScreen(
     onStartClick: () -> Unit,
     onStopClick: () -> Unit,
     onVehicleClassChange: (VehicleClass) -> Unit,
-    onRegionPreferenceChange: (RegionPreference) -> Unit,
-    onAlertBufferChange: (Boolean) -> Unit,
     onMirrorToggle: (Boolean) -> Unit,
-    onAudioToggle: (Boolean) -> Unit,
+    onVoiceToggle: (Boolean) -> Unit,
 ) {
-    val view = LocalView.current
-    DisposableEffect(state.isTracking) {
-        view.keepScreenOn = state.isTracking
-        onDispose { view.keepScreenOn = false }
+    var controlsVisible by remember { mutableStateOf(true) }
+    var interactionTick by remember { mutableIntStateOf(0) }
+
+    // AMOLED burn-in protection: shift center column by 6 px every 60 s in a 4-corner cycle
+    var burnInCorner by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            burnInCorner = (burnInCorner + 1) % 4
+        }
+    }
+    val burnInOffset = when (burnInCorner) {
+        0 -> IntOffset(0, 0)
+        1 -> IntOffset(6, 0)
+        2 -> IntOffset(6, 6)
+        else -> IntOffset(0, 6)
     }
 
-    val backgroundColor by animateColorAsState(
-        targetValue = if (state.isOverspeeding) HudBgAlert else HudBgDark,
-        label = "hudBg",
-    )
+    // Auto-hide bottom control bar after 6 s while tracking
+    LaunchedEffect(controlsVisible, state.isTracking, interactionTick) {
+        if (controlsVisible && state.isTracking) {
+            delay(6_000L)
+            controlsVisible = false
+        }
+    }
 
-    val speedColor by animateColorAsState(
+    val ringColor by animateColorAsState(
         targetValue = when {
-            state.isOverspeeding -> AlertRed
-            state.isTracking -> Color.White
-            else -> TextMuted
+            state.isSpecialZone -> CircleSpecialYellow
+            state.isOverspeeding -> CircleOverspeedRed
+            else -> CircleNormalRed
         },
-        label = "speedColor",
+        label = "ringColor",
     )
 
-    Surface(
+    val limitNumberColor by animateColorAsState(
+        targetValue = when {
+            state.isOverspeeding -> CircleOverspeedRed
+            state.isSpecialZone -> CircleSpecialYellow
+            else -> Color.White
+        },
+        label = "limitNumberColor",
+    )
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(PureBlack)
             .graphicsLayer {
                 if (state.hudMirrorMode) {
-                    scaleY = -1f
+                    scaleX = -1f
                 }
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) {
+                controlsVisible = !controlsVisible
+                interactionTick++
             },
-        color = backgroundColor,
     ) {
+        // Center Speed Limit Circle + Dim Speed & Road Label
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .align(Alignment.Center)
+                .offset { burnInOffset }
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Top bar
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(230.dp)
+                    .clip(CircleShape)
+                    .background(PureBlack)
+                    .border(width = 12.dp, color = ringColor, shape = CircleShape),
             ) {
-                Column {
-                    Text(
-                        text = "SpeedLimit HUD",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                    )
-                    val regionBadge = if (state.regionPreference == RegionPreference.AUTO) {
-                        "${state.activeState.displayName} (Auto)"
-                    } else {
-                        state.activeState.displayName
-                    }
-                    val gpsText = state.gpsAccuracyMeters?.let { " • GPS ±${it.toInt()}m" } ?: ""
-                    Text(
-                        text = "$regionBadge$gpsText",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AccentBlue,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CompactToggleChip(
-                        label = if (state.voiceAlerts) "Voice ON" else "Muted",
-                        selected = state.voiceAlerts,
-                        onClick = { onAudioToggle(!state.voiceAlerts) },
-                    )
-                    CompactToggleChip(
-                        label = if (state.hudMirrorMode) "Mirror ON" else "Mirror",
-                        selected = state.hudMirrorMode,
-                        onClick = { onMirrorToggle(!state.hudMirrorMode) },
-                    )
-                }
+                Text(
+                    text = state.speedLimitKmh?.toString() ?: "--",
+                    fontSize = 96.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = limitNumberColor,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 100.sp,
+                )
             }
 
-            // Overspeed warning banner
-            if (state.isOverspeeding && state.speedLimitKmh != null) {
-                Surface(
-                    color = AlertRed,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = "OVER SPEED LIMIT — SLOW DOWN (${state.currentSpeedKmh} / ${state.speedLimitKmh} km/h)",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp),
-                    )
-                }
+            Spacer(modifier = Modifier.height(24.dp))
+
+            val gpsSpeedText = if (state.isTracking) {
+                "${state.currentSpeedKmh} km/h"
+            } else {
+                "-- km/h"
             }
+            Text(
+                text = gpsSpeedText,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (state.isOverspeeding) CircleOverspeedRed else DimGray,
+            )
 
-            // Main Speedometer + Speed Limit Sign Card
-            Card(
-                colors = CardDefaults.cardColors(containerColor = CardBg),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (state.isOverspeeding) AlertRed else Color(0xFF232B38),
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 22.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(horizontalAlignment = Alignment.Start) {
-                        Text(
-                            text = "CURRENT SPEED",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TextMuted,
-                            letterSpacing = 1.2.sp,
-                        )
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(
-                                text = state.currentSpeedKmh.toString(),
-                                fontSize = 72.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = speedColor,
-                                lineHeight = 74.sp,
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "km/h",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = TextMuted,
-                                modifier = Modifier.padding(bottom = 12.dp),
-                            )
-                        }
-                    }
+            Spacer(modifier = Modifier.height(8.dp))
 
-                    SpeedLimitSign(limitKmh = state.speedLimitKmh)
-                }
+            val primaryRoad = state.roadRef?.takeIf { it.isNotBlank() } ?: state.roadName
+            val roadStateLabel = if (state.isTracking) {
+                "$primaryRoad · ${state.activeState.name} · ${state.roadCategory.displayName}"
+            } else {
+                "${state.activeState.name} · ${state.statusMessage}"
             }
+            Text(
+                text = roadStateLabel,
+                fontSize = 14.sp,
+                color = SubtleGray,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
 
-            // Road Info Card
-            Card(
-                colors = CardDefaults.cardColors(containerColor = CardBg),
-                shape = RoundedCornerShape(16.dp),
+        // Tap-revealed dark bottom control bar
+        AnimatedVisibility(
+            visible = controlsVisible,
+            enter = fadeIn() + slideInVertically { it / 2 },
+            exit = fadeOut() + slideOutVertically { it / 2 },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Surface(
+                color = ControlBarBg,
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, Color(0xFF262629)),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    // Vehicle selector: CAR, BIKE, BUS
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(
-                            text = state.roadName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
+                        val quickVehicles = listOf(
+                            VehicleClass.M1_CAR to "CAR",
+                            VehicleClass.TWO_WHEELER to "BIKE",
+                            VehicleClass.M2_M3_BUS to "BUS",
                         )
-                        if (!state.roadRef.isNullOrBlank()) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Surface(
-                                color = Color(0xFF1E293B),
-                                shape = RoundedCornerShape(6.dp),
+                        quickVehicles.forEach { (vc, label) ->
+                            val selected = state.vehicleClass == vc
+                            OutlinedButton(
+                                onClick = {
+                                    interactionTick++
+                                    onVehicleClassChange(vc)
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) Color.White else Color(0xFF3A3A3C),
+                                ),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = if (selected) Color(0xFF2C2C2E) else PureBlack,
+                                    contentColor = if (selected) Color.White else DimGray,
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp),
                             ) {
                                 Text(
-                                    text = state.roadRef,
-                                    color = AccentGreen,
-                                    style = MaterialTheme.typography.labelMedium,
+                                    text = label,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 )
                             }
                         }
                     }
 
-                    Text(
-                        text = "Class: ${state.roadCategory.displayName}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFCBD5E1),
-                    )
-                    Text(
-                        text = state.statusMessage,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
-                    )
-                    if (!state.lastLookupError.isNullOrBlank()) {
-                        Text(
-                            text = state.lastLookupError,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFF59E0B),
-                        )
-                    }
-                }
-            }
-
-            // Vehicle Class Selector
-            Card(
-                colors = CardDefaults.cardColors(containerColor = CardBg),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = "VEHICLE CLASS",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextMuted,
-                        letterSpacing = 1.sp,
-                    )
-                    FlowRow(
+                    // Start/Stop, Mirror, Voice controls
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        VehicleClass.entries.forEach { vc ->
-                            FilterChip(
-                                selected = state.vehicleClass == vc,
-                                onClick = { onVehicleClassChange(vc) },
-                                label = { Text(vc.shortLabel) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = AccentBlue,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Color(0xFF1E2532),
-                                    labelColor = Color(0xFFCBD5E1),
-                                ),
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "STATE RULES & TOLERANCE BUFFER",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextMuted,
-                        letterSpacing = 1.sp,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        RegionPreference.entries.forEach { region ->
-                            FilterChip(
-                                selected = state.regionPreference == region,
-                                onClick = { onRegionPreferenceChange(region) },
-                                label = { Text(region.label) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = AccentBlue,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Color(0xFF1E2532),
-                                    labelColor = Color(0xFFCBD5E1),
-                                ),
-                            )
-                        }
-                        FilterChip(
-                            selected = state.useToleranceBuffer,
-                            onClick = { onAlertBufferChange(!state.useToleranceBuffer) },
-                            label = {
-                                Text(
-                                    if (state.useToleranceBuffer) {
-                                        val pct = if (state.activeState == com.speedhud.app.data.model.StateCode.KL) "5%" else "0%"
-                                        "Tolerance ($pct) ON"
-                                    } else {
-                                        "Tolerance OFF"
-                                    },
-                                )
+                        Button(
+                            onClick = {
+                                interactionTick++
+                                if (state.isTracking) onStopClick() else onStartClick()
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF0F766E),
-                                selectedLabelColor = Color.White,
-                                containerColor = Color(0xFF1E2532),
-                                labelColor = Color(0xFFCBD5E1),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (state.isTracking) CircleOverspeedRed else CircleNormalRed,
+                                contentColor = Color.White,
                             ),
-                        )
+                            modifier = Modifier
+                                .weight(1.3f)
+                                .height(44.dp),
+                        ) {
+                            Text(
+                                text = when {
+                                    state.isTracking -> "Stop"
+                                    hasLocationPermission -> "Start HUD"
+                                    else -> "Start HUD"
+                                },
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                interactionTick++
+                                onMirrorToggle(!state.hudMirrorMode)
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                if (state.hudMirrorMode) Color.White else Color(0xFF3A3A3C),
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (state.hudMirrorMode) Color(0xFF2C2C2E) else PureBlack,
+                                contentColor = if (state.hudMirrorMode) Color.White else DimGray,
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp),
+                        ) {
+                            Text(
+                                text = "Mirror",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                interactionTick++
+                                onVoiceToggle(!state.voiceAlerts)
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                if (state.voiceAlerts) Color.White else Color(0xFF3A3A3C),
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (state.voiceAlerts) Color(0xFF2C2C2E) else PureBlack,
+                                contentColor = if (state.voiceAlerts) Color.White else DimGray,
+                            ),
+                            modifier = Modifier
+                                .weight(1.1f)
+                                .height(44.dp),
+                        ) {
+                            Text(
+                                text = if (state.voiceAlerts) "Voice On" else "Muted",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                 }
             }
-
-            // Start / Stop Button
-            if (state.isTracking) {
-                Button(
-                    onClick = onStopClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = AlertRed),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp),
-                ) {
-                    Text(
-                        text = "Stop Driving HUD",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                    )
-                }
-            } else {
-                Button(
-                    onClick = onStartClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp),
-                ) {
-                    Text(
-                        text = if (hasLocationPermission) "Start Driving HUD" else "Grant Location & Start HUD",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                    )
-                }
-            }
         }
-    }
-}
-
-@Composable
-private fun SpeedLimitSign(limitKmh: Int?) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(116.dp)
-            .clip(CircleShape)
-            .background(Color.White)
-            .border(width = 10.dp, color = SignRed, shape = CircleShape),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = limitKmh?.toString() ?: "--",
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Black,
-                color = Color(0xFF111827),
-                lineHeight = 38.sp,
-            )
-            Text(
-                text = "LIMIT",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF4B5563),
-                letterSpacing = 0.8.sp,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CompactToggleChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, if (selected) AccentBlue else Color(0xFF334155)),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected) Color(0xFF1E3A8A) else Color.Transparent,
-            contentColor = Color.White,
-        ),
-        modifier = Modifier.height(34.dp),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
     }
 }

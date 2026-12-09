@@ -385,8 +385,8 @@ class DrivingLocationService : Service() {
         fun syncPreferencesPreview(prefs: UserHudPreferences, engine: SpeedLimitEngine) {
             _hudState.update { prev ->
                 val state = when (prefs.regionPreference) {
-                    com.speedhud.app.data.model.RegionPreference.KERALA -> com.speedhud.app.data.model.StateCode.KERALA
-                    com.speedhud.app.data.model.RegionPreference.TAMIL_NADU -> com.speedhud.app.data.model.StateCode.TAMIL_NADU
+                    com.speedhud.app.data.model.RegionPreference.KL -> com.speedhud.app.data.model.StateCode.KL
+                    com.speedhud.app.data.model.RegionPreference.TN -> com.speedhud.app.data.model.StateCode.TN
                     com.speedhud.app.data.model.RegionPreference.AUTO -> prev.activeState
                 }
                 val overspeeding = engine.isOverspeeding(

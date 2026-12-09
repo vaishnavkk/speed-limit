@@ -3,21 +3,22 @@ package com.speedhud.app.data.model
 import kotlinx.serialization.Serializable
 
 enum class StateCode(val displayName: String) {
-    KERALA("Kerala"),
-    TAMIL_NADU("Tamil Nadu"),
+    KL("Kerala"),
+    TN("Tamil Nadu"),
 }
 
 enum class RegionPreference(val label: String) {
     AUTO("Auto (GPS)"),
-    KERALA("Kerala"),
-    TAMIL_NADU("Tamil Nadu"),
+    KL("Kerala"),
+    TN("Tamil Nadu"),
 }
 
 enum class VehicleClass(val displayName: String, val shortLabel: String) {
-    LMV_CAR("Car / LMV (M1)", "Car M1"),
+    M1_CAR("Car / LMV (M1)", "Car M1"),
+    M2_M3_BUS("Bus / Heavy Passenger (M2/M3)", "Bus"),
+    N_GOODS("Goods / Truck (N)", "Goods"),
     TWO_WHEELER("Two-Wheeler", "2-Wheeler"),
-    HEAVY_PASSENGER("Bus / M2-M3", "Bus"),
-    HEAVY_GOODS("Truck / Goods (N)", "Truck"),
+    THREE_WHEELER("Three-Wheeler", "3-Wheeler"),
 }
 
 enum class RoadType {
@@ -29,26 +30,48 @@ enum class RoadType {
 }
 
 enum class RoadCategory(val displayName: String) {
-    NH_4_PLUS_LANE("NH (4+ Lane Divided)"),
+    NH_SIX_LANE_DIVIDED("NH (6+ Lane Divided)"),
+    NH_FOUR_LANE_DIVIDED("NH (4-Lane Divided)"),
     NH_OTHER("NH (Other / Undivided)"),
-    SH_4_LANE("SH (4-Lane Divided)"),
-    SH_OTHER("SH (Other / Undivided)"),
-    MDR("Major District Road"),
-    OTHER("Other / Rural Road"),
-    URBAN("Urban / City Limits"),
+    SH_FOUR_LANE_DIVIDED("SH (4-Lane Divided)"),
+    SH_OTHER_OR_MDR("SH / MDR (Undivided)"),
+    CITY_LIMIT("City / Municipal Limit"),
+    OTHER_ROAD("Other Road"),
+    SCHOOL_ZONE("School Zone"),
+    HOSPITAL_ZONE("Hospital Zone"),
     UNKNOWN("Unknown Road"),
 }
 
 @Serializable
+data class SpecialZonesConfig(
+    val schoolZoneKmh: Int = 25,
+    val hospitalZoneKmh: Int = 25,
+    val fallbackKmh: Int = 50,
+)
+
+@Serializable
+data class VehicleSpeedTable(
+    val nhSixLaneDivided: Int,
+    val nhFourLaneDivided: Int,
+    val nhOther: Int,
+    val shFourLaneDivided: Int,
+    val shOtherOrMdr: Int,
+    val cityLimit: Int,
+    val otherRoad: Int,
+    val statewideCap: Int,
+)
+
+@Serializable
 data class StateRules(
-    val stateName: String,
-    val authorityNote: String,
-    val limitsByVehicle: Map<String, Map<String, Int>>,
+    val name: String,
+    val citation: String,
+    val tolerancePercent: Int = 5,
+    val limits: Map<String, VehicleSpeedTable>,
 )
 
 @Serializable
 data class SpeedRulesConfig(
-    val version: Int,
+    val specialZones: SpecialZonesConfig,
     val states: Map<String, StateRules>,
 )
 
@@ -60,6 +83,8 @@ data class RoadInfo(
     val totalLanes: Int? = null,
     val isDivided: Boolean = false,
     val isUrban: Boolean = false,
+    val isSchoolZone: Boolean = false,
+    val isHospitalZone: Boolean = false,
     val postedMaxSpeedKmh: Int? = null,
     val detectedState: StateCode? = null,
     val sourceLabel: String = "OSM Overpass",
@@ -85,9 +110,9 @@ data class HudState(
     val roadName: String = "Waiting for GPS...",
     val roadRef: String? = null,
     val roadCategory: RoadCategory = RoadCategory.UNKNOWN,
-    val activeState: StateCode = StateCode.KERALA,
+    val activeState: StateCode = StateCode.KL,
     val regionPreference: RegionPreference = RegionPreference.AUTO,
-    val vehicleClass: VehicleClass = VehicleClass.LMV_CAR,
+    val vehicleClass: VehicleClass = VehicleClass.M1_CAR,
     val alertBufferKmh: Int = 5,
     val hudMirrorMode: Boolean = false,
     val audioAlertEnabled: Boolean = true,

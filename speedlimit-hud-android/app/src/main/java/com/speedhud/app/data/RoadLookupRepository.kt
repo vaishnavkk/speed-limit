@@ -165,10 +165,15 @@ class OverpassRoadLookupRepository(
 
             val stateHintRaw = (tags["addr:state"] ?: tags["is_in:state"] ?: "").lowercase(Locale.US)
             val detectedState = when {
-                "tamil" in stateHintRaw || stateHintRaw == "tn" -> StateCode.TAMIL_NADU
-                "kerala" in stateHintRaw || stateHintRaw == "kl" -> StateCode.KERALA
+                "tamil" in stateHintRaw || stateHintRaw == "tn" -> StateCode.TN
+                "kerala" in stateHintRaw || stateHintRaw == "kl" -> StateCode.KL
                 else -> null
             }
+
+            val hazard = tags["hazard"]?.lowercase(Locale.US).orEmpty()
+            val schoolTag = tags["school"]?.lowercase(Locale.US)
+            val isSchoolZone = "school" in zone || "school" in hazard || schoolTag == "yes"
+            val isHospitalZone = "hospital" in zone || "hospital" in hazard
 
             val roadName = tags["name"]?.trim()?.takeIf { it.isNotEmpty() }
                 ?: parsedRefs.firstOrNull()
@@ -183,6 +188,8 @@ class OverpassRoadLookupRepository(
                 totalLanes = totalLanes,
                 isDivided = isDivided,
                 isUrban = isUrban,
+                isSchoolZone = isSchoolZone,
+                isHospitalZone = isHospitalZone,
                 postedMaxSpeedKmh = postedMaxSpeed,
                 detectedState = detectedState,
                 sourceLabel = "OSM Overpass",

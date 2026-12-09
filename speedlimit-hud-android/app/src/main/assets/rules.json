@@ -1,87 +1,121 @@
 {
-  "version": 1,
+  "specialZones": {
+    "schoolZoneKmh": 25,
+    "hospitalZoneKmh": 25,
+    "fallbackKmh": 50
+  },
   "states": {
-    "KERALA": {
-      "stateName": "Kerala",
-      "authorityNote": "G.O.(P) No. 15/2023/Tran (S.R.O. 707/2023) & G.O.(P) No. 9/2024/Trans (S.R.O. 448/2024)",
-      "limitsByVehicle": {
-        "LMV_CAR": {
-          "NH_4_PLUS_LANE": 100,
-          "NH_OTHER": 90,
-          "SH_4_LANE": 90,
-          "SH_OTHER": 80,
-          "MDR": 80,
-          "OTHER": 70,
-          "URBAN": 50
+    "KL": {
+      "name": "Kerala",
+      "citation": "Kerala G.O.(P) No. 15/2023/Tran amended by G.O.(P) No. 9/2024/Trans",
+      "tolerancePercent": 5,
+      "limits": {
+        "M1_CAR": {
+          "nhSixLaneDivided": 100,
+          "nhFourLaneDivided": 100,
+          "nhOther": 90,
+          "shFourLaneDivided": 90,
+          "shOtherOrMdr": 80,
+          "cityLimit": 50,
+          "otherRoad": 70,
+          "statewideCap": 100
+        },
+        "M2_M3_BUS": {
+          "nhSixLaneDivided": 90,
+          "nhFourLaneDivided": 90,
+          "nhOther": 85,
+          "shFourLaneDivided": 80,
+          "shOtherOrMdr": 70,
+          "cityLimit": 50,
+          "otherRoad": 60,
+          "statewideCap": 90
+        },
+        "N_GOODS": {
+          "nhSixLaneDivided": 80,
+          "nhFourLaneDivided": 80,
+          "nhOther": 70,
+          "shFourLaneDivided": 70,
+          "shOtherOrMdr": 65,
+          "cityLimit": 50,
+          "otherRoad": 60,
+          "statewideCap": 80
         },
         "TWO_WHEELER": {
-          "NH_4_PLUS_LANE": 60,
-          "NH_OTHER": 60,
-          "SH_4_LANE": 60,
-          "SH_OTHER": 60,
-          "MDR": 60,
-          "OTHER": 60,
-          "URBAN": 50
+          "nhSixLaneDivided": 60,
+          "nhFourLaneDivided": 60,
+          "nhOther": 60,
+          "shFourLaneDivided": 60,
+          "shOtherOrMdr": 60,
+          "cityLimit": 50,
+          "otherRoad": 60,
+          "statewideCap": 60
         },
-        "HEAVY_PASSENGER": {
-          "NH_4_PLUS_LANE": 90,
-          "NH_OTHER": 85,
-          "SH_4_LANE": 80,
-          "SH_OTHER": 70,
-          "MDR": 70,
-          "OTHER": 50,
-          "URBAN": 50
-        },
-        "HEAVY_GOODS": {
-          "NH_4_PLUS_LANE": 80,
-          "NH_OTHER": 70,
-          "SH_4_LANE": 70,
-          "SH_OTHER": 65,
-          "MDR": 65,
-          "OTHER": 60,
-          "URBAN": 50
+        "THREE_WHEELER": {
+          "nhSixLaneDivided": 50,
+          "nhFourLaneDivided": 50,
+          "nhOther": 50,
+          "shFourLaneDivided": 50,
+          "shOtherOrMdr": 50,
+          "cityLimit": 50,
+          "otherRoad": 50,
+          "statewideCap": 50
         }
       }
     },
-    "TAMIL_NADU": {
-      "stateName": "Tamil Nadu",
-      "authorityNote": "MoRTH S.O. 1522(E) & Tamil Nadu State / City Police Notifications",
-      "limitsByVehicle": {
-        "LMV_CAR": {
-          "NH_4_PLUS_LANE": 100,
-          "NH_OTHER": 80,
-          "SH_4_LANE": 90,
-          "SH_OTHER": 80,
-          "MDR": 70,
-          "OTHER": 60,
-          "URBAN": 60
+    "TN": {
+      "name": "Tamil Nadu",
+      "citation": "MoRTH S.O. 1522(E) & Tamil Nadu State / City Police Notifications",
+      "tolerancePercent": 5,
+      "limits": {
+        "M1_CAR": {
+          "nhSixLaneDivided": 100,
+          "nhFourLaneDivided": 100,
+          "nhOther": 80,
+          "shFourLaneDivided": 90,
+          "shOtherOrMdr": 80,
+          "cityLimit": 60,
+          "otherRoad": 60,
+          "statewideCap": 100
+        },
+        "M2_M3_BUS": {
+          "nhSixLaneDivided": 80,
+          "nhFourLaneDivided": 80,
+          "nhOther": 70,
+          "shFourLaneDivided": 70,
+          "shOtherOrMdr": 60,
+          "cityLimit": 50,
+          "otherRoad": 50,
+          "statewideCap": 80
+        },
+        "N_GOODS": {
+          "nhSixLaneDivided": 80,
+          "nhFourLaneDivided": 80,
+          "nhOther": 65,
+          "shFourLaneDivided": 65,
+          "shOtherOrMdr": 60,
+          "cityLimit": 40,
+          "otherRoad": 50,
+          "statewideCap": 80
         },
         "TWO_WHEELER": {
-          "NH_4_PLUS_LANE": 60,
-          "NH_OTHER": 60,
-          "SH_4_LANE": 60,
-          "SH_OTHER": 50,
-          "MDR": 50,
-          "OTHER": 50,
-          "URBAN": 50
+          "nhSixLaneDivided": 60,
+          "nhFourLaneDivided": 60,
+          "nhOther": 60,
+          "shFourLaneDivided": 60,
+          "shOtherOrMdr": 50,
+          "cityLimit": 50,
+          "otherRoad": 50,
+          "statewideCap": 60
         },
-        "HEAVY_PASSENGER": {
-          "NH_4_PLUS_LANE": 80,
-          "NH_OTHER": 70,
-          "SH_4_LANE": 70,
-          "SH_OTHER": 60,
-          "MDR": 60,
-          "OTHER": 50,
-          "URBAN": 50
-        },
-        "HEAVY_GOODS": {
-          "NH_4_PLUS_LANE": 80,
-          "NH_OTHER": 65,
-          "SH_4_LANE": 65,
-          "SH_OTHER": 60,
-          "MDR": 50,
-          "OTHER": 50,
-          "URBAN": 40
+        "THREE_WHEELER": {
+          "nhSixLaneDivided": 40,
+          "nhFourLaneDivided": 40,
+          "nhOther": 40,
+          "shFourLaneDivided": 40,
+          "shOtherOrMdr": 40,
+          "cityLimit": 40,
+          "otherRoad": 40,
+          "statewideCap": 40
         }
       }
     }

@@ -8,6 +8,7 @@ import com.speedhud.app.data.model.SpeedLimitResult
 import com.speedhud.app.data.model.SpeedRulesConfig
 import com.speedhud.app.data.model.StateCode
 import com.speedhud.app.data.model.VehicleClass
+import com.speedhud.app.data.model.VehicleSpeedTable
 
 class SpeedLimitEngine(
     private val rulesConfig: SpeedRulesConfig,
@@ -20,8 +21,8 @@ class SpeedLimitEngine(
         preference: RegionPreference = RegionPreference.AUTO,
     ): StateCode {
         return when (preference) {
-            RegionPreference.KERALA -> StateCode.KERALA
-            RegionPreference.TAMIL_NADU -> StateCode.TAMIL_NADU
+            RegionPreference.KL -> StateCode.KL
+            RegionPreference.TN -> StateCode.TN
             RegionPreference.AUTO -> hintState ?: inferStateFromCoordinates(latitude, longitude)
         }
     }
@@ -45,23 +46,35 @@ class SpeedLimitEngine(
             )
         }
 
-        val (category, confirmedGeometry) = classifyRoadCategory(road)
         val stateRules = rulesConfig.states[state.name]
-        val statutoryLimit = stateRules
-            ?.limitsByVehicle
-            ?.get(vehicleClass.name)
-            ?.get(category.name)
+        val table = stateRules?.limits?.get(vehicleClass.name)
+        val (category, confirmedGeometry) = classifyRoadCategory(road)
+
+        val zoneOrTableLimit = when (category) {
+            RoadCategory.SCHOOL_ZONE -> rulesConfig.specialZones.schoolZoneKmh
+            RoadCategory.HOSPITAL_ZONE -> rulesConfig.specialZones.hospitalZoneKmh
+            else -> table?.let { lookupCategoryLimit(it, category) }
+                ?: rulesConfig.specialZones.fallbackKmh
+        }
+
+        val cappedLimit = if (table != null) {
+            minOf(zoneOrTableLimit, table.statewideCap)
+        } else {
+            zoneOrTableLimit
+        }
 
         val posted = road.postedMaxSpeedKmh?.takeIf { it in 10..140 }
-        val usePostedOverride = posted != null && statutoryLimit != null && posted < statutoryLimit
-        val effectiveLimit = if (usePostedOverride) posted else statutoryLimit
+        val usePostedOverride = posted != null && posted < cappedLimit
+        val effectiveLimit = if (usePostedOverride) posted else cappedLimit
 
         val reason = when {
-            effectiveLimit == null -> "No rule for ${state.displayName} / ${category.displayName}"
-            usePostedOverride -> "Local posted limit (${posted} km/h) overrides ${category.displayName}"
-            category == RoadCategory.SH_4_LANE -> "${state.displayName}: 4-lane divided SH"
-            category == RoadCategory.SH_OTHER -> "${state.displayName}: Undivided / <4-lane SH"
-            category == RoadCategory.NH_4_PLUS_LANE -> "${state.displayName}: 4+ lane divided NH"
+            usePostedOverride -> "Local posted limit ($posted km/h) overrides ${category.displayName}"
+            category == RoadCategory.SCHOOL_ZONE -> "School zone limit (${effectiveLimit} km/h)"
+            category == RoadCategory.HOSPITAL_ZONE -> "Hospital zone limit (${effectiveLimit} km/h)"
+            category == RoadCategory.SH_FOUR_LANE_DIVIDED -> "${state.displayName}: 4-lane divided SH"
+            category == RoadCategory.SH_OTHER_OR_MDR -> "${state.displayName}: Undivided SH / MDR"
+            category == RoadCategory.NH_SIX_LANE_DIVIDED -> "${state.displayName}: 6+ lane divided NH"
+            category == RoadCategory.NH_FOUR_LANE_DIVIDED -> "${state.displayName}: 4-lane divided NH"
             category == RoadCategory.NH_OTHER -> "${state.displayName}: Other / undivided NH"
             else -> "${state.displayName}: ${category.displayName}"
         }
@@ -88,47 +101,52 @@ class SpeedLimitEngine(
         return currentSpeedKmh > (limitKmh + bufferKmh.coerceAtLeast(0))
     }
 
+    private fun lookupCategoryLimit(table: VehicleSpeedTable, category: RoadCategory): Int = when (category) {
+        RoadCategory.NH_SIX_LANE_DIVIDED -> table.nhSixLaneDivided
+        RoadCategory.NH_FOUR_LANE_DIVIDED -> table.nhFourLaneDivided
+        RoadCategory.NH_OTHER -> table.nhOther
+        RoadCategory.SH_FOUR_LANE_DIVIDED -> table.shFourLaneDivided
+        RoadCategory.SH_OTHER_OR_MDR -> table.shOtherOrMdr
+        RoadCategory.CITY_LIMIT -> table.cityLimit
+        RoadCategory.OTHER_ROAD -> table.otherRoad
+        RoadCategory.SCHOOL_ZONE -> rulesConfig.specialZones.schoolZoneKmh
+        RoadCategory.HOSPITAL_ZONE -> rulesConfig.specialZones.hospitalZoneKmh
+        RoadCategory.UNKNOWN -> rulesConfig.specialZones.fallbackKmh
+    }
+
     /**
      * Maps OSM road metadata into statutory categories.
-     * Note: Kerala G.O.(P) No. 15/2023/Tran strictly requires a 4-lane divided carriageway
-     * for 90 km/h on State Highways (SH_4_LANE) and 100 km/h on National Highways (NH_4_PLUS_LANE).
-     * SH 1 (MC Road) or any other SH without confirmed >=4 lanes AND divider resolves to SH_OTHER (80 km/h).
+     * Under Kerala G.O.(P) No. 15/2023/Tran, 90 km/h on a State Highway strictly requires
+     * a 4-lane divided carriageway; undivided SH 1 (MC Road) resolves to SH_OTHER_OR_MDR (80 km/h).
      */
     private fun classifyRoadCategory(road: RoadInfo): Pair<RoadCategory, Boolean> {
-        if (road.isUrban) {
-            return RoadCategory.URBAN to true
-        }
+        if (road.isSchoolZone) return RoadCategory.SCHOOL_ZONE to true
+        if (road.isHospitalZone) return RoadCategory.HOSPITAL_ZONE to true
+        if (road.isUrban) return RoadCategory.CITY_LIMIT to true
+
         val lanesKnown = road.totalLanes != null
-        val isFourPlusDivided = (road.totalLanes ?: 0) >= 4 && road.isDivided
+        val lanes = road.totalLanes ?: 0
 
         return when (road.roadType) {
-            RoadType.NH -> {
-                if (isFourPlusDivided) {
-                    RoadCategory.NH_4_PLUS_LANE to true
-                } else {
-                    RoadCategory.NH_OTHER to lanesKnown
-                }
+            RoadType.NH -> when {
+                lanes >= 6 && road.isDivided -> RoadCategory.NH_SIX_LANE_DIVIDED to true
+                lanes >= 4 && road.isDivided -> RoadCategory.NH_FOUR_LANE_DIVIDED to true
+                else -> RoadCategory.NH_OTHER to lanesKnown
             }
-            RoadType.SH -> {
-                if (isFourPlusDivided) {
-                    RoadCategory.SH_4_LANE to true
-                } else {
-                    RoadCategory.SH_OTHER to lanesKnown
-                }
+            RoadType.SH -> when {
+                lanes >= 4 && road.isDivided -> RoadCategory.SH_FOUR_LANE_DIVIDED to true
+                else -> RoadCategory.SH_OTHER_OR_MDR to lanesKnown
             }
-            RoadType.MDR -> RoadCategory.MDR to true
-            RoadType.OTHER -> RoadCategory.OTHER to true
+            RoadType.MDR -> RoadCategory.SH_OTHER_OR_MDR to true
+            RoadType.OTHER -> RoadCategory.OTHER_ROAD to true
             RoadType.UNKNOWN -> RoadCategory.UNKNOWN to false
         }
     }
 
     companion object {
-        /**
-         * Piecewise Western Ghats border heuristic separating Kerala (west) from Tamil Nadu (east).
-         */
         fun inferStateFromCoordinates(latitude: Double, longitude: Double): StateCode {
             if (latitude > 12.80 || longitude > 77.45) {
-                return StateCode.TAMIL_NADU
+                return StateCode.TN
             }
             val borderLon = when {
                 latitude < 8.45 -> 77.15
@@ -138,7 +156,7 @@ class SpeedLimitEngine(
                 latitude < 11.65 -> 76.48
                 else -> 76.35
             }
-            return if (longitude > borderLon) StateCode.TAMIL_NADU else StateCode.KERALA
+            return if (longitude > borderLon) StateCode.TN else StateCode.KL
         }
     }
 }

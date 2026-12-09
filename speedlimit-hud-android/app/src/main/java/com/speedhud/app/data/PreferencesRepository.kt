@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
 private val Context.hudDataStore: DataStore<Preferences> by preferencesDataStore(name = "hud_preferences")
 
 data class UserHudPreferences(
-    val vehicleClass: VehicleClass = VehicleClass.LMV_CAR,
+    val vehicleClass: VehicleClass = VehicleClass.M1_CAR,
     val regionPreference: RegionPreference = RegionPreference.AUTO,
     val alertBufferKmh: Int = 5,
     val hudMirrorMode: Boolean = false,
@@ -36,7 +36,7 @@ class PreferencesRepository(private val context: Context) {
     val preferencesFlow: Flow<UserHudPreferences> = context.hudDataStore.data.map { prefs ->
         val vehicle = prefs[Keys.VEHICLE_CLASS]
             ?.let { raw -> VehicleClass.entries.firstOrNull { it.name == raw } }
-            ?: VehicleClass.LMV_CAR
+            ?: VehicleClass.M1_CAR
         val region = prefs[Keys.REGION_PREF]
             ?.let { raw -> RegionPreference.entries.firstOrNull { it.name == raw } }
             ?: RegionPreference.AUTO

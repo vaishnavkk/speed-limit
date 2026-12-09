@@ -226,10 +226,17 @@ class DrivingLocationService : Service() {
             preference = currentPrefs.regionPreference,
         )
 
+        val cityOverride = if (location != null) {
+            engine.detectCityOverride(location.latitude, location.longitude, roadInfo?.cityName)
+        } else {
+            roadInfo?.cityName
+        }
+
         val resolution = engine.resolve(
             road = roadInfo,
             state = activeState,
             vehicleClass = currentPrefs.vehicleClass,
+            cityOverrideName = cityOverride,
         )
 
         val overspeeding = engine.isOverspeeding(

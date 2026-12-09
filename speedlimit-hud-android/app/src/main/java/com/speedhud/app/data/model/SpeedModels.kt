@@ -70,9 +70,28 @@ data class StateRules(
 )
 
 @Serializable
+data class CityOverrideRules(
+    val M1_CAR: Int,
+    val M2_M3_BUS: Int,
+    val N_GOODS: Int,
+    val TWO_WHEELER: Int,
+    val THREE_WHEELER: Int,
+    val residentialKmh: Int = 30,
+) {
+    fun limitFor(vehicleClass: VehicleClass): Int = when (vehicleClass) {
+        VehicleClass.M1_CAR -> M1_CAR
+        VehicleClass.M2_M3_BUS -> M2_M3_BUS
+        VehicleClass.N_GOODS -> N_GOODS
+        VehicleClass.TWO_WHEELER -> TWO_WHEELER
+        VehicleClass.THREE_WHEELER -> THREE_WHEELER
+    }
+}
+
+@Serializable
 data class SpeedRulesConfig(
     val specialZones: SpecialZonesConfig,
     val states: Map<String, StateRules>,
+    val cityOverrides: Map<String, CityOverrideRules> = emptyMap(),
 )
 
 data class RoadInfo(
@@ -83,8 +102,10 @@ data class RoadInfo(
     val totalLanes: Int? = null,
     val isDivided: Boolean = false,
     val isUrban: Boolean = false,
+    val isResidential: Boolean = false,
     val isSchoolZone: Boolean = false,
     val isHospitalZone: Boolean = false,
+    val cityName: String? = null,
     val postedMaxSpeedKmh: Int? = null,
     val detectedState: StateCode? = null,
     val sourceLabel: String = "OSM Overpass",

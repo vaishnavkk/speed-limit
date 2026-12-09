@@ -153,15 +153,49 @@ class SpeedLimitEngineTest {
     }
 
     @Test
-    fun tamilNaduCarAndTwoWheelerLimits() {
-        val nh4Lane = RoadInfo(roadType = RoadType.NH, totalLanes = 4, isDivided = true)
-        val nh2Lane = RoadInfo(roadType = RoadType.NH, totalLanes = 2, isDivided = false)
-        val urbanRoad = RoadInfo(roadType = RoadType.OTHER, isUrban = true)
+    fun tamilNaduRulesMatchMorthAndStateLimits() {
+        val nh4 = RoadInfo(roadType = RoadType.NH, totalLanes = 4, isDivided = true)
+        val nh2 = RoadInfo(roadType = RoadType.NH, totalLanes = 2, isDivided = false)
+        val sh4 = RoadInfo(roadType = RoadType.SH, totalLanes = 4, isDivided = true)
+        val sh2 = RoadInfo(roadType = RoadType.SH, totalLanes = 2, isDivided = false)
+        val city = RoadInfo(roadType = RoadType.OTHER, isUrban = true)
 
-        assertEquals(100, engine.resolve(nh4Lane, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
-        assertEquals(80, engine.resolve(nh2Lane, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
-        assertEquals(60, engine.resolve(urbanRoad, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
-        assertEquals(50, engine.resolve(urbanRoad, StateCode.TN, VehicleClass.TWO_WHEELER).limitKmh)
+        assertEquals(100, engine.resolve(nh4, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+        assertEquals(70, engine.resolve(nh2, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+        assertEquals(100, engine.resolve(sh4, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+        assertEquals(70, engine.resolve(sh2, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+        assertEquals(70, engine.resolve(city, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+
+        assertEquals(80, engine.resolve(nh4, StateCode.TN, VehicleClass.TWO_WHEELER).limitKmh)
+        assertEquals(60, engine.resolve(nh2, StateCode.TN, VehicleClass.TWO_WHEELER).limitKmh)
+
+        assertEquals(90, engine.resolve(nh4, StateCode.TN, VehicleClass.M2_M3_BUS).limitKmh)
+        assertEquals(60, engine.resolve(city, StateCode.TN, VehicleClass.M2_M3_BUS).limitKmh)
+
+        assertEquals(80, engine.resolve(nh4, StateCode.TN, VehicleClass.N_GOODS).limitKmh)
+        assertEquals(60, engine.resolve(city, StateCode.TN, VehicleClass.N_GOODS).limitKmh)
+
+        assertEquals(50, engine.resolve(nh4, StateCode.TN, VehicleClass.THREE_WHEELER).limitKmh)
+    }
+
+    @Test
+    fun chennaiAndTirunelveliCityOverridesApplyCorrectly() {
+        val arterial = RoadInfo(roadType = RoadType.OTHER, isUrban = true, cityName = "Chennai")
+        assertEquals(60, engine.resolve(arterial, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+        assertEquals(50, engine.resolve(arterial, StateCode.TN, VehicleClass.M2_M3_BUS).limitKmh)
+        assertEquals(50, engine.resolve(arterial, StateCode.TN, VehicleClass.N_GOODS).limitKmh)
+        assertEquals(50, engine.resolve(arterial, StateCode.TN, VehicleClass.TWO_WHEELER).limitKmh)
+        assertEquals(40, engine.resolve(arterial, StateCode.TN, VehicleClass.THREE_WHEELER).limitKmh)
+
+        val chennaiResidential = arterial.copy(isResidential = true)
+        assertEquals(30, engine.resolve(chennaiResidential, StateCode.TN, VehicleClass.M1_CAR).limitKmh)
+
+        val tirunelveliRoad = RoadInfo(roadType = RoadType.OTHER, isUrban = true, cityName = "Tirunelveli")
+        VehicleClass.entries.forEach { vc ->
+            assertEquals(30, engine.resolve(tirunelveliRoad, StateCode.TN, vc).limitKmh)
+        }
+        assertEquals("Chennai", engine.detectCityOverride(13.0827, 80.2707))
+        assertEquals("Tirunelveli", engine.detectCityOverride(8.7139, 77.7567))
     }
 
     @Test

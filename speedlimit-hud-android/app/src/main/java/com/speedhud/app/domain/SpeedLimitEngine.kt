@@ -1,5 +1,6 @@
 package com.speedhud.app.domain
 
+import com.speedhud.app.data.model.CityOverrideRules
 import com.speedhud.app.data.model.RegionPreference
 import com.speedhud.app.data.model.RoadCategory
 import com.speedhud.app.data.model.RoadInfo
@@ -27,10 +28,29 @@ class SpeedLimitEngine(
         }
     }
 
+    fun detectCityOverride(
+        latitude: Double,
+        longitude: Double,
+        hintCity: String? = null,
+    ): String? {
+        if (!hintCity.isNullOrBlank()) {
+            val matched = rulesConfig.cityOverrides.keys.firstOrNull {
+                it.equals(hintCity.trim(), ignoreCase = true)
+            }
+            if (matched != null) return matched
+        }
+        return when {
+            latitude in 12.85..13.25 && longitude in 80.05..80.35 -> "Chennai"
+            latitude in 8.65..8.80 && longitude in 77.65..77.80 -> "Tirunelveli"
+            else -> null
+        }
+    }
+
     fun resolve(
         road: RoadInfo?,
         state: StateCode,
         vehicleClass: VehicleClass,
+        cityOverrideName: String? = road?.cityName,
     ): SpeedLimitResult {
         if (road == null || road.roadType == RoadType.UNKNOWN) {
             return SpeedLimitResult(
@@ -49,10 +69,15 @@ class SpeedLimitEngine(
         val stateRules = rulesConfig.states[state.name]
         val table = stateRules?.limits?.get(vehicleClass.name)
         val (category, confirmedGeometry) = classifyRoadCategory(road)
+        val matchedCityEntry = findCityOverride(cityOverrideName)
 
-        val zoneOrTableLimit = when (category) {
-            RoadCategory.SCHOOL_ZONE -> rulesConfig.specialZones.schoolZoneKmh
-            RoadCategory.HOSPITAL_ZONE -> rulesConfig.specialZones.hospitalZoneKmh
+        val zoneOrTableLimit = when {
+            category == RoadCategory.SCHOOL_ZONE -> rulesConfig.specialZones.schoolZoneKmh
+            category == RoadCategory.HOSPITAL_ZONE -> rulesConfig.specialZones.hospitalZoneKmh
+            matchedCityEntry != null -> {
+                val override = matchedCityEntry.second
+                if (road.isResidential) override.residentialKmh else override.limitFor(vehicleClass)
+            }
             else -> table?.let { lookupCategoryLimit(it, category) }
                 ?: rulesConfig.specialZones.fallbackKmh
         }
@@ -71,6 +96,11 @@ class SpeedLimitEngine(
             usePostedOverride -> "Local posted limit ($posted km/h) overrides ${category.displayName}"
             category == RoadCategory.SCHOOL_ZONE -> "School zone limit (${effectiveLimit} km/h)"
             category == RoadCategory.HOSPITAL_ZONE -> "Hospital zone limit (${effectiveLimit} km/h)"
+            matchedCityEntry != null -> if (road.isResidential) {
+                "${matchedCityEntry.first} residential zone (${effectiveLimit} km/h)"
+            } else {
+                "${matchedCityEntry.first} city order (${effectiveLimit} km/h)"
+            }
             category == RoadCategory.SH_FOUR_LANE_DIVIDED -> "${state.displayName}: 4-lane divided SH"
             category == RoadCategory.SH_OTHER_OR_MDR -> "${state.displayName}: Undivided SH / MDR"
             category == RoadCategory.NH_SIX_LANE_DIVIDED -> "${state.displayName}: 6+ lane divided NH"
@@ -83,7 +113,14 @@ class SpeedLimitEngine(
             limitKmh = effectiveLimit,
             state = state,
             vehicleClass = vehicleClass,
-            roadCategory = category,
+            roadCategory = if (matchedCityEntry != null &&
+                category != RoadCategory.SCHOOL_ZONE &&
+                category != RoadCategory.HOSPITAL_ZONE
+            ) {
+                RoadCategory.CITY_LIMIT
+            } else {
+                category
+            },
             roadName = road.roadName ?: road.roadRef ?: category.displayName,
             roadRef = road.roadRef,
             reason = reason,
@@ -99,6 +136,14 @@ class SpeedLimitEngine(
     ): Boolean {
         if (limitKmh == null) return false
         return currentSpeedKmh > (limitKmh + bufferKmh.coerceAtLeast(0))
+    }
+
+    private fun findCityOverride(cityName: String?): Pair<String, CityOverrideRules>? {
+        if (cityName.isNullOrBlank()) return null
+        val key = rulesConfig.cityOverrides.keys.firstOrNull {
+            it.equals(cityName.trim(), ignoreCase = true)
+        } ?: return null
+        return rulesConfig.cityOverrides[key]?.let { key to it }
     }
 
     private fun lookupCategoryLimit(table: VehicleSpeedTable, category: RoadCategory): Int = when (category) {

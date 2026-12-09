@@ -154,10 +154,13 @@ class OverpassRoadLookupRepository(
             val zone = tags["zone:traffic"]?.lowercase(Locale.US).orEmpty()
             val maxspeedType = (tags["maxspeed:type"] ?: tags["source:maxspeed"] ?: "").lowercase(Locale.US)
             val urbanTag = tags["urban"]?.lowercase(Locale.US)
+            val isResidential = highway in setOf("residential", "living_street")
             val isUrban = "urban" in zone ||
                 "urban" in maxspeedType ||
                 urbanTag == "yes" ||
-                highway in setOf("residential", "living_street")
+                isResidential
+
+            val cityName = (tags["addr:city"] ?: tags["is_in:city"])?.trim()?.takeIf { it.isNotEmpty() }
 
             val postedMaxSpeed = tags["maxspeed"]?.trim()?.let { raw ->
                 MAXSPEED_REGEX.matchEntire(raw)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 10..140 }
@@ -188,8 +191,10 @@ class OverpassRoadLookupRepository(
                 totalLanes = totalLanes,
                 isDivided = isDivided,
                 isUrban = isUrban,
+                isResidential = isResidential,
                 isSchoolZone = isSchoolZone,
                 isHospitalZone = isHospitalZone,
+                cityName = cityName,
                 postedMaxSpeedKmh = postedMaxSpeed,
                 detectedState = detectedState,
                 sourceLabel = "OSM Overpass",

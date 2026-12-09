@@ -33,8 +33,8 @@ import com.speedhud.app.data.RoadLookupRepository
 import com.speedhud.app.data.RulesRepository
 import com.speedhud.app.data.UserHudPreferences
 import com.speedhud.app.data.model.HudState
+import com.speedhud.app.data.model.OsmRoadContext
 import com.speedhud.app.data.model.RoadCategory
-import com.speedhud.app.data.model.RoadInfo
 import com.speedhud.app.domain.SpeedLimitEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +62,7 @@ class DrivingLocationService : Service() {
     private var lastLookupLocation: Location? = null
     private var lastLookupTimestampMs: Long = 0L
     private var lookupJob: Job? = null
-    private var cachedRoadInfo: RoadInfo? = null
+    private var cachedRoadContext: OsmRoadContext? = null
     private var lastAlertBeepMs: Long = 0L
 
     private val locationCallback = object : LocationCallback() {
@@ -131,7 +131,7 @@ class DrivingLocationService : Service() {
         serviceScope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
                 currentPrefs = prefs
-                recomputeHudState(lastLocation, cachedRoadInfo, null)
+                recomputeHudState(lastLocation, cachedRoadContext, null)
             }
         }
     }
@@ -175,7 +175,7 @@ class DrivingLocationService : Service() {
 
     private fun handleLocationUpdate(location: Location) {
         lastLocation = location
-        recomputeHudState(location, cachedRoadInfo, null)
+        recomputeHudState(location, cachedRoadContext, null)
 
         val now = System.currentTimeMillis()
         val movedMeters = lastLookupLocation?.distanceTo(location) ?: Float.MAX_VALUE
@@ -187,18 +187,20 @@ class DrivingLocationService : Service() {
             lastLookupLocation = location
             lastLookupTimestampMs = now
             lookupJob = serviceScope.launch {
-                val lookupResult = roadLookupRepository.lookupRoad(
+                val bearing = if (location.hasBearing()) location.bearing else null
+                val roadContext = roadLookupRepository.lookupRoad(
                     latitude = location.latitude,
                     longitude = location.longitude,
+                    bearingDegrees = bearing,
                 )
-                lookupResult.onSuccess { roadInfo ->
-                    cachedRoadInfo = roadInfo
-                    recomputeHudState(lastLocation, roadInfo, null)
-                }.onFailure { err ->
+                if (roadContext != null) {
+                    cachedRoadContext = roadContext
+                    recomputeHudState(lastLocation, roadContext, null)
+                } else {
                     recomputeHudState(
                         lastLocation,
-                        cachedRoadInfo,
-                        "Road lookup offline: ${err.message ?: "network error"}",
+                        cachedRoadContext,
+                        "Road lookup unavailable (using last known)",
                     )
                 }
             }
@@ -207,7 +209,7 @@ class DrivingLocationService : Service() {
 
     private fun recomputeHudState(
         location: Location?,
-        roadInfo: RoadInfo?,
+        roadInfo: OsmRoadContext?,
         lookupError: String?,
     ) {
         val rawSpeedKmh = if (location != null && location.hasSpeed()) {
@@ -222,7 +224,7 @@ class DrivingLocationService : Service() {
         val activeState = engine.detectState(
             latitude = lat,
             longitude = lon,
-            hintState = roadInfo?.detectedState,
+            hintState = roadInfo?.stateCode,
             preference = currentPrefs.regionPreference,
         )
 

@@ -1,9 +1,9 @@
 package com.speedhud.app.domain
 
 import com.speedhud.app.data.model.CityOverrideRules
+import com.speedhud.app.data.model.OsmRoadContext
 import com.speedhud.app.data.model.RegionPreference
 import com.speedhud.app.data.model.RoadCategory
-import com.speedhud.app.data.model.RoadInfo
 import com.speedhud.app.data.model.RoadType
 import com.speedhud.app.data.model.SpeedLimitResult
 import com.speedhud.app.data.model.SpeedRulesConfig
@@ -35,7 +35,7 @@ class SpeedLimitEngine(
     ): String? {
         if (!hintCity.isNullOrBlank()) {
             val matched = rulesConfig.cityOverrides.keys.firstOrNull {
-                it.equals(hintCity.trim(), ignoreCase = true)
+                hintCity.trim().contains(it, ignoreCase = true)
             }
             if (matched != null) return matched
         }
@@ -47,7 +47,7 @@ class SpeedLimitEngine(
     }
 
     fun resolve(
-        road: RoadInfo?,
+        road: OsmRoadContext?,
         state: StateCode,
         vehicleClass: VehicleClass,
         cityOverrideName: String? = road?.cityName,
@@ -141,7 +141,7 @@ class SpeedLimitEngine(
     private fun findCityOverride(cityName: String?): Pair<String, CityOverrideRules>? {
         if (cityName.isNullOrBlank()) return null
         val key = rulesConfig.cityOverrides.keys.firstOrNull {
-            it.equals(cityName.trim(), ignoreCase = true)
+            cityName.trim().contains(it, ignoreCase = true)
         } ?: return null
         return rulesConfig.cityOverrides[key]?.let { key to it }
     }
@@ -164,10 +164,10 @@ class SpeedLimitEngine(
      * Under Kerala G.O.(P) No. 15/2023/Tran, 90 km/h on a State Highway strictly requires
      * a 4-lane divided carriageway; undivided SH 1 (MC Road) resolves to SH_OTHER_OR_MDR (80 km/h).
      */
-    private fun classifyRoadCategory(road: RoadInfo): Pair<RoadCategory, Boolean> {
-        if (road.isSchoolZone) return RoadCategory.SCHOOL_ZONE to true
-        if (road.isHospitalZone) return RoadCategory.HOSPITAL_ZONE to true
-        if (road.isUrban) return RoadCategory.CITY_LIMIT to true
+    private fun classifyRoadCategory(road: OsmRoadContext): Pair<RoadCategory, Boolean> {
+        if (road.nearSchool) return RoadCategory.SCHOOL_ZONE to true
+        if (road.nearHospital) return RoadCategory.HOSPITAL_ZONE to true
+        if (road.isMunicipalLimit || road.isResidential) return RoadCategory.CITY_LIMIT to true
 
         val lanesKnown = road.totalLanes != null
         val lanes = road.totalLanes ?: 0

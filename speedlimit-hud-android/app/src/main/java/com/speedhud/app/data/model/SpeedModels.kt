@@ -94,20 +94,20 @@ data class SpeedRulesConfig(
     val cityOverrides: Map<String, CityOverrideRules> = emptyMap(),
 )
 
-data class RoadInfo(
+data class OsmRoadContext(
     val roadName: String? = null,
     val roadRef: String? = null,
-    val roadType: RoadType = RoadType.UNKNOWN,
     val highwayTag: String? = null,
+    val roadType: RoadType = RoadType.UNKNOWN,
     val totalLanes: Int? = null,
     val isDivided: Boolean = false,
-    val isUrban: Boolean = false,
     val isResidential: Boolean = false,
-    val isSchoolZone: Boolean = false,
-    val isHospitalZone: Boolean = false,
-    val cityName: String? = null,
+    val isMunicipalLimit: Boolean = false,
+    val nearSchool: Boolean = false,
+    val nearHospital: Boolean = false,
     val postedMaxSpeedKmh: Int? = null,
-    val detectedState: StateCode? = null,
+    val stateCode: StateCode? = null,
+    val cityName: String? = null,
     val sourceLabel: String = "OSM Overpass",
 )
 

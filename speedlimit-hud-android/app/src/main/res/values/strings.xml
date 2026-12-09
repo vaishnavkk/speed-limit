@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SpeedLimit HUD</string>
+    <string name="notification_channel_id">driving_hud_channel</string>
+    <string name="notification_channel_name">Driving Speed HUD</string>
+    <string name="notification_title">SpeedLimit HUD Active</string>
+    <string name="notification_text">Monitoring road speed limit via GPS</string>
+</resources>

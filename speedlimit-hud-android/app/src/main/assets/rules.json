@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "states": {
+    "KERALA": {
+      "stateName": "Kerala",
+      "authorityNote": "G.O.(P) No. 15/2023/Tran (S.R.O. 707/2023) & G.O.(P) No. 9/2024/Trans (S.R.O. 448/2024)",
+      "limitsByVehicle": {
+        "LMV_CAR": {
+          "NH_4_PLUS_LANE": 100,
+          "NH_OTHER": 90,
+          "SH_4_LANE": 90,
+          "SH_OTHER": 80,
+          "MDR": 80,
+          "OTHER": 70,
+          "URBAN": 50
+        },
+        "TWO_WHEELER": {
+          "NH_4_PLUS_LANE": 60,
+          "NH_OTHER": 60,
+          "SH_4_LANE": 60,
+          "SH_OTHER": 60,
+          "MDR": 60,
+          "OTHER": 60,
+          "URBAN": 50
+        },
+        "HEAVY_PASSENGER": {
+          "NH_4_PLUS_LANE": 90,
+          "NH_OTHER": 85,
+          "SH_4_LANE": 80,
+          "SH_OTHER": 70,
+          "MDR": 70,
+          "OTHER": 50,
+          "URBAN": 50
+        },
+        "HEAVY_GOODS": {
+          "NH_4_PLUS_LANE": 80,
+          "NH_OTHER": 70,
+          "SH_4_LANE": 70,
+          "SH_OTHER": 65,
+          "MDR": 65,
+          "OTHER": 60,
+          "URBAN": 50
+        }
+      }
+    },
+    "TAMIL_NADU": {
+      "stateName": "Tamil Nadu",
+      "authorityNote": "MoRTH S.O. 1522(E) & Tamil Nadu State / City Police Notifications",
+      "limitsByVehicle": {
+        "LMV_CAR": {
+          "NH_4_PLUS_LANE": 100,
+          "NH_OTHER": 80,
+          "SH_4_LANE": 90,
+          "SH_OTHER": 80,
+          "MDR": 70,
+          "OTHER": 60,
+          "URBAN": 60
+        },
+        "TWO_WHEELER": {
+          "NH_4_PLUS_LANE": 60,
+          "NH_OTHER": 60,
+          "SH_4_LANE": 60,
+          "SH_OTHER": 50,
+          "MDR": 50,
+          "OTHER": 50,
+          "URBAN": 50
+        },
+        "HEAVY_PASSENGER": {
+          "NH_4_PLUS_LANE": 80,
+          "NH_OTHER": 70,
+          "SH_4_LANE": 70,
+          "SH_OTHER": 60,
+          "MDR": 60,
+          "OTHER": 50,
+          "URBAN": 50
+        },
+        "HEAVY_GOODS": {
+          "NH_4_PLUS_LANE": 80,
+          "NH_OTHER": 65,
+          "SH_4_LANE": 65,
+          "SH_OTHER": 60,
+          "MDR": 50,
+          "OTHER": 50,
+          "URBAN": 40
+        }
+      }
+    }
+  }
+}

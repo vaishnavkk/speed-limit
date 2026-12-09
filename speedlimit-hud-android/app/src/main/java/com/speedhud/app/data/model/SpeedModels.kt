@@ -125,7 +125,7 @@ data class SpeedLimitResult(
     val isConfirmedGeometry: Boolean = false,
 )
 
-data class HudState(
+data class DrivingHudState(
     val isTracking: Boolean = false,
     val currentSpeedKmh: Int = 0,
     val speedLimitKmh: Int? = null,
@@ -140,7 +140,7 @@ data class HudState(
     val vehicleClass: VehicleClass = VehicleClass.M1_CAR,
     val useToleranceBuffer: Boolean = true,
     val hudMirrorMode: Boolean = false,
-    val audioAlertEnabled: Boolean = true,
+    val voiceAlerts: Boolean = true,
     val statusMessage: String = "Ready to start HUD",
     val gpsAccuracyMeters: Float? = null,
     val lastLookupError: String? = null,

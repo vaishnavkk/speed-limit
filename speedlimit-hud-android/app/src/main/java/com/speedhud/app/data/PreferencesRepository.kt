@@ -19,7 +19,7 @@ data class UserHudPreferences(
     val regionPreference: RegionPreference = RegionPreference.AUTO,
     val useToleranceBuffer: Boolean = true,
     val hudMirrorMode: Boolean = false,
-    val audioAlertEnabled: Boolean = true,
+    val voiceAlerts: Boolean = true,
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -29,7 +29,7 @@ class PreferencesRepository(private val context: Context) {
         val REGION_PREF = stringPreferencesKey("region_preference")
         val USE_TOLERANCE_BUFFER = booleanPreferencesKey("use_tolerance_buffer")
         val HUD_MIRROR_MODE = booleanPreferencesKey("hud_mirror_mode")
-        val AUDIO_ALERT_ENABLED = booleanPreferencesKey("audio_alert_enabled")
+        val VOICE_ALERTS = booleanPreferencesKey("voice_alerts")
     }
 
     val preferencesFlow: Flow<UserHudPreferences> = context.hudDataStore.data.map { prefs ->
@@ -41,13 +41,13 @@ class PreferencesRepository(private val context: Context) {
             ?: RegionPreference.AUTO
         val useTolerance = prefs[Keys.USE_TOLERANCE_BUFFER] ?: true
         val mirror = prefs[Keys.HUD_MIRROR_MODE] ?: false
-        val audio = prefs[Keys.AUDIO_ALERT_ENABLED] ?: true
+        val voice = prefs[Keys.VOICE_ALERTS] ?: true
         UserHudPreferences(
             vehicleClass = vehicle,
             regionPreference = region,
             useToleranceBuffer = useTolerance,
             hudMirrorMode = mirror,
-            audioAlertEnabled = audio,
+            voiceAlerts = voice,
         )
     }
 
@@ -67,7 +67,7 @@ class PreferencesRepository(private val context: Context) {
         context.hudDataStore.edit { it[Keys.HUD_MIRROR_MODE] = enabled }
     }
 
-    suspend fun setAudioAlertEnabled(enabled: Boolean) {
-        context.hudDataStore.edit { it[Keys.AUDIO_ALERT_ENABLED] = enabled }
+    suspend fun setVoiceAlerts(enabled: Boolean) {
+        context.hudDataStore.edit { it[Keys.VOICE_ALERTS] = enabled }
     }
 }

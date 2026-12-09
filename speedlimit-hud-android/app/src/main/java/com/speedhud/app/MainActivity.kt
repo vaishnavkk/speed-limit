@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
                         scope.launch { preferencesRepository.setHudMirrorMode(enabled) }
                     },
                     onAudioToggle = { enabled ->
-                        scope.launch { preferencesRepository.setAudioAlertEnabled(enabled) }
+                        scope.launch { preferencesRepository.setVoiceAlerts(enabled) }
                     },
                 )
             }

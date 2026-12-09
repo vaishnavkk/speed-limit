@@ -16,6 +16,7 @@ import android.media.ToneGenerator
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.speech.tts.TextToSpeech
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -32,9 +33,11 @@ import com.speedhud.app.data.PreferencesRepository
 import com.speedhud.app.data.RoadLookupRepository
 import com.speedhud.app.data.RulesRepository
 import com.speedhud.app.data.UserHudPreferences
-import com.speedhud.app.data.model.HudState
+import com.speedhud.app.data.model.DrivingHudState
 import com.speedhud.app.data.model.OsmRoadContext
+import com.speedhud.app.data.model.RegionPreference
 import com.speedhud.app.data.model.RoadCategory
+import com.speedhud.app.data.model.StateCode
 import com.speedhud.app.domain.SpeedLimitEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +49,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class DrivingLocationService : Service() {
@@ -54,16 +59,23 @@ class DrivingLocationService : Service() {
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var preferencesRepository: PreferencesRepository
-    private lateinit var roadLookupRepository: RoadLookupRepository
+    private lateinit var roadRepo: RoadLookupRepository
     private lateinit var engine: SpeedLimitEngine
 
     private var currentPrefs = UserHudPreferences()
     private var lastLocation: Location? = null
     private var lastLookupLocation: Location? = null
+    private var lastLookupBearingDeg: Float? = null
     private var lastLookupTimestampMs: Long = 0L
     private var lookupJob: Job? = null
     private var cachedRoadContext: OsmRoadContext? = null
+
     private var lastAlertBeepMs: Long = 0L
+    private var lastSpokenLimitKmh: Int? = null
+    private var lastSpokenSpecialZone: Boolean = false
+    private var tts: TextToSpeech? = null
+    private var ttsReady: Boolean = false
+    private var toneGenerator: ToneGenerator? = null
 
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -76,10 +88,11 @@ class DrivingLocationService : Service() {
         super.onCreate()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         preferencesRepository = PreferencesRepository(applicationContext)
-        roadLookupRepository = OverpassRoadLookupRepository()
+        roadRepo = OverpassRoadLookupRepository()
         val rules = RulesRepository(applicationContext).loadRules()
         engine = SpeedLimitEngine(rules)
 
+        initAudioAndTts()
         createNotificationChannel()
         observePreferences()
     }
@@ -117,6 +130,11 @@ class DrivingLocationService : Service() {
     override fun onDestroy() {
         runCatching { fusedLocationClient.removeLocationUpdates(locationCallback) }
         lookupJob?.cancel()
+        runCatching {
+            tts?.stop()
+            tts?.shutdown()
+        }
+        runCatching { toneGenerator?.release() }
         serviceScope.cancel()
         _hudState.update {
             it.copy(
@@ -125,6 +143,21 @@ class DrivingLocationService : Service() {
             )
         }
         super.onDestroy()
+    }
+
+    private fun initAudioAndTts() {
+        runCatching {
+            tts = TextToSpeech(applicationContext) { status ->
+                if (status == TextToSpeech.SUCCESS) {
+                    val result = tts?.setLanguage(Locale("en", "IN"))
+                    ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
+                        result != TextToSpeech.LANG_NOT_SUPPORTED
+                }
+            }
+        }
+        runCatching {
+            toneGenerator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 85)
+        }
     }
 
     private fun observePreferences() {
@@ -151,8 +184,8 @@ class DrivingLocationService : Service() {
     }
 
     private fun startLocationUpdates() {
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
-            .setMinUpdateIntervalMillis(500L)
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, GPS_INTERVAL_MS)
+            .setMinUpdateIntervalMillis(1000L)
             .setWaitForAccurateLocation(false)
             .build()
 
@@ -177,18 +210,39 @@ class DrivingLocationService : Service() {
         lastLocation = location
         recomputeHudState(location, cachedRoadContext, null)
 
+        val speedKmh = extractSpeedKmh(location)
         val now = System.currentTimeMillis()
-        val movedMeters = lastLookupLocation?.distanceTo(location) ?: Float.MAX_VALUE
+        val isFirstFix = lastLookupLocation == null
         val elapsedMs = now - lastLookupTimestampMs
+
+        val movedFarEnough = lastLookupLocation?.let {
+            location.distanceTo(it) >= MIN_LOOKUP_DISTANCE_METERS
+        } ?: true
+
+        val headingChanged = if (location.hasBearing() && lastLookupBearingDeg != null) {
+            angularDifferenceDeg(location.bearing, lastLookupBearingDeg!!) > HEADING_CHANGE_THRESHOLD_DEG
+        } else {
+            false
+        }
+
+        val maxIntervalElapsed = elapsedMs >= MAX_LOOKUP_INTERVAL_MS
+        val minThrottlePassed = isFirstFix || elapsedMs >= MIN_LOOKUP_THROTTLE_MS
+        val speedGatePassed = isFirstFix || speedKmh >= MIN_MOVING_SPEED_KMH || maxIntervalElapsed
+
         val shouldQuery = (lookupJob == null || lookupJob?.isActive == false) &&
-            (lastLookupLocation == null || movedMeters >= MIN_LOOKUP_DISTANCE_METERS || elapsedMs >= MIN_LOOKUP_INTERVAL_MS)
+            minThrottlePassed &&
+            speedGatePassed &&
+            (isFirstFix || movedFarEnough || headingChanged || maxIntervalElapsed)
 
         if (shouldQuery) {
             lastLookupLocation = location
             lastLookupTimestampMs = now
+            if (location.hasBearing()) {
+                lastLookupBearingDeg = location.bearing
+            }
             lookupJob = serviceScope.launch {
                 val bearing = if (location.hasBearing()) location.bearing else null
-                val roadContext = roadLookupRepository.lookupRoad(
+                val roadContext = roadRepo.lookupRoad(
                     latitude = location.latitude,
                     longitude = location.longitude,
                     bearingDegrees = bearing,
@@ -212,12 +266,7 @@ class DrivingLocationService : Service() {
         roadInfo: OsmRoadContext?,
         lookupError: String?,
     ) {
-        val rawSpeedKmh = if (location != null && location.hasSpeed()) {
-            (location.speed * 3.6f).roundToInt().coerceAtLeast(0)
-        } else {
-            0
-        }
-        val speedKmh = if (rawSpeedKmh < 2) 0 else rawSpeedKmh
+        val speedKmh = location?.let(::extractSpeedKmh) ?: 0
 
         val lat = location?.latitude ?: 10.0
         val lon = location?.longitude ?: 76.3
@@ -247,7 +296,17 @@ class DrivingLocationService : Service() {
             alertThresholdKmh = resolution.alertThresholdKmh,
         )
 
-        if (overspeeding && currentPrefs.audioAlertEnabled) {
+        if (resolution.limitKmh != null &&
+            (resolution.limitKmh != lastSpokenLimitKmh || resolution.isSpecialZone != lastSpokenSpecialZone)
+        ) {
+            lastSpokenLimitKmh = resolution.limitKmh
+            lastSpokenSpecialZone = resolution.isSpecialZone
+            if (currentPrefs.voiceAlerts) {
+                speakLimitChange(resolution.limitKmh, resolution.isSpecialZone, resolution.roadCategory)
+            }
+        }
+
+        if (overspeeding && currentPrefs.voiceAlerts) {
             maybePlayOverspeedBeep()
         }
 
@@ -255,7 +314,7 @@ class DrivingLocationService : Service() {
             location == null && !_hudState.value.isTracking -> "Ready to start HUD"
             location == null -> "Acquiring GPS signal..."
             resolution.limitKmh == null -> resolution.reason
-            overspeeding -> "OVERSPEED (${speedKmh} > ${resolution.limitKmh} km/h)"
+            overspeeding -> "OVERSPEED (${speedKmh} > ${resolution.alertThresholdKmh} km/h)"
             else -> resolution.reason
         }
 
@@ -274,7 +333,7 @@ class DrivingLocationService : Service() {
                 vehicleClass = currentPrefs.vehicleClass,
                 useToleranceBuffer = currentPrefs.useToleranceBuffer,
                 hudMirrorMode = currentPrefs.hudMirrorMode,
-                audioAlertEnabled = currentPrefs.audioAlertEnabled,
+                voiceAlerts = currentPrefs.voiceAlerts,
                 statusMessage = status,
                 gpsAccuracyMeters = if (location?.hasAccuracy() == true) location.accuracy else prev.gpsAccuracyMeters,
                 lastLookupError = lookupError,
@@ -291,18 +350,40 @@ class DrivingLocationService : Service() {
         }
     }
 
+    private fun extractSpeedKmh(location: Location): Int {
+        if (!location.hasSpeed()) return 0
+        val raw = (location.speed * 3.6f).roundToInt().coerceAtLeast(0)
+        return if (raw < 2) 0 else raw
+    }
+
+    private fun speakLimitChange(
+        limitKmh: Int,
+        isSpecialZone: Boolean,
+        category: RoadCategory,
+    ) {
+        if (!ttsReady) return
+        val phrase = if (isSpecialZone) {
+            val zoneName = if (category == RoadCategory.SCHOOL_ZONE) "School zone" else "Hospital zone"
+            "$zoneName. Speed limit $limitKmh."
+        } else {
+            "Speed limit $limitKmh"
+        }
+        runCatching {
+            tts?.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "limit_$limitKmh")
+        }
+    }
+
     private fun maybePlayOverspeedBeep() {
         val now = System.currentTimeMillis()
         if (now - lastAlertBeepMs < ALERT_BEEP_COOLDOWN_MS) return
         lastAlertBeepMs = now
         runCatching {
-            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
-            toneGen.startTone(ToneGenerator.TONE_PROP_BEEP2, 180)
-            serviceScope.launch {
-                kotlinx.coroutines.delay(250)
-                runCatching { toneGen.release() }
-            }
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 200)
         }
+    }
+
+    private fun angularDifferenceDeg(a: Float, b: Float): Float {
+        return abs((a - b + 540f) % 360f - 180f)
     }
 
     private fun hasLocationPermission(): Boolean {
@@ -372,12 +453,16 @@ class DrivingLocationService : Service() {
         const val ACTION_STOP = "com.speedhud.app.action.STOP"
 
         private const val NOTIFICATION_ID = 1001
-        private const val MIN_LOOKUP_DISTANCE_METERS = 40f
-        private const val MIN_LOOKUP_INTERVAL_MS = 10_000L
-        private const val ALERT_BEEP_COOLDOWN_MS = 4_000L
+        private const val GPS_INTERVAL_MS = 2_000L
+        private const val MIN_LOOKUP_DISTANCE_METERS = 150f
+        private const val HEADING_CHANGE_THRESHOLD_DEG = 30f
+        private const val MAX_LOOKUP_INTERVAL_MS = 60_000L
+        private const val MIN_LOOKUP_THROTTLE_MS = 8_000L
+        private const val MIN_MOVING_SPEED_KMH = 5
+        private const val ALERT_BEEP_COOLDOWN_MS = 10_000L
 
-        private val _hudState = MutableStateFlow(HudState())
-        val hudState: StateFlow<HudState> = _hudState.asStateFlow()
+        private val _hudState = MutableStateFlow(DrivingHudState())
+        val hudState: StateFlow<DrivingHudState> = _hudState.asStateFlow()
 
         fun start(context: Context) {
             val intent = Intent(context, DrivingLocationService::class.java).apply {
@@ -396,9 +481,9 @@ class DrivingLocationService : Service() {
         fun syncPreferencesPreview(prefs: UserHudPreferences, engine: SpeedLimitEngine) {
             _hudState.update { prev ->
                 val state = when (prefs.regionPreference) {
-                    com.speedhud.app.data.model.RegionPreference.KL -> com.speedhud.app.data.model.StateCode.KL
-                    com.speedhud.app.data.model.RegionPreference.TN -> com.speedhud.app.data.model.StateCode.TN
-                    com.speedhud.app.data.model.RegionPreference.AUTO -> prev.activeState
+                    RegionPreference.KL -> StateCode.KL
+                    RegionPreference.TN -> StateCode.TN
+                    RegionPreference.AUTO -> prev.activeState
                 }
                 val overspeeding = engine.isOverspeeding(
                     currentSpeedKmh = prev.currentSpeedKmh,
@@ -410,7 +495,7 @@ class DrivingLocationService : Service() {
                     vehicleClass = prefs.vehicleClass,
                     useToleranceBuffer = prefs.useToleranceBuffer,
                     hudMirrorMode = prefs.hudMirrorMode,
-                    audioAlertEnabled = prefs.audioAlertEnabled,
+                    voiceAlerts = prefs.voiceAlerts,
                     isOverspeeding = overspeeding,
                 )
             }

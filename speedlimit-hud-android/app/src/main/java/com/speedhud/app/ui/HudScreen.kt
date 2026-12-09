@@ -46,7 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.speedhud.app.data.model.HudState
+import com.speedhud.app.data.model.DrivingHudState
 import com.speedhud.app.data.model.RegionPreference
 import com.speedhud.app.data.model.VehicleClass
 
@@ -62,7 +62,7 @@ private val TextMuted = Color(0xFF94A3B8)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HudScreen(
-    state: HudState,
+    state: DrivingHudState,
     hasLocationPermission: Boolean,
     onStartClick: () -> Unit,
     onStopClick: () -> Unit,
@@ -139,9 +139,9 @@ fun HudScreen(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CompactToggleChip(
-                        label = if (state.audioAlertEnabled) "Beep ON" else "Muted",
-                        selected = state.audioAlertEnabled,
-                        onClick = { onAudioToggle(!state.audioAlertEnabled) },
+                        label = if (state.voiceAlerts) "Voice ON" else "Muted",
+                        selected = state.voiceAlerts,
+                        onClick = { onAudioToggle(!state.voiceAlerts) },
                     )
                     CompactToggleChip(
                         label = if (state.hudMirrorMode) "Mirror ON" else "Mirror",

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -22,6 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.speedlimit.core.Resolution
 
 class MainActivity : ComponentActivity() {
@@ -90,6 +95,7 @@ private fun SpeedLimitScreen() {
     }
 
     val hudState by SpeedLimitState.state.collectAsState()
+    var menuExpanded by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -97,6 +103,32 @@ private fun SpeedLimitScreen() {
             .background(Color.Black)
             .safeDrawingPadding(),
     ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(8.dp),
+        ) {
+            IconButton(onClick = { menuExpanded = true }) {
+                Text(
+                    text = "⋮",
+                    color = Color(0xFF777777),
+                    fontSize = 22.sp,
+                )
+            }
+            DropdownMenu(
+                expanded = menuExpanded,
+                onDismissRequest = { menuExpanded = false },
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Share last log") },
+                    onClick = {
+                        menuExpanded = false
+                        shareLastLog(context)
+                    },
+                )
+            }
+        }
+
         DebugHooks.TestBadge(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -109,22 +141,18 @@ private fun SpeedLimitScreen() {
             verticalArrangement = Arrangement.Center,
         ) {
             val res = hudState.resolution
-            val isKnown = hudState.loaded && res is Resolution.Known
-            val mainText = if (isKnown && res is Resolution.Known) {
-                res.limitKmh.toString()
-            } else {
-                "—"
-            }
+            val known = if (hudState.loaded && res is Resolution.Known) res else null
+            val mainText = known?.limitKmh?.toString() ?: "—"
             val subText = when {
                 !hudState.loaded -> "Loading…"
                 !hasLocationPermission -> "Location permission required"
-                res is Resolution.Known -> SpeedLimitState.roadClassLabel(res.roadClass)
+                known != null -> SpeedLimitState.roadClassLabel(known.roadClass)
                 else -> "Speed limit unknown"
             }
 
             Text(
                 text = mainText,
-                color = if (isKnown) Color.White else Color(0xFF555555),
+                color = if (known != null) Color.White else Color(0xFF555555),
                 fontSize = 140.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -174,6 +202,21 @@ private fun SpeedLimitScreen() {
             },
         )
     }
+}
+
+private fun shareLastLog(context: Context) {
+    val file = TraceLogger.latestLogFile(context)
+    if (file == null || !file.exists()) {
+        Toast.makeText(context, "No trace logs yet", Toast.LENGTH_SHORT).show()
+        return
+    }
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/csv"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, "Share last log"))
 }
 
 private fun hasFineLocation(context: Context): Boolean =

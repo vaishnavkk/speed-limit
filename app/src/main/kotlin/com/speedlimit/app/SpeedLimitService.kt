@@ -33,6 +33,7 @@ import java.util.concurrent.Executors
 class SpeedLimitService : Service() {
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private lateinit var fusedClient: FusedLocationProviderClient
+    private lateinit var traceLogger: TraceLogger
 
     @Volatile
     private var matcher: Matcher? = null
@@ -59,12 +60,19 @@ class SpeedLimitService : Service() {
             )
             SpeedLimitState.update(loaded = true, resolution = details.displayed)
             updateNotification(details.displayed)
+            val nowMs = System.currentTimeMillis()
+            val lat = loc.latitude
+            val lon = loc.longitude
+            ioExecutor.execute {
+                traceLogger.log(nowMs, lat, lon, speedMps, accuracyM, bearingDeg, details)
+            }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
         fusedClient = LocationServices.getFusedLocationProviderClient(this)
+        traceLogger = TraceLogger(this)
         ensureChannel()
         ServiceCompat.startForeground(
             this,
@@ -89,7 +97,8 @@ class SpeedLimitService : Service() {
             fusedClient.removeLocationUpdates(locationCallback)
             updatesStarted = false
         }
-        ioExecutor.shutdownNow()
+        ioExecutor.execute { traceLogger.close() }
+        ioExecutor.shutdown()
         super.onDestroy()
     }
 
@@ -97,6 +106,7 @@ class SpeedLimitService : Service() {
 
     private fun loadDataAsync() {
         ioExecutor.execute {
+            traceLogger.open()
             try {
                 val rulesText = assets.open("kerala_lmv.json").bufferedReader().use { it.readText() }
                 val rules = RuleSet.parse(rulesText)

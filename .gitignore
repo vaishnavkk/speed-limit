@@ -3,3 +3,8 @@ build/
 .idea/
 local.properties
 logs/*.tmp
+app/src/main/assets/
+data/raw/
+data/build/
+__pycache__/
+*.pyc

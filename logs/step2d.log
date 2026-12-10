@@ -1,0 +1,1 @@
+﻿py -3 -m unittest / tools/fetch_osm.py / tools/classify.py: py not installed (CommandNotFoundException)

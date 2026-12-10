@@ -1,0 +1,5 @@
+{"elements":[
+ {"type":"way","id":1,"tags":{"highway":"trunk","ref":"NH 66","oneway":"yes","lanes":"3"},"geometry":[{"lat":10.0,"lon":76.0},{"lat":10.001,"lon":76.001}]},
+ {"type":"way","id":2,"tags":{"highway":"primary","ref":"NH 544","lanes":"2"},"geometry":[{"lat":10.1,"lon":76.1},{"lat":10.101,"lon":76.101}]},
+ {"type":"way","id":3,"tags":{"highway":"secondary","ref":"SH 1"},"geometry":[{"lat":10.2,"lon":76.2},{"lat":10.201,"lon":76.201}]}
+]}

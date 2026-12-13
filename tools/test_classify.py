@@ -1,8 +1,13 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from classify import build, classify_way, parse_lanes, parse_refs
+
+FIXTURE = Path(__file__).resolve().parent.parent / "data" / "fixtures" / "overpass_sample.json"
 
 
 class ClassifyTest(unittest.TestCase):
@@ -45,7 +50,7 @@ class ClassifyTest(unittest.TestCase):
 
     def test_build_writes_files(self):
         with tempfile.TemporaryDirectory() as d:
-            report = build("../data/fixtures/overpass_sample.json", d)
+            report = build(FIXTURE, d)
             self.assertTrue((Path(d) / "segments.jsonl").exists())
             self.assertIn("complete_facts: 2", report)
 

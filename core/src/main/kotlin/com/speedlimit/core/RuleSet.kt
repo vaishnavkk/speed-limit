@@ -14,7 +14,14 @@ data class RuleSet(
     val sources: List<Source>,
     val limits: Map<String, Int>,
     val requireSignEvidence: List<String> = emptyList(),
+    val osmMaxspeedPolicy: String = "conflict_unknown",
 ) {
+    init {
+        require(osmMaxspeedPolicy == "conflict_unknown" || osmMaxspeedPolicy == "ignore") {
+            "Unsupported osmMaxspeedPolicy: $osmMaxspeedPolicy"
+        }
+    }
+
     companion object {
         fun parse(text: String): RuleSet = Json.decodeFromString(serializer(), text)
     }

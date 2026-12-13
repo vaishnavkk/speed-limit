@@ -10,7 +10,8 @@ data class RoadFacts(
     val totalLanes: Int?,        // both directions combined
     val divided: Boolean?,       // median/divider present
     val inUrbanLimits: Boolean?, // inside corporation/municipality
-    val maxspeed: Int? = null,   // posted sign limit in km/h, if known
+    val maxspeed: Int? = null,   // untrusted OSM maxspeed tag in km/h, if present
+    val posted: Int? = null,     // verified posted sign limit in km/h, if present
 )
 
 sealed interface Resolution {
@@ -29,7 +30,7 @@ class LimitResolver(
         when (f.inUrbanLimits) {
             null -> return Resolution.Unknown("urban status unknown")
             true -> return when (f.type) {
-                RoadType.OTHER, RoadType.MDR -> known(RoadClass.URBAN, f.maxspeed)
+                RoadType.OTHER, RoadType.MDR -> known(RoadClass.URBAN, f.maxspeed, f.posted)
                 RoadType.NH, RoadType.SH, RoadType.UNKNOWN ->
                     Resolution.Unknown("order does not say whether NH/SH inside city limits is 50, or road type unknown")
             }
@@ -44,7 +45,7 @@ class LimitResolver(
             RoadType.UNKNOWN -> null
         } ?: return Resolution.Unknown("road class could not be determined")
 
-        return known(cls, f.maxspeed)
+        return known(cls, f.maxspeed, f.posted)
     }
 
     // 4+ lanes AND divided -> multi-lane class.
@@ -57,19 +58,21 @@ class LimitResolver(
         else -> null
     }
 
-    private fun known(cls: RoadClass, maxspeed: Int?): Resolution {
+    private fun known(cls: RoadClass, maxspeed: Int?, posted: Int?): Resolution {
         val l = rules.limits[cls.name] ?: return Resolution.Unknown("no limit defined for ${cls.name}")
-        return when {
-            maxspeed == null -> {
-                if (cls.name in rules.requireSignEvidence) {
-                    Resolution.Unknown("posted limit may be lower; no sign data")
-                } else {
-                    Resolution.Known(l, cls)
-                }
+        if (posted != null) {
+            return when {
+                posted < l -> Resolution.Known(posted, cls)
+                posted == l -> Resolution.Known(l, cls)
+                else -> Resolution.Unknown("posted limit above gazette limit: data conflict")
             }
-            maxspeed < l -> Resolution.Known(maxspeed, cls)
-            maxspeed == l -> Resolution.Known(l, cls)
-            else -> Resolution.Unknown("posted limit above gazette limit: data conflict")
         }
+        if (cls.name in rules.requireSignEvidence) {
+            return Resolution.Unknown("no verified sign data")
+        }
+        if (rules.osmMaxspeedPolicy == "conflict_unknown" && maxspeed != null && maxspeed != l) {
+            return Resolution.Unknown("OSM speed tag disagrees with gazette class; unverified")
+        }
+        return Resolution.Known(l, cls)
     }
 }

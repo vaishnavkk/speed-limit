@@ -15,22 +15,27 @@ class ResolverTest {
         divided: Boolean?,
         urban: Boolean? = false,
         maxspeed: Int? = null,
-    ) = RoadFacts(t, lanes, divided, urban, maxspeed)
+        posted: Int? = null,
+    ) = RoadFacts(t, lanes, divided, urban, maxspeed, posted)
 
     @Test fun everyRoadClassHasALimit() {
         RoadClass.entries.forEach { assertNotNull(rules.limits[it.name], it.name) }
     }
 
-    @Test fun divided4LaneNhWithMaxspeed100Is100() {
-        assertEquals(Known(100, RoadClass.NH_4_PLUS_LANE), r.resolve(facts(RoadType.NH, 4, true, maxspeed = 100)))
+    @Test fun divided4LaneNhWithPosted100Is100() {
+        assertEquals(Known(100, RoadClass.NH_4_PLUS_LANE), r.resolve(facts(RoadType.NH, 4, true, posted = 100)))
     }
-    @Test fun divided4LaneNhWithMaxspeed80Is80() {
-        assertEquals(Known(80, RoadClass.NH_4_PLUS_LANE), r.resolve(facts(RoadType.NH, 4, true, maxspeed = 80)))
+    @Test fun divided4LaneNhWithPosted80Is80() {
+        assertEquals(Known(80, RoadClass.NH_4_PLUS_LANE), r.resolve(facts(RoadType.NH, 4, true, posted = 80)))
     }
-    @Test fun divided4LaneNhWithoutMaxspeedIsUnknown() {
+    @Test fun divided4LaneNhWithoutPostedIsUnknownEvenWithOsmMaxspeed() {
         assertEquals(
-            Unknown("posted limit may be lower; no sign data"),
-            r.resolve(facts(RoadType.NH, 4, true, maxspeed = null)),
+            Unknown("no verified sign data"),
+            r.resolve(facts(RoadType.NH, 4, true, maxspeed = null, posted = null)),
+        )
+        assertEquals(
+            Unknown("no verified sign data"),
+            r.resolve(facts(RoadType.NH, 4, true, maxspeed = 100, posted = null)),
         )
     }
     @Test fun twoLaneNhIs90() {
@@ -53,21 +58,47 @@ class ResolverTest {
     @Test fun unknownUrbanIsUnknown() { assertIs<Unknown>(r.resolve(facts(RoadType.SH, 2, false, null))) }
     @Test fun unknownRoadTypeIsUnknown() { assertIs<Unknown>(r.resolve(facts(RoadType.UNKNOWN, 2, false))) }
     @Test fun unverifiedRulesNeverOutputALimit() {
-        assertIs<Unknown>(LimitResolver(rules.copy(verified = false)).resolve(facts(RoadType.NH, 4, true, maxspeed = 100)))
+        assertIs<Unknown>(LimitResolver(rules.copy(verified = false)).resolve(facts(RoadType.NH, 4, true, posted = 100)))
     }
-    @Test fun unlistedClassWithoutMaxspeedReturnsGazetteLimit() {
-        assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false, maxspeed = null)))
+    @Test fun unlistedClassWithoutPostedOrOsmReturnsGazetteLimit() {
+        assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false)))
     }
     @Test fun postedLimitBelowGazetteLimitLowersLimit() {
-        assertEquals(Known(70, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false, maxspeed = 70)))
+        assertEquals(Known(70, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false, posted = 70)))
     }
     @Test fun postedLimitEqualToGazetteLimitReturnsGazetteLimit() {
-        assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false, maxspeed = 90)))
+        assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false, posted = 90)))
     }
     @Test fun postedLimitAboveGazetteLimitIsUnknownConflict() {
         assertEquals(
             Unknown("posted limit above gazette limit: data conflict"),
-            r.resolve(facts(RoadType.NH, 2, false, maxspeed = 100)),
+            r.resolve(facts(RoadType.NH, 2, false, posted = 100)),
+        )
+    }
+    @Test fun postedOverridesConflictingOsmMaxspeed() {
+        assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false, maxspeed = 70, posted = 90)))
+        assertEquals(
+            Known(80, RoadClass.NH_4_PLUS_LANE),
+            r.resolve(facts(RoadType.NH, 4, true, maxspeed = 70, posted = 80)),
+        )
+    }
+    @Test fun conflictUnknownPolicyRejectsDisagreeingOsmMaxspeedAndAcceptsMatching() {
+        assertEquals(
+            Unknown("OSM speed tag disagrees with gazette class; unverified"),
+            r.resolve(facts(RoadType.NH, 2, false, maxspeed = 70)),
+        )
+        assertEquals(
+            Unknown("OSM speed tag disagrees with gazette class; unverified"),
+            r.resolve(facts(RoadType.NH, 2, false, maxspeed = 110)),
+        )
+        assertEquals(Known(90, RoadClass.NH_OTHER), r.resolve(facts(RoadType.NH, 2, false, maxspeed = 90)))
+    }
+    @Test fun ignorePolicyIgnoresOsmMaxspeedButStillEnforcesRequireSignEvidence() {
+        val ignoreResolver = LimitResolver(rules.copy(osmMaxspeedPolicy = "ignore"))
+        assertEquals(Known(90, RoadClass.NH_OTHER), ignoreResolver.resolve(facts(RoadType.NH, 2, false, maxspeed = 70)))
+        assertEquals(
+            Unknown("no verified sign data"),
+            ignoreResolver.resolve(facts(RoadType.NH, 4, true, maxspeed = 100)),
         )
     }
 }

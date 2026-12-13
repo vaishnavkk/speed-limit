@@ -118,6 +118,7 @@ def apply_override(c, way_id, overrides):
         "total_lanes": total_lanes,
         "divided": divided,
         "maxspeed": c.get("maxspeed"),
+        "posted": c.get("posted"),
         "reasons": reasons,
     }
 
@@ -142,10 +143,8 @@ def load_posted_limits(path):
 
 
 def apply_posted_limit(c, way_id, posted_limits):
-    """Apply manual posted-limit override after classification; sets maxspeed for that way id."""
-    if way_id not in posted_limits:
-        return c
-    return {**c, "maxspeed": posted_limits[way_id]}
+    """Apply manual posted-limit override after classification; sets posted (never maxspeed)."""
+    return {**c, "posted": posted_limits.get(way_id)}
 
 
 def build(raw_path, out_dir, overrides_path=DEFAULT_OVERRIDES, posted_limits_path=DEFAULT_POSTED_LIMITS):
@@ -173,7 +172,7 @@ def build(raw_path, out_dir, overrides_path=DEFAULT_OVERRIDES, posted_limits_pat
             rec = {
                 "id": el["id"], "ref": tags.get("ref"), "type": c["type"],
                 "total_lanes": c["total_lanes"], "divided": c["divided"],
-                "maxspeed": c["maxspeed"],
+                "maxspeed": c["maxspeed"], "posted": c["posted"],
                 "in_urban": None,  # filled in a later step; resolver returns Unknown until then
                 "coords": coords,
             }

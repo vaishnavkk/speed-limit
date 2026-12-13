@@ -131,7 +131,7 @@ class ClassifyTest(unittest.TestCase):
         })
         self.assertIsNone(c["maxspeed"])
 
-    def test_build_outputs_maxspeed_and_applies_posted_limits_csv(self):
+    def test_build_outputs_maxspeed_and_posted_separately(self):
         with tempfile.TemporaryDirectory() as d:
             raw = Path(d) / "raw.json"
             raw.write_text(
@@ -148,6 +148,7 @@ class ClassifyTest(unittest.TestCase):
             pl = Path(d) / "posted_limits.csv"
             pl.write_text(
                 "way_id,limit,note,checked_date\n"
+                "101,90,sign says 90 despite OSM 80,2026-12-13\n"
                 "102,100,verified sign on NH66,2026-12-13\n",
                 encoding="utf-8",
             )
@@ -157,8 +158,11 @@ class ClassifyTest(unittest.TestCase):
             recs = [json.loads(ln) for ln in (out_dir / "segments.jsonl").read_text(encoding="utf-8").splitlines()]
             by_id = {r["id"]: r for r in recs}
             self.assertEqual(by_id[101]["maxspeed"], 80)
-            self.assertEqual(by_id[102]["maxspeed"], 100)
+            self.assertEqual(by_id[101]["posted"], 90)
+            self.assertIsNone(by_id[102]["maxspeed"])
+            self.assertEqual(by_id[102]["posted"], 100)
             self.assertIsNone(by_id[103]["maxspeed"])
+            self.assertIsNone(by_id[103]["posted"])
 
 
 if __name__ == "__main__":

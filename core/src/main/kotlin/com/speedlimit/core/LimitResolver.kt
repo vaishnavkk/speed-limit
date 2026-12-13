@@ -27,9 +27,11 @@ class LimitResolver(
 
         when (f.inUrbanLimits) {
             null -> return Resolution.Unknown("urban status unknown")
-            true -> return if (f.type == RoadType.NH || f.type == RoadType.SH)
-                Resolution.Unknown("order does not say whether NH/SH inside city limits is 50")
-            else known(RoadClass.URBAN)
+            true -> return when (f.type) {
+                RoadType.OTHER, RoadType.MDR -> known(RoadClass.URBAN)
+                RoadType.NH, RoadType.SH, RoadType.UNKNOWN ->
+                    Resolution.Unknown("order does not say whether NH/SH inside city limits is 50, or road type unknown")
+            }
             false -> Unit
         }
 

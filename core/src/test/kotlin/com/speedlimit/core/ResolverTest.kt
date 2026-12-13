@@ -33,6 +33,7 @@ class ResolverTest {
     }
 
     @Test fun nhInsideCityLimitsIsUnknown() { assertIs<Unknown>(r.resolve(facts(RoadType.NH, 4, true, true))) }
+    @Test fun urbanUnknownTypeIsUnknown() { assertIs<Unknown>(r.resolve(facts(RoadType.UNKNOWN, 2, false, true))) }
     @Test fun unknownLanesIsUnknown() { assertIs<Unknown>(r.resolve(facts(RoadType.NH, null, true))) }
     @Test fun undivided4LaneIsUnknown() { assertIs<Unknown>(r.resolve(facts(RoadType.NH, 4, false))) }
     @Test fun unknownUrbanIsUnknown() { assertIs<Unknown>(r.resolve(facts(RoadType.SH, 2, false, null))) }

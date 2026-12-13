@@ -1,4 +1,5 @@
 """Turn OSM way tags into RoadFacts-style records. Never guesses: unknown stays None/UNKNOWN."""
+import csv
 import json
 import re
 from collections import Counter
@@ -6,6 +7,7 @@ from pathlib import Path
 
 REF_RE = re.compile(r"^(NH|SH)[\s-]*(\d+[A-Z]?)$")
 MAIN_HIGHWAYS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified"}
+DEFAULT_OVERRIDES = Path(__file__).resolve().parent.parent / "data" / "overrides" / "lanes_overrides.csv"
 
 
 def parse_refs(ref):
@@ -63,8 +65,45 @@ def classify_way(tags):
     return {"type": road_type, "total_lanes": total, "divided": divided, "reasons": reasons}
 
 
-def build(raw_path, out_dir):
+def load_overrides(path):
+    """Load way_id -> (total_lanes, divided) from CSV."""
+    if path is None:
+        return {}
+    p = Path(path)
+    if not p.exists():
+        return {}
+    out = {}
+    with p.open("r", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            raw_id = (row.get("way_id") or "").strip()
+            if not raw_id or raw_id.startswith("#"):
+                continue
+            way_id = int(raw_id)
+            total_lanes = int((row["total_lanes"] or "").strip())
+            div_raw = (row["divided"] or "").strip().lower()
+            if div_raw not in ("true", "false"):
+                raise ValueError(f"Invalid divided value for way {way_id}: {div_raw!r}")
+            out[way_id] = (total_lanes, div_raw == "true")
+    return out
+
+
+def apply_override(c, way_id, overrides):
+    """Apply lane/divided override after classify_way; never changes c['type']."""
+    if way_id not in overrides:
+        return c
+    total_lanes, divided = overrides[way_id]
+    reasons = [r for r in c["reasons"] if "lanes missing" not in r]
+    return {
+        "type": c["type"],
+        "total_lanes": total_lanes,
+        "divided": divided,
+        "reasons": reasons,
+    }
+
+
+def build(raw_path, out_dir, overrides_path=DEFAULT_OVERRIDES):
     elements = json.loads(Path(raw_path).read_text(encoding="utf-8"))["elements"]
+    overrides = load_overrides(overrides_path)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stats, reasons = Counter(), Counter()
@@ -73,7 +112,7 @@ def build(raw_path, out_dir):
             if el.get("type") != "way" or "geometry" not in el:
                 continue
             tags = el.get("tags", {})
-            c = classify_way(tags)
+            c = apply_override(classify_way(tags), el["id"], overrides)
             stats[c["type"]] += 1
             if c["type"] != "UNKNOWN" and c["total_lanes"] is not None:
                 stats["complete_facts"] += 1

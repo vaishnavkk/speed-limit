@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from classify import build, classify_way, parse_lanes, parse_refs
+from classify import apply_override, build, classify_way, load_overrides, parse_lanes, parse_refs
 
 FIXTURE = Path(__file__).resolve().parent.parent / "data" / "fixtures" / "overpass_sample.json"
 
@@ -69,6 +69,37 @@ class ClassifyTest(unittest.TestCase):
             self.assertEqual(rec["coords"], [[10.1, 76.1], [10.0, 76.0]])
             self.assertTrue(rec["divided"])
             self.assertEqual(rec["total_lanes"], 4)
+
+    def test_override_sets_lanes_and_divided_and_drops_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw = Path(d) / "raw.json"
+            raw.write_text(
+                '{"elements":[{"type":"way","id":123,"tags":{"highway":"primary","ref":"NH 66"},'
+                '"geometry":[{"lat":10.0,"lon":76.0},{"lat":10.01,"lon":76.0}]}]}',
+                encoding="utf-8",
+            )
+            ov = Path(d) / "lanes_overrides.csv"
+            ov.write_text(
+                "way_id,total_lanes,divided,note,checked_date\n"
+                "123,4,true,checked aerial,2026-12-13\n",
+                encoding="utf-8",
+            )
+            out_dir = Path(d) / "out"
+            report = build(raw, out_dir, overrides_path=ov)
+            import json
+            rec = json.loads((out_dir / "segments.jsonl").read_text(encoding="utf-8").strip())
+            self.assertEqual(rec["type"], "NH")
+            self.assertEqual(rec["total_lanes"], 4)
+            self.assertTrue(rec["divided"])
+            self.assertIn("complete_facts: 1", report)
+            self.assertNotIn("lanes missing", report)
+
+    def test_override_never_changes_type(self):
+        c = classify_way({"highway": "trunk_link", "ref": "NH 66"})
+        updated = apply_override(c, 555, {555: (2, False)})
+        self.assertEqual(updated["type"], "UNKNOWN")
+        self.assertEqual(updated["total_lanes"], 2)
+        self.assertFalse(updated["divided"])
 
 
 if __name__ == "__main__":

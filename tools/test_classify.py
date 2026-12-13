@@ -5,7 +5,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from classify import apply_override, build, classify_way, load_overrides, parse_lanes, parse_refs
+from classify import (
+    apply_override,
+    apply_posted_limit,
+    build,
+    classify_way,
+    load_overrides,
+    load_posted_limits,
+    parse_lanes,
+    parse_maxspeed,
+    parse_refs,
+)
 
 FIXTURE = Path(__file__).resolve().parent.parent / "data" / "fixtures" / "overpass_sample.json"
 
@@ -100,6 +110,55 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(updated["type"], "UNKNOWN")
         self.assertEqual(updated["total_lanes"], 2)
         self.assertFalse(updated["divided"])
+
+    def test_parse_maxspeed_variants(self):
+        self.assertEqual(parse_maxspeed("80"), 80)
+        self.assertEqual(parse_maxspeed(" 100 km/h "), 100)
+        self.assertIsNone(parse_maxspeed("IN:urban"))
+        self.assertIsNone(parse_maxspeed("60 @ (06:00-22:00)"))
+        self.assertIsNone(parse_maxspeed("45;80"))
+        self.assertIsNone(parse_maxspeed("50 mph"))
+        self.assertIsNone(parse_maxspeed(None))
+
+    def test_classify_ignores_maxspeed_hgv_and_conditional(self):
+        c = classify_way({
+            "highway": "trunk",
+            "ref": "NH 66",
+            "oneway": "yes",
+            "lanes": "2",
+            "maxspeed:hgv": "60",
+            "maxspeed:conditional": "50 @ wet",
+        })
+        self.assertIsNone(c["maxspeed"])
+
+    def test_build_outputs_maxspeed_and_applies_posted_limits_csv(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw = Path(d) / "raw.json"
+            raw.write_text(
+                '{"elements":['
+                '{"type":"way","id":101,"tags":{"highway":"trunk","ref":"NH 66","oneway":"yes","lanes":"2","maxspeed":"80 km/h"},'
+                '"geometry":[{"lat":10.0,"lon":76.0},{"lat":10.01,"lon":76.0}]},'
+                '{"type":"way","id":102,"tags":{"highway":"trunk","ref":"NH 66","oneway":"yes","lanes":"2"},'
+                '"geometry":[{"lat":10.01,"lon":76.0},{"lat":10.02,"lon":76.0}]},'
+                '{"type":"way","id":103,"tags":{"highway":"primary","ref":"NH 544","lanes":"2","maxspeed":"IN:urban"},'
+                '"geometry":[{"lat":10.02,"lon":76.0},{"lat":10.03,"lon":76.0}]}'
+                ']}',
+                encoding="utf-8",
+            )
+            pl = Path(d) / "posted_limits.csv"
+            pl.write_text(
+                "way_id,limit,note,checked_date\n"
+                "102,100,verified sign on NH66,2026-12-13\n",
+                encoding="utf-8",
+            )
+            out_dir = Path(d) / "out"
+            build(raw, out_dir, overrides_path=None, posted_limits_path=pl)
+            import json
+            recs = [json.loads(ln) for ln in (out_dir / "segments.jsonl").read_text(encoding="utf-8").splitlines()]
+            by_id = {r["id"]: r for r in recs}
+            self.assertEqual(by_id[101]["maxspeed"], 80)
+            self.assertEqual(by_id[102]["maxspeed"], 100)
+            self.assertIsNone(by_id[103]["maxspeed"])
 
 
 if __name__ == "__main__":

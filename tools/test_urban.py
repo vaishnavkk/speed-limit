@@ -30,6 +30,7 @@ class UrbanFlagTest(unittest.TestCase):
             "type": "NH",
             "total_lanes": 4,
             "divided": True,
+            "maxspeed": 80,
             "coords": [self._wgs(dx, dy) for dx, dy in pts_m],
         }
 
@@ -59,6 +60,8 @@ class UrbanFlagTest(unittest.TestCase):
         self.assertEqual([p["in_urban"] for p in parts], [True, False])
         self.assertEqual(parts[0]["id"], 42)
         self.assertEqual(parts[1]["id"], 42)
+        self.assertEqual(parts[0]["maxspeed"], 80)
+        self.assertEqual(parts[1]["maxspeed"], 80)
 
 
 if __name__ == "__main__":

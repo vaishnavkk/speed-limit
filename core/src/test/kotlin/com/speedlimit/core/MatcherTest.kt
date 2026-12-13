@@ -18,6 +18,7 @@ class MatcherTest {
         totalLanes = 4,
         divided = true,
         inUrban = false,
+        maxspeed = 100,
         coords = listOf(listOf(10.0, 76.3), listOf(10.005, 76.3)),
     )
 
@@ -202,15 +203,18 @@ class MatcherTest {
         assertEquals(3, segments.size)
         assertEquals(RoadType.NH, segments[0].type)
         assertEquals(true, segments[0].divided)
+        assertEquals(100, segments[0].maxspeed)
         assertEquals(0, segments[0].part)
         assertEquals(RoadType.SH, segments[1].type)
         assertEquals(false, segments[1].divided)
+        assertEquals(null, segments[1].maxspeed)
         assertEquals(0, segments[2].part) // omitted part defaults to 0
 
         val parsedPart = SegmentLoader.parseLine(
-            """{"id":10,"ref":"NH 66","type":"NH","total_lanes":4,"divided":true,"in_urban":true,"part":2,"coords":[[10.0,76.3],[10.001,76.3]]}""",
+            """{"id":10,"ref":"NH 66","type":"NH","total_lanes":4,"divided":true,"maxspeed":80,"in_urban":true,"part":2,"coords":[[10.0,76.3],[10.001,76.3]]}""",
         )
         assertEquals(2, parsedPart.part)
+        assertEquals(80, parsedPart.maxspeed)
     }
 
     @Test

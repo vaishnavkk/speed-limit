@@ -135,6 +135,7 @@ class UrbanBoundaryIndex:
                 "type": seg["type"],
                 "total_lanes": seg.get("total_lanes"),
                 "divided": seg.get("divided"),
+                "maxspeed": seg.get("maxspeed"),
                 "in_urban": in_urban,
                 "part": idx,
                 "coords": out_coords,

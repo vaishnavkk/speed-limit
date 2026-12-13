@@ -14,6 +14,7 @@ data class Segment(
     @SerialName("total_lanes") val totalLanes: Int? = null,
     val divided: Boolean? = null,
     @SerialName("in_urban") val inUrban: Boolean? = null,
+    val maxspeed: Int? = null,
     val part: Int = 0,
     val coords: List<List<Double>>,
 ) {
@@ -23,6 +24,7 @@ data class Segment(
         totalLanes = totalLanes,
         divided = divided,
         inUrbanLimits = inUrban ?: if (assumeOutsideUrban) false else null,
+        maxspeed = maxspeed,
     )
 }
 

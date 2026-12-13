@@ -13,6 +13,7 @@ data class RuleSet(
     val verified: Boolean,
     val sources: List<Source>,
     val limits: Map<String, Int>,
+    val requireSignEvidence: List<String> = emptyList(),
 ) {
     companion object {
         fun parse(text: String): RuleSet = Json.decodeFromString(serializer(), text)

@@ -11,5 +11,6 @@
   "limits": {
     "NH_4_PLUS_LANE": 100, "NH_OTHER": 90, "SH_4_LANE": 90,
     "SH_OTHER": 80, "MDR": 80, "OTHER": 70, "URBAN": 50
-  }
+  },
+  "requireSignEvidence": ["NH_4_PLUS_LANE"]
 }

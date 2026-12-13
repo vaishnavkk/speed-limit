@@ -10,6 +10,7 @@ data class RoadFacts(
     val totalLanes: Int?,        // both directions combined
     val divided: Boolean?,       // median/divider present
     val inUrbanLimits: Boolean?, // inside corporation/municipality
+    val maxspeed: Int? = null,   // posted sign limit in km/h, if known
 )
 
 sealed interface Resolution {
@@ -28,7 +29,7 @@ class LimitResolver(
         when (f.inUrbanLimits) {
             null -> return Resolution.Unknown("urban status unknown")
             true -> return when (f.type) {
-                RoadType.OTHER, RoadType.MDR -> known(RoadClass.URBAN)
+                RoadType.OTHER, RoadType.MDR -> known(RoadClass.URBAN, f.maxspeed)
                 RoadType.NH, RoadType.SH, RoadType.UNKNOWN ->
                     Resolution.Unknown("order does not say whether NH/SH inside city limits is 50, or road type unknown")
             }
@@ -43,7 +44,7 @@ class LimitResolver(
             RoadType.UNKNOWN -> null
         } ?: return Resolution.Unknown("road class could not be determined")
 
-        return known(cls)
+        return known(cls, f.maxspeed)
     }
 
     // 4+ lanes AND divided -> multi-lane class.
@@ -56,8 +57,19 @@ class LimitResolver(
         else -> null
     }
 
-    private fun known(cls: RoadClass): Resolution {
-        val v = rules.limits[cls.name] ?: return Resolution.Unknown("no limit defined for ${cls.name}")
-        return Resolution.Known(v, cls)
+    private fun known(cls: RoadClass, maxspeed: Int?): Resolution {
+        val l = rules.limits[cls.name] ?: return Resolution.Unknown("no limit defined for ${cls.name}")
+        return when {
+            maxspeed == null -> {
+                if (cls.name in rules.requireSignEvidence) {
+                    Resolution.Unknown("posted limit may be lower; no sign data")
+                } else {
+                    Resolution.Known(l, cls)
+                }
+            }
+            maxspeed < l -> Resolution.Known(maxspeed, cls)
+            maxspeed == l -> Resolution.Known(l, cls)
+            else -> Resolution.Unknown("posted limit above gazette limit: data conflict")
+        }
     }
 }

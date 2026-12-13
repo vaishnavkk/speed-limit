@@ -202,7 +202,31 @@ class MatcherTest {
         assertEquals(3, segments.size)
         assertEquals(RoadType.NH, segments[0].type)
         assertEquals(true, segments[0].divided)
+        assertEquals(0, segments[0].part)
         assertEquals(RoadType.SH, segments[1].type)
         assertEquals(false, segments[1].divided)
+        assertEquals(0, segments[2].part) // omitted part defaults to 0
+
+        val parsedPart = SegmentLoader.parseLine(
+            """{"id":10,"ref":"NH 66","type":"NH","total_lanes":4,"divided":true,"in_urban":true,"part":2,"coords":[[10.0,76.3],[10.001,76.3]]}""",
+        )
+        assertEquals(2, parsedPart.part)
+    }
+
+    @Test
+    fun coverageReportOnFixtureHasExpectedTotalsAndSorting() {
+        val segments = SegmentLoader.load(
+            primary = File("../data/build/nonexistent_segments.jsonl"),
+            fallback = File("../data/fixtures/segments_sample.jsonl"),
+        )
+        val summary = CoverageReport.compute(segments, rules)
+        val expectedTotal = segments.sumOf { CoverageReport.geodesicKm(it.coords) }
+        assertEquals(expectedTotal, summary.totalKm, 1e-6)
+        assertEquals(2, summary.knownKm.size)
+        assertEquals(1, summary.unknownKm.size)
+        val formatted = CoverageReport.format(summary)
+        assertEquals(true, formatted.contains("100 km/h (NH_4_PLUS_LANE)"))
+        assertEquals(true, formatted.contains("80 km/h (SH_OTHER)"))
+        assertEquals(true, formatted.contains("urban status unknown"))
     }
 }

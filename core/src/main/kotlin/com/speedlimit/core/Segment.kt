@@ -14,6 +14,7 @@ data class Segment(
     @SerialName("total_lanes") val totalLanes: Int? = null,
     val divided: Boolean? = null,
     @SerialName("in_urban") val inUrban: Boolean? = null,
+    val part: Int = 0,
     val coords: List<List<Double>>,
 ) {
     /** Converts segment attributes to [RoadFacts], optionally treating null `inUrban` as outside city limits. */

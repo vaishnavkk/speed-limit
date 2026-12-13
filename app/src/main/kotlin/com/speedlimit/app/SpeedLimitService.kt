@@ -35,8 +35,13 @@ class SpeedLimitService : Service() {
     private lateinit var fusedClient: FusedLocationProviderClient
     private lateinit var traceLogger: TraceLogger
 
+    private data class FixSnapshot(val lat: Double, val lon: Double, val wayId: Long)
+
     @Volatile
     private var matcher: Matcher? = null
+
+    @Volatile
+    private var latestFix: FixSnapshot? = null
 
     private var updatesStarted = false
 
@@ -58,7 +63,8 @@ class SpeedLimitService : Service() {
                 bearingDeg = bearingDeg,
                 ageMs = ageMs,
             )
-            SpeedLimitState.update(loaded = true, resolution = details.displayed)
+            latestFix = FixSnapshot(loc.latitude, loc.longitude, details.matchedSegment?.id ?: -1L)
+            SpeedLimitState.update(loaded = true, details = details)
             updateNotification(details.displayed)
             val nowMs = System.currentTimeMillis()
             val lat = loc.latitude
@@ -71,6 +77,7 @@ class SpeedLimitService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        activeInstance = this
         fusedClient = LocationServices.getFusedLocationProviderClient(this)
         traceLogger = TraceLogger(this)
         ensureChannel()
@@ -93,6 +100,7 @@ class SpeedLimitService : Service() {
     }
 
     override fun onDestroy() {
+        if (activeInstance === this) activeInstance = null
         if (updatesStarted) {
             fusedClient.removeLocationUpdates(locationCallback)
             updatesStarted = false
@@ -186,5 +194,18 @@ class SpeedLimitService : Service() {
         private const val CHANNEL_ID = "speedlimit_active"
         private const val NOTIFICATION_ID = 1001
         private const val UPDATE_INTERVAL_MS = 1000L
+
+        @Volatile
+        private var activeInstance: SpeedLimitService? = null
+
+        fun recordSign(value: String): Boolean {
+            val svc = activeInstance ?: return false
+            val nowMs = System.currentTimeMillis()
+            val fix = svc.latestFix
+            svc.ioExecutor.execute {
+                svc.traceLogger.logSign(nowMs, fix?.lat, fix?.lon, fix?.wayId ?: -1L, value)
+            }
+            return true
+        }
     }
 }

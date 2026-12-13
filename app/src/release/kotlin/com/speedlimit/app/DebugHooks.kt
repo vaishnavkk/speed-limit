@@ -10,5 +10,8 @@ object DebugHooks {
     fun TestBadge(modifier: Modifier = Modifier) = Unit
 
     @Composable
+    fun DebugInfoLine(hudState: HudState, modifier: Modifier = Modifier) = Unit
+
+    @Composable
     fun DebugControls(modifier: Modifier = Modifier) = Unit
 }

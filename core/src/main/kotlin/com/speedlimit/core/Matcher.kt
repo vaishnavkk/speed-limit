@@ -62,6 +62,9 @@ data class MatchDetails(
     val raw: Resolution,
     val matchedSegmentId: Long?,
     val heldSlowSpeed: Boolean,
+    val matchedSegment: Segment? = null,
+    val roadClass: RoadClass? = null,
+    val classLimitKmh: Int? = null,
 )
 
 class Matcher(
@@ -128,20 +131,43 @@ class Matcher(
 
         val candidates = compatible.filter { it.distanceM <= best.distanceM + AMBIGUITY_MARGIN_M }
         val outsideUrban = assumeOutsideUrban()
-        val resolved = candidates.map { resolver.resolve(it.segment.toRoadFacts(outsideUrban)) }
+        val detailed = candidates.map { resolver.resolveDetailed(it.segment.toRoadFacts(outsideUrban)) }
 
-        val distinctOutcomes = resolved.map { if (it is Resolution.Known) it.limitKmh else null }.toSet()
+        val distinctOutcomes = detailed.map {
+            when (val r = it.resolution) {
+                is Resolution.Known -> r.limitKmh
+                is Resolution.Unknown -> null
+            }
+        }.toSet()
         val raw: Resolution
         val matchedId: Long?
+        val matchedSeg: Segment?
+        val roadCls: RoadClass?
+        val classLim: Int?
         if (distinctOutcomes.size > 1) {
             raw = Resolution.Unknown("ambiguous")
             matchedId = null
+            matchedSeg = null
+            roadCls = null
+            classLim = null
         } else {
-            raw = resolved.first()
+            val first = detailed.first()
+            raw = first.resolution
             matchedId = best.segment.id
+            matchedSeg = best.segment
+            roadCls = first.roadClass
+            classLim = first.classLimitKmh
         }
 
-        return MatchDetails(stable.update(raw), raw, matchedId, heldSlowSpeed = false)
+        return MatchDetails(
+            displayed = stable.update(raw),
+            raw = raw,
+            matchedSegmentId = matchedId,
+            heldSlowSpeed = false,
+            matchedSegment = matchedSeg,
+            roadClass = roadCls,
+            classLimitKmh = classLim,
+        )
     }
 
     private fun isHeadingCompatible(match: SegmentMatch, bearingDeg: Double): Boolean {

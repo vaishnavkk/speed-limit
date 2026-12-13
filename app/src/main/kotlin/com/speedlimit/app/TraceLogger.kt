@@ -23,7 +23,7 @@ class TraceLogger(private val context: Context) {
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val file = File(dir, "trace-$stamp.csv")
         writer = BufferedWriter(FileWriter(file, true)).apply {
-            write("time,lat,lon,speedMps,accuracyM,bearing,segmentId,output")
+            write("time,lat,lon,speedMps,accuracyM,bearing,segmentId,output,way_id,class_limit,osm_maxspeed,posted,reason,type,value")
             newLine()
             flush()
         }
@@ -42,7 +42,13 @@ class TraceLogger(private val context: Context) {
         val w = writer ?: return
         val timeStr = timeFmt.format(Date(timestampMs))
         val bearingStr = if (bearingDeg.isNaN()) "" else String.format(Locale.US, "%.1f", bearingDeg)
+        val seg = details.matchedSegment
         val segIdStr = details.matchedSegmentId?.toString() ?: ""
+        val wayIdStr = seg?.id?.toString() ?: ""
+        val classLimitStr = details.classLimitKmh?.toString() ?: ""
+        val osmMaxspeedStr = seg?.maxspeed?.toString() ?: ""
+        val postedStr = seg?.posted?.toString() ?: ""
+        val reasonStr = (details.displayed as? Resolution.Unknown)?.reason ?: ""
         val outputStr = when (val d = details.displayed) {
             is Resolution.Known -> d.limitKmh.toString()
             is Resolution.Unknown -> d.reason
@@ -56,6 +62,47 @@ class TraceLogger(private val context: Context) {
             bearingStr,
             segIdStr,
             csv(outputStr),
+            wayIdStr,
+            classLimitStr,
+            osmMaxspeedStr,
+            postedStr,
+            csv(reasonStr),
+            "FIX",
+            "",
+        ).joinToString(",")
+        w.write(row)
+        w.newLine()
+        w.flush()
+    }
+
+    @Synchronized
+    fun logSign(
+        timestampMs: Long,
+        lat: Double?,
+        lon: Double?,
+        wayId: Long,
+        value: String,
+    ) {
+        val w = writer ?: return
+        val timeStr = timeFmt.format(Date(timestampMs))
+        val latStr = lat?.let { String.format(Locale.US, "%.6f", it) } ?: ""
+        val lonStr = lon?.let { String.format(Locale.US, "%.6f", it) } ?: ""
+        val row = listOf(
+            csv(timeStr),
+            latStr,
+            lonStr,
+            "",
+            "",
+            "",
+            "",
+            "",
+            wayId.toString(),
+            "",
+            "",
+            "",
+            "",
+            "SIGN",
+            csv(value),
         ).joinToString(",")
         w.write(row)
         w.newLine()

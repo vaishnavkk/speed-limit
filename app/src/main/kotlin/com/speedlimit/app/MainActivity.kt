@@ -164,6 +164,10 @@ private fun SpeedLimitScreen() {
                 fontSize = 18.sp,
                 textAlign = TextAlign.Center,
             )
+            DebugHooks.DebugInfoLine(
+                hudState = hudState,
+                modifier = Modifier.padding(top = 6.dp, start = 16.dp, end = 16.dp),
+            )
 
             if (accepted && !hasLocationPermission) {
                 Spacer(modifier = Modifier.height(20.dp))

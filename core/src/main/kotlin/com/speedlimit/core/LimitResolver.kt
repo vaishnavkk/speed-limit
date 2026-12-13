@@ -19,20 +19,29 @@ sealed interface Resolution {
     data class Unknown(val reason: String) : Resolution
 }
 
+data class ResolveDetail(
+    val resolution: Resolution,
+    val roadClass: RoadClass? = null,
+    val classLimitKmh: Int? = null,
+)
+
 class LimitResolver(
     private val rules: RuleSet,
     private val allowUnverified: Boolean = false, // debug only
 ) {
-    fun resolve(f: RoadFacts): Resolution {
+    fun resolve(f: RoadFacts): Resolution = resolveDetailed(f).resolution
+
+    fun resolveDetailed(f: RoadFacts): ResolveDetail {
         if (!rules.verified && !allowUnverified)
-            return Resolution.Unknown("rules not verified against official source")
+            return ResolveDetail(Resolution.Unknown("rules not verified against official source"))
 
         when (f.inUrbanLimits) {
-            null -> return Resolution.Unknown("urban status unknown")
+            null -> return ResolveDetail(Resolution.Unknown("urban status unknown"))
             true -> return when (f.type) {
-                RoadType.OTHER, RoadType.MDR -> known(RoadClass.URBAN, f.maxspeed, f.posted)
-                RoadType.NH, RoadType.SH, RoadType.UNKNOWN ->
-                    Resolution.Unknown("order does not say whether NH/SH inside city limits is 50, or road type unknown")
+                RoadType.OTHER, RoadType.MDR -> knownDetail(RoadClass.URBAN, f.maxspeed, f.posted)
+                RoadType.NH, RoadType.SH, RoadType.UNKNOWN -> ResolveDetail(
+                    Resolution.Unknown("order does not say whether NH/SH inside city limits is 50, or road type unknown"),
+                )
             }
             false -> Unit
         }
@@ -43,9 +52,9 @@ class LimitResolver(
             RoadType.MDR -> RoadClass.MDR
             RoadType.OTHER -> RoadClass.OTHER
             RoadType.UNKNOWN -> null
-        } ?: return Resolution.Unknown("road class could not be determined")
+        } ?: return ResolveDetail(Resolution.Unknown("road class could not be determined"))
 
-        return known(cls, f.maxspeed, f.posted)
+        return knownDetail(cls, f.maxspeed, f.posted)
     }
 
     // 4+ lanes AND divided -> multi-lane class.
@@ -58,21 +67,22 @@ class LimitResolver(
         else -> null
     }
 
-    private fun known(cls: RoadClass, maxspeed: Int?, posted: Int?): Resolution {
-        val l = rules.limits[cls.name] ?: return Resolution.Unknown("no limit defined for ${cls.name}")
-        if (posted != null) {
-            return when {
+    private fun knownDetail(cls: RoadClass, maxspeed: Int?, posted: Int?): ResolveDetail {
+        val l = rules.limits[cls.name] ?: return ResolveDetail(
+            Resolution.Unknown("no limit defined for ${cls.name}"),
+            roadClass = cls,
+        )
+        val res = when {
+            posted != null -> when {
                 posted < l -> Resolution.Known(posted, cls)
                 posted == l -> Resolution.Known(l, cls)
                 else -> Resolution.Unknown("posted limit above gazette limit: data conflict")
             }
+            cls.name in rules.requireSignEvidence -> Resolution.Unknown("no verified sign data")
+            rules.osmMaxspeedPolicy == "conflict_unknown" && maxspeed != null && maxspeed != l ->
+                Resolution.Unknown("OSM speed tag disagrees with gazette class; unverified")
+            else -> Resolution.Known(l, cls)
         }
-        if (cls.name in rules.requireSignEvidence) {
-            return Resolution.Unknown("no verified sign data")
-        }
-        if (rules.osmMaxspeedPolicy == "conflict_unknown" && maxspeed != null && maxspeed != l) {
-            return Resolution.Unknown("OSM speed tag disagrees with gazette class; unverified")
-        }
-        return Resolution.Known(l, cls)
+        return ResolveDetail(res, roadClass = cls, classLimitKmh = l)
     }
 }

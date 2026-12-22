@@ -13,6 +13,13 @@
       "date": "2023-06-01",
       "url": null,
       "status": "verified: Lanes 1-2 max 120 km/h (min 80 km/h), Lanes 3-4 max 80 km/h (min 40 km/h); general state-wide SH/MDR order not verified"
+    },
+    {
+      "title": "Government of Telangana / Telangana Police GHMC Urban Speed Limits & PVNR Expressway Notification (Section 112(2) MV Act)",
+      "notificationNumber": "Telangana Transport, Roads & Buildings Dept / tspolice.gov.in",
+      "date": null,
+      "url": "https://tspolice.gov.in/",
+      "status": "verified via tspolice.gov.in for GHMC municipal limits: 60 km/h divided roads, 50 km/h undivided roads, 30 km/h colony/residential roads; PVNR Expressway 80 km/h"
     }
   ],
   "limits": {
@@ -31,11 +38,19 @@
       "lanes_1_2_min_kmh": 80,
       "lanes_3_4_max_kmh": 80,
       "lanes_3_4_min_kmh": 40
+    },
+    "PVNR Expressway (Hyderabad)": {
+      "limit_kmh": 80
+    },
+    "GHMC Municipal Limits (Hyderabad)": {
+      "divided_kmh": 60,
+      "undivided_kmh": 50,
+      "colony_residential_kmh": 30
     }
   },
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Hyderabad ORR lane-wise limits are verified; state-wide Telangana Transport Dept notification for NH/SH/MDR/municipal roads is not_known."
+    "Hyderabad ORR, PVNR Expressway, and GHMC municipal limits (60 divided / 50 undivided / 30 colony) are verified; non-GHMC state-wide Telangana NH/SH/MDR notification is not_known."
   ]
 }

@@ -1,0 +1,1104 @@
+{
+  "generated_at": "2026-12-22T08:12:50Z",
+  "vehicle_class": "LMV_M1",
+  "totals": {
+    "segments": 32157,
+    "total_km": 195587.08,
+    "known_segments": 1733,
+    "known_km": 2480.42,
+    "not_known_segments": 30424,
+    "not_known_km": 193106.66,
+    "known_pct_km": 1.27
+  },
+  "by_road_type": {
+    "EXPRESSWAY": {
+      "segments": 2090,
+      "total_km": 14848.96,
+      "known_km": 0.0,
+      "not_known_km": 14848.96
+    },
+    "NH": {
+      "segments": 25222,
+      "total_km": 173226.85,
+      "known_km": 74.45,
+      "not_known_km": 173152.4
+    },
+    "SH": {
+      "segments": 3468,
+      "total_km": 4065.58,
+      "known_km": 2405.97,
+      "not_known_km": 1659.61
+    },
+    "UNKNOWN": {
+      "segments": 1377,
+      "total_km": 3445.7,
+      "known_km": 0.0,
+      "not_known_km": 3445.7
+    }
+  },
+  "by_speed_limit": {
+    "60": {
+      "segments": 32,
+      "total_km": 29.63
+    },
+    "80": {
+      "segments": 1654,
+      "total_km": 2405.59
+    },
+    "90": {
+      "segments": 47,
+      "total_km": 45.21
+    },
+    "not_known": {
+      "segments": 30424,
+      "total_km": 193106.66
+    }
+  },
+  "by_unknown_reason": {
+    "no verified state speed-limit notification (MoRTH S.O. 1522(E) default not confirmed locally)": {
+      "segments": 9324,
+      "total_km": 90451.23
+    },
+    "state-wide M1 notification not verified (corridor-specific orders exist; general roads unconfirmed)": {
+      "segments": 12095,
+      "total_km": 75838.78
+    },
+    "state-wide M1 speed-limit gazette not verified (Madras HC quashed MoRTH S.O. 1522(E))": {
+      "segments": 2466,
+      "total_km": 10153.19
+    },
+    "lanes missing or unparseable": {
+      "segments": 978,
+      "total_km": 9750.85
+    },
+    "urban status unknown": {
+      "segments": 261,
+      "total_km": 2762.49
+    },
+    "OSM speed tag disagrees with gazette class; unverified": {
+      "segments": 1181,
+      "total_km": 1561.9
+    },
+    "order does not say whether NH/SH inside city limits is 50, or road type unknown": {
+      "segments": 2558,
+      "total_km": 1314.88
+    },
+    "no verified sign data": {
+      "segments": 1261,
+      "total_km": 949.25
+    },
+    "not a main carriageway": {
+      "segments": 103,
+      "total_km": 123.16
+    },
+    "no limit defined for EXPRESSWAY": {
+      "segments": 67,
+      "total_km": 115.8
+    },
+    "ref is both NH and SH": {
+      "segments": 6,
+      "total_km": 42.04
+    },
+    "no NH/SH ref": {
+      "segments": 20,
+      "total_km": 33.97
+    },
+    "roundabout": {
+      "segments": 96,
+      "total_km": 6.77
+    },
+    "motorway without divided/oneway confirmation": {
+      "segments": 5,
+      "total_km": 1.88
+    },
+    "road class could not be determined": {
+      "segments": 3,
+      "total_km": 0.49
+    }
+  },
+  "by_state": {
+    "IN-AN": {
+      "state": "Andaman and Nicobar Islands",
+      "state_code": "IN-AN",
+      "verified_rules": false,
+      "segments": 22,
+      "total_km": 324.36,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 22,
+      "not_known_km": 324.36,
+      "by_road_type": {
+        "NH": {
+          "segments": 22,
+          "total_km": 324.36,
+          "known_km": 0.0,
+          "not_known_km": 324.36
+        }
+      }
+    },
+    "IN-AP": {
+      "state": "Andhra Pradesh",
+      "state_code": "IN-AP",
+      "verified_rules": false,
+      "segments": 1995,
+      "total_km": 10564.82,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 1995,
+      "not_known_km": 10564.82,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 15,
+          "total_km": 387.14,
+          "known_km": 0.0,
+          "not_known_km": 387.14
+        },
+        "NH": {
+          "segments": 1889,
+          "total_km": 9744.0,
+          "known_km": 0.0,
+          "not_known_km": 9744.0
+        },
+        "UNKNOWN": {
+          "segments": 91,
+          "total_km": 433.68,
+          "known_km": 0.0,
+          "not_known_km": 433.68
+        }
+      }
+    },
+    "IN-AR": {
+      "state": "Arunachal Pradesh",
+      "state_code": "IN-AR",
+      "verified_rules": false,
+      "segments": 65,
+      "total_km": 2426.92,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 65,
+      "not_known_km": 2426.92,
+      "by_road_type": {
+        "NH": {
+          "segments": 65,
+          "total_km": 2426.92,
+          "known_km": 0.0,
+          "not_known_km": 2426.92
+        }
+      }
+    },
+    "IN-AS": {
+      "state": "Assam",
+      "state_code": "IN-AS",
+      "verified_rules": true,
+      "segments": 424,
+      "total_km": 4791.52,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 424,
+      "not_known_km": 4791.52,
+      "by_road_type": {
+        "NH": {
+          "segments": 408,
+          "total_km": 4750.17,
+          "known_km": 0.0,
+          "not_known_km": 4750.17
+        },
+        "UNKNOWN": {
+          "segments": 16,
+          "total_km": 41.35,
+          "known_km": 0.0,
+          "not_known_km": 41.35
+        }
+      }
+    },
+    "IN-BR": {
+      "state": "Bihar",
+      "state_code": "IN-BR",
+      "verified_rules": false,
+      "segments": 906,
+      "total_km": 7202.66,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 906,
+      "not_known_km": 7202.66,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 44,
+          "total_km": 158.72,
+          "known_km": 0.0,
+          "not_known_km": 158.72
+        },
+        "NH": {
+          "segments": 824,
+          "total_km": 7026.09,
+          "known_km": 0.0,
+          "not_known_km": 7026.09
+        },
+        "UNKNOWN": {
+          "segments": 38,
+          "total_km": 17.85,
+          "known_km": 0.0,
+          "not_known_km": 17.85
+        }
+      }
+    },
+    "IN-CG": {
+      "state": "Chhattisgarh",
+      "state_code": "IN-CG",
+      "verified_rules": false,
+      "segments": 232,
+      "total_km": 4233.5,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 232,
+      "not_known_km": 4233.5,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 1,
+          "total_km": 3.31,
+          "known_km": 0.0,
+          "not_known_km": 3.31
+        },
+        "NH": {
+          "segments": 221,
+          "total_km": 4227.08,
+          "known_km": 0.0,
+          "not_known_km": 4227.08
+        },
+        "UNKNOWN": {
+          "segments": 10,
+          "total_km": 3.11,
+          "known_km": 0.0,
+          "not_known_km": 3.11
+        }
+      }
+    },
+    "IN-CH": {
+      "state": "Chandigarh",
+      "state_code": "IN-CH",
+      "verified_rules": true,
+      "segments": 45,
+      "total_km": 32.15,
+      "known_segments": 32,
+      "known_km": 29.63,
+      "not_known_segments": 13,
+      "not_known_km": 2.53,
+      "by_road_type": {
+        "NH": {
+          "segments": 35,
+          "total_km": 29.96,
+          "known_km": 29.63,
+          "not_known_km": 0.34
+        },
+        "UNKNOWN": {
+          "segments": 10,
+          "total_km": 2.19,
+          "known_km": 0.0,
+          "not_known_km": 2.19
+        }
+      }
+    },
+    "IN-DH": {
+      "state": "Dadra and Nagar Haveli and Daman and Diu",
+      "state_code": "IN-DH",
+      "verified_rules": false,
+      "segments": 33,
+      "total_km": 97.06,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 33,
+      "not_known_km": 97.06,
+      "by_road_type": {
+        "NH": {
+          "segments": 31,
+          "total_km": 96.91,
+          "known_km": 0.0,
+          "not_known_km": 96.91
+        },
+        "UNKNOWN": {
+          "segments": 2,
+          "total_km": 0.14,
+          "known_km": 0.0,
+          "not_known_km": 0.14
+        }
+      }
+    },
+    "IN-DL": {
+      "state": "Delhi",
+      "state_code": "IN-DL",
+      "verified_rules": true,
+      "segments": 243,
+      "total_km": 422.3,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 243,
+      "not_known_km": 422.3,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 80,
+          "total_km": 125.98,
+          "known_km": 0.0,
+          "not_known_km": 125.98
+        },
+        "NH": {
+          "segments": 156,
+          "total_km": 277.6,
+          "known_km": 0.0,
+          "not_known_km": 277.6
+        },
+        "UNKNOWN": {
+          "segments": 7,
+          "total_km": 18.72,
+          "known_km": 0.0,
+          "not_known_km": 18.72
+        }
+      }
+    },
+    "IN-GA": {
+      "state": "Goa",
+      "state_code": "IN-GA",
+      "verified_rules": false,
+      "segments": 221,
+      "total_km": 414.44,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 221,
+      "not_known_km": 414.44,
+      "by_road_type": {
+        "NH": {
+          "segments": 212,
+          "total_km": 372.0,
+          "known_km": 0.0,
+          "not_known_km": 372.0
+        },
+        "UNKNOWN": {
+          "segments": 9,
+          "total_km": 42.44,
+          "known_km": 0.0,
+          "not_known_km": 42.44
+        }
+      }
+    },
+    "IN-GJ": {
+      "state": "Gujarat",
+      "state_code": "IN-GJ",
+      "verified_rules": false,
+      "segments": 1062,
+      "total_km": 11396.44,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 1062,
+      "not_known_km": 11396.44,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 123,
+          "total_km": 1253.39,
+          "known_km": 0.0,
+          "not_known_km": 1253.39
+        },
+        "NH": {
+          "segments": 848,
+          "total_km": 10031.57,
+          "known_km": 0.0,
+          "not_known_km": 10031.57
+        },
+        "UNKNOWN": {
+          "segments": 91,
+          "total_km": 111.48,
+          "known_km": 0.0,
+          "not_known_km": 111.48
+        }
+      }
+    },
+    "IN-HP": {
+      "state": "Himachal Pradesh",
+      "state_code": "IN-HP",
+      "verified_rules": false,
+      "segments": 293,
+      "total_km": 2626.57,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 293,
+      "not_known_km": 2626.57,
+      "by_road_type": {
+        "NH": {
+          "segments": 287,
+          "total_km": 2626.12,
+          "known_km": 0.0,
+          "not_known_km": 2626.12
+        },
+        "UNKNOWN": {
+          "segments": 6,
+          "total_km": 0.44,
+          "known_km": 0.0,
+          "not_known_km": 0.44
+        }
+      }
+    },
+    "IN-HR": {
+      "state": "Haryana",
+      "state_code": "IN-HR",
+      "verified_rules": false,
+      "segments": 925,
+      "total_km": 6172.98,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 925,
+      "not_known_km": 6172.98,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 235,
+          "total_km": 1526.04,
+          "known_km": 0.0,
+          "not_known_km": 1526.04
+        },
+        "NH": {
+          "segments": 619,
+          "total_km": 4517.08,
+          "known_km": 0.0,
+          "not_known_km": 4517.08
+        },
+        "UNKNOWN": {
+          "segments": 71,
+          "total_km": 129.85,
+          "known_km": 0.0,
+          "not_known_km": 129.85
+        }
+      }
+    },
+    "IN-JH": {
+      "state": "Jharkhand",
+      "state_code": "IN-JH",
+      "verified_rules": false,
+      "segments": 541,
+      "total_km": 4127.01,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 541,
+      "not_known_km": 4127.01,
+      "by_road_type": {
+        "NH": {
+          "segments": 507,
+          "total_km": 3905.36,
+          "known_km": 0.0,
+          "not_known_km": 3905.36
+        },
+        "UNKNOWN": {
+          "segments": 34,
+          "total_km": 221.65,
+          "known_km": 0.0,
+          "not_known_km": 221.65
+        }
+      }
+    },
+    "IN-JK": {
+      "state": "Jammu and Kashmir",
+      "state_code": "IN-JK",
+      "verified_rules": false,
+      "segments": 332,
+      "total_km": 2075.27,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 332,
+      "not_known_km": 2075.27,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 50,
+          "total_km": 192.89,
+          "known_km": 0.0,
+          "not_known_km": 192.89
+        },
+        "NH": {
+          "segments": 259,
+          "total_km": 1878.88,
+          "known_km": 0.0,
+          "not_known_km": 1878.88
+        },
+        "UNKNOWN": {
+          "segments": 23,
+          "total_km": 3.51,
+          "known_km": 0.0,
+          "not_known_km": 3.51
+        }
+      }
+    },
+    "IN-KA": {
+      "state": "Karnataka",
+      "state_code": "IN-KA",
+      "verified_rules": false,
+      "segments": 2742,
+      "total_km": 10915.39,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 2742,
+      "not_known_km": 10915.39,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 158,
+          "total_km": 343.04,
+          "known_km": 0.0,
+          "not_known_km": 343.04
+        },
+        "NH": {
+          "segments": 2541,
+          "total_km": 10492.61,
+          "known_km": 0.0,
+          "not_known_km": 10492.61
+        },
+        "UNKNOWN": {
+          "segments": 43,
+          "total_km": 79.73,
+          "known_km": 0.0,
+          "not_known_km": 79.73
+        }
+      }
+    },
+    "IN-KL": {
+      "state": "Kerala",
+      "state_code": "IN-KL",
+      "verified_rules": true,
+      "segments": 7084,
+      "total_km": 6578.98,
+      "known_segments": 1701,
+      "known_km": 2450.8,
+      "not_known_segments": 5383,
+      "not_known_km": 4128.18,
+      "by_road_type": {
+        "NH": {
+          "segments": 3438,
+          "total_km": 2374.76,
+          "known_km": 44.82,
+          "not_known_km": 2329.94
+        },
+        "SH": {
+          "segments": 3467,
+          "total_km": 4065.54,
+          "known_km": 2405.97,
+          "not_known_km": 1659.57
+        },
+        "UNKNOWN": {
+          "segments": 179,
+          "total_km": 138.68,
+          "known_km": 0.0,
+          "not_known_km": 138.68
+        }
+      }
+    },
+    "IN-LA": {
+      "state": "Ladakh",
+      "state_code": "IN-LA",
+      "verified_rules": false,
+      "segments": 30,
+      "total_km": 788.3,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 30,
+      "not_known_km": 788.3,
+      "by_road_type": {
+        "NH": {
+          "segments": 29,
+          "total_km": 788.21,
+          "known_km": 0.0,
+          "not_known_km": 788.21
+        },
+        "UNKNOWN": {
+          "segments": 1,
+          "total_km": 0.09,
+          "known_km": 0.0,
+          "not_known_km": 0.09
+        }
+      }
+    },
+    "IN-LD": {
+      "state": "Lakshadweep",
+      "state_code": "IN-LD",
+      "verified_rules": false,
+      "segments": 0,
+      "total_km": 0.0,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 0,
+      "not_known_km": 0.0,
+      "by_road_type": {}
+    },
+    "IN-MH": {
+      "state": "Maharashtra",
+      "state_code": "IN-MH",
+      "verified_rules": false,
+      "segments": 3874,
+      "total_km": 25413.11,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 3874,
+      "not_known_km": 25413.11,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 601,
+          "total_km": 1847.32,
+          "known_km": 0.0,
+          "not_known_km": 1847.32
+        },
+        "NH": {
+          "segments": 3162,
+          "total_km": 22849.48,
+          "known_km": 0.0,
+          "not_known_km": 22849.48
+        },
+        "UNKNOWN": {
+          "segments": 111,
+          "total_km": 716.31,
+          "known_km": 0.0,
+          "not_known_km": 716.31
+        }
+      }
+    },
+    "IN-ML": {
+      "state": "Meghalaya",
+      "state_code": "IN-ML",
+      "verified_rules": false,
+      "segments": 49,
+      "total_km": 1027.3,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 49,
+      "not_known_km": 1027.3,
+      "by_road_type": {
+        "NH": {
+          "segments": 46,
+          "total_km": 1026.61,
+          "known_km": 0.0,
+          "not_known_km": 1026.61
+        },
+        "UNKNOWN": {
+          "segments": 3,
+          "total_km": 0.69,
+          "known_km": 0.0,
+          "not_known_km": 0.69
+        }
+      }
+    },
+    "IN-MN": {
+      "state": "Manipur",
+      "state_code": "IN-MN",
+      "verified_rules": false,
+      "segments": 68,
+      "total_km": 1740.59,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 68,
+      "not_known_km": 1740.59,
+      "by_road_type": {
+        "NH": {
+          "segments": 65,
+          "total_km": 1740.32,
+          "known_km": 0.0,
+          "not_known_km": 1740.32
+        },
+        "UNKNOWN": {
+          "segments": 3,
+          "total_km": 0.27,
+          "known_km": 0.0,
+          "not_known_km": 0.27
+        }
+      }
+    },
+    "IN-MP": {
+      "state": "Madhya Pradesh",
+      "state_code": "IN-MP",
+      "verified_rules": false,
+      "segments": 965,
+      "total_km": 12998.67,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 965,
+      "not_known_km": 12998.67,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 8,
+          "total_km": 702.66,
+          "known_km": 0.0,
+          "not_known_km": 702.66
+        },
+        "NH": {
+          "segments": 894,
+          "total_km": 12047.79,
+          "known_km": 0.0,
+          "not_known_km": 12047.79
+        },
+        "UNKNOWN": {
+          "segments": 63,
+          "total_km": 248.22,
+          "known_km": 0.0,
+          "not_known_km": 248.22
+        }
+      }
+    },
+    "IN-MZ": {
+      "state": "Mizoram",
+      "state_code": "IN-MZ",
+      "verified_rules": false,
+      "segments": 31,
+      "total_km": 1441.0,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 31,
+      "not_known_km": 1441.0,
+      "by_road_type": {
+        "NH": {
+          "segments": 28,
+          "total_km": 1440.86,
+          "known_km": 0.0,
+          "not_known_km": 1440.86
+        },
+        "UNKNOWN": {
+          "segments": 3,
+          "total_km": 0.14,
+          "known_km": 0.0,
+          "not_known_km": 0.14
+        }
+      }
+    },
+    "IN-NL": {
+      "state": "Nagaland",
+      "state_code": "IN-NL",
+      "verified_rules": false,
+      "segments": 46,
+      "total_km": 1471.07,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 46,
+      "not_known_km": 1471.07,
+      "by_road_type": {
+        "NH": {
+          "segments": 45,
+          "total_km": 1470.97,
+          "known_km": 0.0,
+          "not_known_km": 1470.97
+        },
+        "UNKNOWN": {
+          "segments": 1,
+          "total_km": 0.09,
+          "known_km": 0.0,
+          "not_known_km": 0.09
+        }
+      }
+    },
+    "IN-OD": {
+      "state": "Odisha",
+      "state_code": "IN-OD",
+      "verified_rules": true,
+      "segments": 454,
+      "total_km": 7027.29,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 454,
+      "not_known_km": 7027.29,
+      "by_road_type": {
+        "NH": {
+          "segments": 436,
+          "total_km": 7020.41,
+          "known_km": 0.0,
+          "not_known_km": 7020.41
+        },
+        "UNKNOWN": {
+          "segments": 18,
+          "total_km": 6.88,
+          "known_km": 0.0,
+          "not_known_km": 6.88
+        }
+      }
+    },
+    "IN-PB": {
+      "state": "Punjab",
+      "state_code": "IN-PB",
+      "verified_rules": false,
+      "segments": 722,
+      "total_km": 5442.85,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 722,
+      "not_known_km": 5442.85,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 6,
+          "total_km": 161.18,
+          "known_km": 0.0,
+          "not_known_km": 161.18
+        },
+        "NH": {
+          "segments": 673,
+          "total_km": 5162.2,
+          "known_km": 0.0,
+          "not_known_km": 5162.2
+        },
+        "UNKNOWN": {
+          "segments": 43,
+          "total_km": 119.47,
+          "known_km": 0.0,
+          "not_known_km": 119.47
+        }
+      }
+    },
+    "IN-PY": {
+      "state": "Puducherry",
+      "state_code": "IN-PY",
+      "verified_rules": false,
+      "segments": 77,
+      "total_km": 147.67,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 77,
+      "not_known_km": 147.67,
+      "by_road_type": {
+        "NH": {
+          "segments": 75,
+          "total_km": 147.53,
+          "known_km": 0.0,
+          "not_known_km": 147.53
+        },
+        "UNKNOWN": {
+          "segments": 2,
+          "total_km": 0.14,
+          "known_km": 0.0,
+          "not_known_km": 0.14
+        }
+      }
+    },
+    "IN-RJ": {
+      "state": "Rajasthan",
+      "state_code": "IN-RJ",
+      "verified_rules": false,
+      "segments": 1222,
+      "total_km": 15363.3,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 1222,
+      "not_known_km": 15363.3,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 56,
+          "total_km": 2262.37,
+          "known_km": 0.0,
+          "not_known_km": 2262.37
+        },
+        "NH": {
+          "segments": 1104,
+          "total_km": 13058.23,
+          "known_km": 0.0,
+          "not_known_km": 13058.23
+        },
+        "UNKNOWN": {
+          "segments": 62,
+          "total_km": 42.7,
+          "known_km": 0.0,
+          "not_known_km": 42.7
+        }
+      }
+    },
+    "IN-SK": {
+      "state": "Sikkim",
+      "state_code": "IN-SK",
+      "verified_rules": true,
+      "segments": 22,
+      "total_km": 291.63,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 22,
+      "not_known_km": 291.63,
+      "by_road_type": {
+        "NH": {
+          "segments": 22,
+          "total_km": 291.63,
+          "known_km": 0.0,
+          "not_known_km": 291.63
+        }
+      }
+    },
+    "IN-TN": {
+      "state": "Tamil Nadu",
+      "state_code": "IN-TN",
+      "verified_rules": false,
+      "segments": 2466,
+      "total_km": 10153.19,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 2466,
+      "not_known_km": 10153.19,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 28,
+          "total_km": 268.77,
+          "known_km": 0.0,
+          "not_known_km": 268.77
+        },
+        "NH": {
+          "segments": 2387,
+          "total_km": 9874.35,
+          "known_km": 0.0,
+          "not_known_km": 9874.35
+        },
+        "SH": {
+          "segments": 1,
+          "total_km": 0.04,
+          "known_km": 0.0,
+          "not_known_km": 0.04
+        },
+        "UNKNOWN": {
+          "segments": 50,
+          "total_km": 10.03,
+          "known_km": 0.0,
+          "not_known_km": 10.03
+        }
+      }
+    },
+    "IN-TR": {
+      "state": "Tripura",
+      "state_code": "IN-TR",
+      "verified_rules": false,
+      "segments": 51,
+      "total_km": 664.06,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 51,
+      "not_known_km": 664.06,
+      "by_road_type": {
+        "NH": {
+          "segments": 49,
+          "total_km": 663.56,
+          "known_km": 0.0,
+          "not_known_km": 663.56
+        },
+        "UNKNOWN": {
+          "segments": 2,
+          "total_km": 0.5,
+          "known_km": 0.0,
+          "not_known_km": 0.5
+        }
+      }
+    },
+    "IN-TS": {
+      "state": "Telangana",
+      "state_code": "IN-TS",
+      "verified_rules": false,
+      "segments": 1579,
+      "total_km": 6769.73,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 1579,
+      "not_known_km": 6769.73,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 292,
+          "total_km": 521.71,
+          "known_km": 0.0,
+          "not_known_km": 521.71
+        },
+        "NH": {
+          "segments": 1080,
+          "total_km": 5614.21,
+          "known_km": 0.0,
+          "not_known_km": 5614.21
+        },
+        "UNKNOWN": {
+          "segments": 207,
+          "total_km": 633.81,
+          "known_km": 0.0,
+          "not_known_km": 633.81
+        }
+      }
+    },
+    "IN-UK": {
+      "state": "Uttarakhand",
+      "state_code": "IN-UK",
+      "verified_rules": false,
+      "segments": 361,
+      "total_km": 3877.39,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 361,
+      "not_known_km": 3877.39,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 17,
+          "total_km": 40.85,
+          "known_km": 0.0,
+          "not_known_km": 40.85
+        },
+        "NH": {
+          "segments": 338,
+          "total_km": 3836.08,
+          "known_km": 0.0,
+          "not_known_km": 3836.08
+        },
+        "UNKNOWN": {
+          "segments": 6,
+          "total_km": 0.47,
+          "known_km": 0.0,
+          "not_known_km": 0.47
+        }
+      }
+    },
+    "IN-UP": {
+      "state": "Uttar Pradesh",
+      "state_code": "IN-UP",
+      "verified_rules": false,
+      "segments": 2256,
+      "total_km": 21614.96,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 2256,
+      "not_known_km": 21614.96,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 304,
+          "total_km": 4943.24,
+          "known_km": 0.0,
+          "not_known_km": 4943.24
+        },
+        "NH": {
+          "segments": 1799,
+          "total_km": 16309.72,
+          "known_km": 0.0,
+          "not_known_km": 16309.72
+        },
+        "UNKNOWN": {
+          "segments": 153,
+          "total_km": 362.0,
+          "known_km": 0.0,
+          "not_known_km": 362.0
+        }
+      }
+    },
+    "IN-WB": {
+      "state": "West Bengal",
+      "state_code": "IN-WB",
+      "verified_rules": false,
+      "segments": 719,
+      "total_km": 4952.62,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 719,
+      "not_known_km": 4952.62,
+      "by_road_type": {
+        "EXPRESSWAY": {
+          "segments": 72,
+          "total_km": 110.35,
+          "known_km": 0.0,
+          "not_known_km": 110.35
+        },
+        "NH": {
+          "segments": 628,
+          "total_km": 4783.2,
+          "known_km": 0.0,
+          "not_known_km": 4783.2
+        },
+        "UNKNOWN": {
+          "segments": 19,
+          "total_km": 59.08,
+          "known_km": 0.0,
+          "not_known_km": 59.08
+        }
+      }
+    }
+  }
+}

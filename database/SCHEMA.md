@@ -1,0 +1,115 @@
+# Indian Road Speed-Limit Database Schema
+
+Open, developer-friendly schema for passenger car (`LMV_M1`) legal speed limits across Indian Expressways, National Highways (NH), State Highways (SH), and detailed Kerala road segments.
+
+Design principle: **Never guess.** When required physical facts (lane count, median/divider, urban boundary) or verified official state/national speed-limit notifications are unavailable or conflicting, `speed_status` is `"not_known"`, `speed_limit_kmh` is `null`, and `reason` explains why.
+
+---
+
+## Output Files
+
+| File | Format | Contents | Size Target |
+|---|---|---|---|
+| `database/roads/india_major_roads.geojson` | GeoJSON `FeatureCollection` | India-wide Expressways (`motorway`) and major National Highways (`NH`) for national overview and web visualization (coordinates simplified/rounded for compact download). | `< 40 MB` |
+| `database/roads/kerala_roads.geojson` | GeoJSON `FeatureCollection` | Full Kerala NH/SH detail including municipal/urban boundary splits (`in_urban`). | `< 40 MB` |
+| `database/roads/india_roads.jsonl` | JSON Lines (`.jsonl`) | Complete segment-level dataset combining India major roads and full Kerala NH/SH segments (one JSON object per line, `[lat, lon]` `coords`). | `< 40 MB` |
+| `database/roads/india_roads_summary.json` | JSON | Aggregate statistics nationwide, by state/UT, by `road_type`, by `speed_limit_kmh`, and by `not_known` reason. | `< 1 MB` |
+
+---
+
+## Segment Fields
+
+Used as GeoJSON `feature.properties` (with `geometry` in RFC 7946 `[lon, lat]`) and as top-level keys in `india_roads.jsonl` (with `coords` in `[lat, lon]`).
+
+| Field | Type | Nullable | Description |
+|---|---|---|---|
+| `id` | `string` | No | Unique segment identifier formatted as `"{state_code}-{osm_way_id}-{part}"` (e.g., `"IN-KL-4747828-0"`). |
+| `osm_way_id` | `integer` | No | OpenStreetMap way ID. |
+| `part` | `integer` | No | 0-indexed sub-segment index when an OSM way is split across urban/rural boundaries (`0` if unsplit). |
+| `state` | `string` | No | Indian State or Union Territory name (e.g., `"Kerala"`, `"Maharashtra"`, `"Uttar Pradesh"`). |
+| `state_code` | `string` | No | ISO 3166-2 subdivision code (e.g., `"IN-KL"`, `"IN-MH"`, `"IN-UP"`). |
+| `ref` | `string` | Yes | Normalized primary highway reference (e.g., `"NH 66"`, `"SH 1"`, `"NE 2"`) or original OSM `ref` if non-standard. |
+| `name` | `string` | Yes | Road name from OSM (`name:en` or `name`), if tagged. |
+| `highway` | `string` | Yes | Raw OSM `highway` tag (`"motorway"`, `"trunk"`, `"primary"`, `"secondary"`, `"tertiary"`, etc.). |
+| `road_type` | `string` | No | One of `"EXPRESSWAY"`, `"NH"`, `"SH"`, `"MDR"`, `"OTHER"`, `"UNKNOWN"`. |
+| `total_lanes` | `integer` | Yes | Total carriageway lanes across both directions combined. For `oneway` carriageways with integer `lanes`, `total_lanes = 2 * lanes` (mirrored dual carriageway); for two-way ways, `total_lanes = lanes`. `null` if missing or unparseable. |
+| `divided` | `boolean` | Yes | `true` if dual carriageway / median confirmed (`oneway` carriageway or explicit OSM `divider`/`dual_carriageway` tag); `false` for undivided two-way ways; `null` if unknown. |
+| `in_urban` | `boolean` | Yes | `true` if inside municipal corporation/municipality boundary (+200 m buffer where boundary polygons exist, e.g., Kerala); `false` if outside; `null` if urban boundary data is unavailable for that jurisdiction. |
+| `maxspeed_osm` | `integer` | Yes | Parsed numeric OSM `maxspeed` tag in km/h (informational only; not treated as authoritative on its own). |
+| `posted_limit_kmh` | `integer` | Yes | Field-verified posted sign limit override in km/h (from `data/overrides/posted_limits.csv`), if available. |
+| `speed_limit_kmh` | `integer` | Yes | Resolved legal `LMV_M1` speed limit in km/h, or `null` when `speed_status` is `"not_known"`. |
+| `speed_status` | `string` | No | `"known"` or `"not_known"`. |
+| `road_class` | `string` | Yes | Rule classification key: `"EXPRESSWAY"`, `"NH_4_PLUS_LANE"`, `"NH_OTHER"`, `"SH_4_LANE"`, `"SH_OTHER"`, `"MDR"`, `"OTHER"`, `"URBAN"`, or `null` if undetermined. |
+| `reason` | `string` | Yes | Clear explanation when `speed_status` is `"not_known"`; `null` when `"known"`. |
+| `source_rule` | `string` | Yes | Official notification / rule citation used (e.g., `"Kerala G.O.(P) No.15/2023/Tran & G.O.(P) No.9/2024/Trans"`, `"MoRTH S.O. 1522(E) (2018-04-06)"`), or `null` when no verified rule applies. |
+| `verified` | `boolean` | No | `true` only when the segment's resolved speed limit is backed by a verified official rule and verified physical facts (`speed_status == "known"`); `false` otherwise. |
+| `length_km` | `number` | No | Geodesic length of the segment in kilometres (rounded to 4 decimal places). |
+
+### Geometry Representation
+
+- **GeoJSON (`*.geojson`)**: Standard RFC 7946 `Feature` with `geometry: { "type": "LineString", "coordinates": [[lon, lat], ...] }`.
+- **JSONL (`india_roads.jsonl`)**: `coords: [[lat, lon], ...]` (matches existing `data/build/segments.jsonl` convention).
+
+---
+
+## Resolution Rules & `not_known` Reasons
+
+A segment resolves to `"known"` only when:
+1. A verified official rule set applies to its jurisdiction (`database/rules/index.json` / `database/rules/states/<slug>.json` / `database/rules/india_morth.json`).
+2. Required road facts (`road_type`, `total_lanes`, `divided`, and `in_urban` when urban limits differ or are unspecified for NH/SH) are known.
+3. No unresolved conflict exists (e.g., `requireSignEvidence` without `posted_limit_kmh`, or `osmMaxspeedPolicy == "conflict_unknown"` with a disagreeing OSM `maxspeed` tag).
+
+Common `reason` values when `speed_status == "not_known"`:
+- `"rules not verified against official source"`
+- `"urban status unknown"`
+- `"order does not say whether NH/SH inside city limits is 50, or road type unknown"`
+- `"lanes missing or unparseable"`
+- `"road class could not be determined"` (e.g., 4+ lane road without confirmed divider/median)
+- `"no verified sign data"` (e.g., Kerala 4+ lane divided NH requiring posted sign evidence)
+- `"OSM speed tag disagrees with gazette class; unverified"`
+- `"posted limit above gazette limit: data conflict"`
+- `"no limit defined for <road_class>"`
+
+---
+
+## Summary File (`india_roads_summary.json`)
+
+```json
+{
+  "generated_at": "2026-12-22T00:00:00Z",
+  "vehicle_class": "LMV_M1",
+  "totals": {
+    "segments": 0,
+    "total_km": 0.0,
+    "known_segments": 0,
+    "known_km": 0.0,
+    "not_known_segments": 0,
+    "not_known_km": 0.0,
+    "known_pct_km": 0.0
+  },
+  "by_road_type": {
+    "NH": { "segments": 0, "total_km": 0.0, "known_km": 0.0, "not_known_km": 0.0 }
+  },
+  "by_speed_limit": {
+    "90": { "segments": 0, "total_km": 0.0 },
+    "not_known": { "segments": 0, "total_km": 0.0 }
+  },
+  "by_unknown_reason": {
+    "lanes missing or unparseable": { "segments": 0, "total_km": 0.0 }
+  },
+  "by_state": {
+    "IN-KL": {
+      "state": "Kerala",
+      "state_code": "IN-KL",
+      "verified_rules": true,
+      "segments": 0,
+      "total_km": 0.0,
+      "known_segments": 0,
+      "known_km": 0.0,
+      "not_known_segments": 0,
+      "not_known_km": 0.0,
+      "by_road_type": {}
+    }
+  }
+}
+```

@@ -41,8 +41,9 @@ Used as GeoJSON `feature.properties` (with `geometry` in RFC 7946 `[lon, lat]`) 
 | `speed_status` | `string` | No | `"known"` or `"not_known"`. |
 | `road_class` | `string` | Yes | Rule classification key: `"EXPRESSWAY"`, `"NH_4_PLUS_LANE"`, `"NH_OTHER"`, `"SH_4_LANE"`, `"SH_OTHER"`, `"MDR"`, `"OTHER"`, `"URBAN"`, or `null` if undetermined. |
 | `reason` | `string` | Yes | Clear explanation when `speed_status` is `"not_known"`; `null` when `"known"`. |
-| `source_rule` | `string` | Yes | Official notification / rule citation used (e.g., `"Kerala G.O.(P) No.15/2023/Tran & G.O.(P) No.9/2024/Trans"`, `"MoRTH S.O. 1522(E) (2018-04-06)"`), or `null` when no verified rule applies. |
-| `verified` | `boolean` | No | `true` only when the segment's resolved speed limit is backed by a verified official rule and verified physical facts (`speed_status == "known"`); `false` otherwise. |
+| `source_rule` | `string` | Yes | Official notification / rule citation used (e.g., `"Kerala: G.O.(P) No.15/2023/Tran"`, `"India (MoRTH National Baseline): S.O. 1522(E) (2018-04-06) [national default]"`), or `null` when no verified rule applies. |
+| `rule_basis` | `string` | No | Basis of the resolved limit: `"state_gazette"`, `"corridor_order"`, `"morth_national_default"`, or `"not_known"`. |
+| `verified` | `boolean` | No | `true` when the segment's resolved speed limit is backed by a verified state/corridor/MoRTH statutory rule and verified physical facts (`speed_status == "known"`); `false` otherwise. |
 | `length_km` | `number` | No | Geodesic length of the segment in kilometres (rounded to 4 decimal places). |
 
 ### Geometry Representation
@@ -89,6 +90,12 @@ Common `reason` values when `speed_status == "not_known"`:
   },
   "by_road_type": {
     "NH": { "segments": 0, "total_km": 0.0, "known_km": 0.0, "not_known_km": 0.0 }
+  },
+  "by_rule_basis": {
+    "morth_national_default": { "segments": 0, "total_km": 0.0 },
+    "state_gazette": { "segments": 0, "total_km": 0.0 },
+    "corridor_order": { "segments": 0, "total_km": 0.0 },
+    "not_known": { "segments": 0, "total_km": 0.0 }
   },
   "by_speed_limit": {
     "90": { "segments": 0, "total_km": 0.0 },

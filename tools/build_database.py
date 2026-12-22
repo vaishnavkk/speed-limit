@@ -13,8 +13,9 @@ import time
 from typing import Any
 
 import requests
-from shapely.geometry import LineString
-from shapely.ops import linemerge
+from shapely import STRtree, make_valid, prepare
+from shapely.geometry import LineString, Polygon
+from shapely.ops import linemerge, polygonize
 
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
@@ -47,6 +48,7 @@ OVERPASS_MIRRORS = [
 USER_AGENT = "india-speed-limit-db/1.0 (https://github.com/open-india-speed-limits)"
 EARTH_RADIUS_KM = 6371.0088
 MAX_FILE_BYTES = 40 * 1024 * 1024
+URBAN_BUFFER_DEG = 0.0018  # ~200m buffer in WGS84 degrees
 NE_REF_RE = re.compile(r"^(NE)[\s-]*(\d+[A-Z]?)$")
 
 # Complete mapping of all 36 Indian States and Union Territories (ISO 3166-2 -> (name, rule_slug))
@@ -140,7 +142,6 @@ def normalize_ref(raw_ref: str | None) -> str | None:
         if m_ne:
             parts.append(f"{m_ne.group(1)} {m_ne.group(2)}")
     if parts:
-        # Deduplicate while preserving order
         seen = []
         for p in parts:
             if p not in seen:
@@ -160,6 +161,23 @@ def build_overpass_state_query(state_code: str, timeout: int = 120) -> str:
         '  way(area.st)["highway"~"^(trunk|primary)$"]["ref"~"(^|;)\\\\s*(NH|NE)[\\\\s-]*[0-9]+"];\n'
         ");\n"
         "out tags geom;"
+    )
+
+
+def build_overpass_urban_query(timeout: int = 90) -> str:
+    """Build Overpass QL query for Indian municipal corporations, municipalities, and cities/towns."""
+    return (
+        f"[out:json][timeout:{timeout}];\n"
+        'area["ISO3166-1"="IN"]->.in;\n'
+        "(\n"
+        '  rel(area.in)["boundary"="administrative"]["admin_level"="8"];\n'
+        '  way(area.in)["boundary"="administrative"]["admin_level"="8"];\n'
+        '  rel(area.in)["boundary"="administrative"]["admin_level"~"^(9|10)$"]["name"~"(Municipal|Corporation|Cantonment|Palika|Parishad|Nagar Nigam)",i];\n'
+        '  way(area.in)["boundary"="administrative"]["admin_level"~"^(9|10)$"]["name"~"(Municipal|Corporation|Cantonment|Palika|Parishad|Nagar Nigam)",i];\n'
+        '  rel(area.in)["place"~"^(city|town)$"];\n'
+        '  way(area.in)["place"~"^(city|town)$"];\n'
+        ");\n"
+        "out geom;"
     )
 
 
@@ -254,7 +272,6 @@ def fetch_india_major_roads(
             "elements": compact_elements,
         }
         cached["fetched_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        # Save incrementally so interrupted runs resume cleanly
         out_path.write_text(json.dumps(cached, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"  saved {len(compact_elements)} ways for {iso}", flush=True)
         if idx + 1 < len(pending) and polite_delay > 0:
@@ -263,11 +280,133 @@ def fetch_india_major_roads(
     return cached
 
 
+def fetch_india_urban_boundaries(
+    out_path: Path,
+    mirrors: list[str] | None = None,
+    force: bool = False,
+    session: Any = None,
+) -> dict[str, Any]:
+    """Fetch and cache Indian OSM municipal/city/town boundary polygons."""
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.exists() and not force:
+        return json.loads(out_path.read_text(encoding="utf-8"))
+    data = fetch_overpass_with_retries(build_overpass_urban_query(), mirrors=mirrors, session=session)
+    out_path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return data
+
+
+def _is_urban_boundary_element(tags: dict[str, str]) -> bool:
+    """Keep only genuine municipal/city/town elements and exclude rural districts/blocks."""
+    al = tags.get("admin_level")
+    place = tags.get("place")
+    name = (tags.get("name") or "").lower()
+    if place in ("city", "town"):
+        return True
+    if al == "8":
+        return True
+    if al in ("9", "10") and any(k in name for k in ("municipal", "corporation", "cantonment", "palika", "parishad", "nagar nigam")):
+        return True
+    return False
+
+
+class OsmUrbanPolygonIndex:
+    """Spatial index over cached OSM municipal/city/town polygons in WGS84."""
+
+    def __init__(self, polygons: list[Polygon], buffer_deg: float = URBAN_BUFFER_DEG):
+        self.buffered = [p.buffer(buffer_deg) for p in polygons if not p.is_empty]
+        for b in self.buffered:
+            prepare(b)
+        self.tree = STRtree(self.buffered) if self.buffered else None
+
+    @classmethod
+    def from_overpass_json(cls, path: Path | None, buffer_deg: float = URBAN_BUFFER_DEG) -> OsmUrbanPolygonIndex:
+        if path is None or not Path(path).exists():
+            return cls([], buffer_deg=buffer_deg)
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        polygons: list[Polygon] = []
+        for el in data.get("elements", []):
+            tags = el.get("tags") or {}
+            if not _is_urban_boundary_element(tags):
+                continue
+            etype = el.get("type")
+            if etype == "way":
+                geom = el.get("geometry") or []
+                if len(geom) >= 3:
+                    pts = [(p["lon"], p["lat"]) for p in geom]
+                    if pts[0] != pts[-1]:
+                        pts.append(pts[0])
+                    if len(pts) >= 4:
+                        poly = Polygon(pts)
+                        if not poly.is_valid:
+                            poly = make_valid(poly)
+                        if poly.geom_type == "Polygon" and not poly.is_empty:
+                            polygons.append(poly)
+                        elif poly.geom_type == "MultiPolygon":
+                            polygons.extend([g for g in poly.geoms if not g.is_empty])
+            elif etype == "relation":
+                outer_lines = []
+                for m in el.get("members", []):
+                    if m.get("type") == "way" and m.get("role", "outer") in ("outer", "") and len(m.get("geometry") or []) >= 2:
+                        outer_lines.append(LineString([(p["lon"], p["lat"]) for p in m["geometry"]]))
+                if outer_lines:
+                    for poly in polygonize(outer_lines):
+                        if not poly.is_valid:
+                            poly = make_valid(poly)
+                        if poly.geom_type == "Polygon" and not poly.is_empty:
+                            polygons.append(poly)
+        return cls(polygons, buffer_deg=buffer_deg)
+
+    def split_coords(self, coords: list[list[float]]) -> list[tuple[list[list[float]], bool | None]]:
+        """Split [[lat, lon], ...] into urban (True) parts and unmapped-outside (None) parts."""
+        if not coords or len(coords) < 2:
+            return []
+        if self.tree is None:
+            return [(coords, None)]
+        line = LineString([(lon, lat) for lat, lon in coords])
+        hits = self.tree.query(line, predicate="intersects")
+        if len(hits) == 0:
+            return [(coords, None)]
+
+        inside_parts: list[tuple[float, list[list[float]], bool | None]] = []
+        outside_geom = line
+        for idx in hits:
+            poly = self.buffered[idx]
+            inter = line.intersection(poly)
+            if not inter.is_empty:
+                for sub in _extract_linestrings(inter):
+                    pos = line.project(sub.interpolate(0.5, normalized=True))
+                    inside_parts.append((pos, [[lat, lon] for lon, lat in sub.coords], True))
+                outside_geom = outside_geom.difference(poly)
+
+        if not inside_parts:
+            return [(coords, None)]
+
+        pieces = list(inside_parts)
+        for sub in _extract_linestrings(outside_geom):
+            pos = line.project(sub.interpolate(0.5, normalized=True))
+            pieces.append((pos, [[lat, lon] for lon, lat in sub.coords], None))
+        pieces.sort(key=lambda item: item[0])
+        return [(c, flag) for _, c, flag in pieces if len(c) >= 2]
+
+
+def _extract_linestrings(geom: Any) -> list[LineString]:
+    if geom.is_empty:
+        return []
+    if geom.geom_type == "LineString":
+        return [geom] if len(geom.coords) >= 2 else []
+    if geom.geom_type in ("MultiLineString", "GeometryCollection"):
+        out = []
+        for g in geom.geoms:
+            out.extend(_extract_linestrings(g))
+        return out
+    return []
+
+
 def load_rules_catalog(rules_dir: Path | None = None) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """Load verified national baseline and per-state rule files from database/rules/."""
     rdir = rules_dir or resolve_existing_path("database/rules")
     if not rdir.exists():
-        # Check sibling swarm-rules-researcher worktrees if present under worktrees root
         worktrees_root = REPO_ROOT.parent
         for candidate in worktrees_root.glob("swarm-rules-researcher-*/database/rules"):
             if candidate.exists():
@@ -285,7 +424,6 @@ def load_rules_catalog(rules_dir: Path | None = None) -> tuple[dict[str, Any], d
             slug = data.get("slug") or p.stem
             state_rules[slug] = data
 
-    # Fallback: ensure Kerala rule is available even in minimal test environments
     if "kerala" not in state_rules:
         kl_fallback = resolve_existing_path("data/rules/kerala_lmv.json")
         if kl_fallback.exists():
@@ -297,13 +435,11 @@ def load_rules_catalog(rules_dir: Path | None = None) -> tuple[dict[str, Any], d
     return morth, state_rules
 
 
-def format_source_rule(rule_set: dict[str, Any] | None) -> str | None:
+def format_source_rule(rule_set: dict[str, Any] | None, suffix: str | None = None) -> str | None:
     """Create a concise human-readable citation string from rule sources."""
     if not rule_set:
         return None
     sources = rule_set.get("sources") or []
-    if not sources:
-        return None
     labels = []
     for src in sources:
         num = src.get("notificationNumber")
@@ -317,7 +453,10 @@ def format_source_rule(rule_set: dict[str, Any] | None) -> str | None:
             labels.append(str(title))
     jurisdiction = rule_set.get("jurisdiction")
     joined = "; ".join(labels)
-    return f"{jurisdiction}: {joined}" if jurisdiction and joined else (joined or None)
+    base = f"{jurisdiction}: {joined}" if jurisdiction and joined else (joined or None)
+    if base and suffix:
+        return f"{base} {suffix}"
+    return base
 
 
 def classify_india_way(tags: dict[str, str]) -> dict[str, Any]:
@@ -337,21 +476,131 @@ def classify_india_way(tags: dict[str, str]) -> dict[str, Any]:
         if oneway or explicit_divided:
             lanes = parse_lanes(tags.get("lanes"))
             total = (2 * lanes if lanes is not None else None) if oneway else lanes
-            reasons = ["lanes missing or unparseable"] if total is None else []
+            # MoRTH S.O. 1522(E) defines Expressways by access-controlled class without requiring lane count
             return {
                 "type": "EXPRESSWAY",
                 "total_lanes": total,
                 "divided": True,
                 "maxspeed": maxspeed,
-                "reasons": reasons,
+                "reasons": [],
             }
-        # Motorway without oneway/divider confirmation: do not assume expressway
         base = classify_way(tags)
         if base["type"] == "UNKNOWN" and base["reasons"] == ["no NH/SH ref"]:
             base["reasons"] = ["motorway without divided/oneway confirmation"]
         return base
 
     return classify_way(tags)
+
+
+def match_special_corridor(
+    state_code: str,
+    tags: dict[str, str],
+    name: str | None,
+    ref: str | None,
+    road_type: str,
+    divided: bool | None,
+    maxspeed_osm: int | None,
+) -> tuple[int, str, str] | None:
+    """Match verified corridor-specific orders from database/rules/states/*.json.
+
+    Returns (limit_kmh, road_class, source_rule) or None.
+    """
+    hw = tags.get("highway")
+    name_l = (name or "").lower()
+    ref_l = (ref or "").lower()
+
+    if state_code == "IN-MH" and hw == "motorway" and divided is True:
+        if "samruddhi" in name_l or ("nagpur" in name_l and "mumbai" in name_l) or "me-2" in ref_l or "me 2" in ref_l:
+            limit = 100 if (tags.get("tunnel") == "yes" or maxspeed_osm == 100) else 120
+            return (limit, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Samruddhi Mahamarg Order (2022-10-04)")
+        if ("mumbai - pune expressway" in name_l or "mumbai-pune expressway" in name_l or "yashwantrao" in name_l) and "missing link" not in name_l:
+            limit = 60 if maxspeed_osm == 60 else 100
+            return (limit, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Mumbai-Pune Expressway Order (2024)")
+        if "atal setu" in name_l or "mumbai trans harbour" in name_l or "mthl" in name_l:
+            return (100, "EXPRESSWAY", "Mumbai Police Atal Setu (MTHL) Order (2024-01-12)")
+
+    if state_code == "IN-UP" and hw == "motorway" and divided is True:
+        if any(k in name_l for k in ("agra - lucknow", "agra-lucknow", "purvanchal", "bundelkhand", "gorakhpur link")):
+            return (120, "EXPRESSWAY", "UPEIDA Expressway Order (normal limit; winter fog 80/60 km/h)")
+        if "yamuna expressway" in name_l:
+            return (100, "EXPRESSWAY", "YEIDA Yamuna Expressway Order (normal limit; winter fog 75 km/h)")
+
+    if state_code == "IN-KA" and hw in ("motorway", "trunk") and divided is True:
+        if ("mysuru" in name_l or "mysore" in name_l) and "expressway" in name_l and "service" not in name_l:
+            return (100, "NH_4_PLUS_LANE", "NHAI / Karnataka Traffic Police NH-275 Access-Controlled Highway Order (2023-08-01)")
+
+    if state_code == "IN-TS" and hw == "motorway" and divided is True:
+        if "outer ring road" in name_l or "orr" in ref_l:
+            return (120, "EXPRESSWAY", "HMDA / Cyberabad & Rachakonda Traffic Police ORR Order (2023-06-01)")
+        if "narasimha rao" in name_l or "pvnr" in name_l:
+            return (80, "EXPRESSWAY", "Telangana Police / GHMC PVNR Expressway Order")
+
+    return None
+
+
+def _apply_limit_checks(
+    gazette_limit: int,
+    road_class: str,
+    maxspeed_osm: int | None,
+    posted_limit_kmh: int | None,
+    require_sign: set[str],
+    osm_policy: str,
+    source_rule: str | None,
+    rule_basis: str,
+) -> dict[str, Any]:
+    """Validate posted signs, requireSignEvidence, and OSM maxspeed conflict policy."""
+    if posted_limit_kmh is not None:
+        if posted_limit_kmh <= gazette_limit:
+            return {
+                "speed_limit_kmh": int(posted_limit_kmh),
+                "speed_status": "known",
+                "road_class": road_class,
+                "reason": None,
+                "source_rule": f"{source_rule} + verified posted sign" if source_rule else "verified posted sign",
+                "rule_basis": rule_basis,
+                "verified": True,
+            }
+        return {
+            "speed_limit_kmh": None,
+            "speed_status": "not_known",
+            "road_class": road_class,
+            "reason": "posted limit above gazette limit: data conflict",
+            "source_rule": source_rule,
+            "rule_basis": "not_known",
+            "verified": False,
+        }
+
+    if road_class in require_sign:
+        return {
+            "speed_limit_kmh": None,
+            "speed_status": "not_known",
+            "road_class": road_class,
+            "reason": "no verified sign data",
+            "source_rule": source_rule,
+            "rule_basis": "not_known",
+            "verified": False,
+        }
+
+    if osm_policy == "conflict_unknown" and maxspeed_osm is not None and maxspeed_osm != gazette_limit:
+        return {
+            "speed_limit_kmh": None,
+            "speed_status": "not_known",
+            "road_class": road_class,
+            "reason": "OSM speed tag disagrees with gazette class; unverified",
+            "source_rule": source_rule,
+            "rule_basis": "not_known",
+            "verified": False,
+        }
+
+    return {
+        "speed_limit_kmh": int(gazette_limit),
+        "speed_status": "known",
+        "road_class": road_class,
+        "reason": None,
+        "source_rule": source_rule,
+        "rule_basis": rule_basis,
+        "verified": True,
+    }
 
 
 def resolve_segment(
@@ -364,33 +613,16 @@ def resolve_segment(
     rule_set: dict[str, Any] | None,
     state_code: str,
     classify_reasons: list[str] | None = None,
+    morth_rule: dict[str, Any] | None = None,
+    tags: dict[str, str] | None = None,
+    name: str | None = None,
+    ref: str | None = None,
 ) -> dict[str, Any]:
-    """Resolve legal LMV_M1 speed limit strictly from verified rules and facts. Never guesses."""
+    """Resolve legal LMV_M1 speed limit from state gazettes, corridor orders, or MoRTH baseline."""
     classify_reasons = classify_reasons or []
-    source_rule = format_source_rule(rule_set)
+    tags = tags or {}
 
-    if not rule_set or not rule_set.get("verified"):
-        status = (rule_set or {}).get("status", "not_known")
-        morth_applies = (rule_set or {}).get("morthDefaultApplies", True)
-        if status == "partial_verified" and not morth_applies:
-            reason = "state-wide M1 speed-limit gazette not verified (Madras HC quashed MoRTH S.O. 1522(E))"
-        elif status == "partial_verified":
-            reason = "state-wide M1 notification not verified (corridor-specific orders exist; general roads unconfirmed)"
-        else:
-            reason = "no verified state speed-limit notification (MoRTH S.O. 1522(E) default not confirmed locally)"
-        return {
-            "speed_limit_kmh": None,
-            "speed_status": "not_known",
-            "road_class": None,
-            "reason": reason,
-            "source_rule": source_rule,
-            "verified": False,
-        }
-
-    limits: dict[str, int | None] = rule_set.get("limits") or {}
-    require_sign = set(rule_set.get("requireSignEvidence") or [])
-    osm_policy = rule_set.get("osmMaxspeedPolicy", "conflict_unknown")
-
+    # 1) Determine unknown road_type immediately
     if road_type == "UNKNOWN":
         reason = classify_reasons[0] if classify_reasons else "road class could not be determined"
         return {
@@ -398,15 +630,60 @@ def resolve_segment(
             "speed_status": "not_known",
             "road_class": None,
             "reason": reason,
-            "source_rule": source_rule,
+            "source_rule": None,
+            "rule_basis": "not_known",
             "verified": False,
         }
 
-    # Determine road_class first where needed
+    # 2) Check verified corridor-specific orders (Maharashtra, UP, Karnataka, Telangana)
+    corridor = match_special_corridor(state_code, tags, name, ref, road_type, divided, maxspeed_osm)
+    if corridor is not None:
+        c_limit, c_class, c_source = corridor
+        return _apply_limit_checks(
+            gazette_limit=c_limit,
+            road_class=c_class,
+            maxspeed_osm=maxspeed_osm,
+            posted_limit_kmh=posted_limit_kmh,
+            require_sign=set(),
+            osm_policy=(rule_set or {}).get("osmMaxspeedPolicy", "conflict_unknown"),
+            source_rule=c_source,
+            rule_basis="corridor_order",
+        )
+
+    # 3) Select governing rule table: verified state gazette OR verified MoRTH national default
+    if rule_set and rule_set.get("verified"):
+        active_rule = rule_set
+        rule_basis = "state_gazette"
+        source_rule = format_source_rule(active_rule)
+    elif rule_set and rule_set.get("morthDefaultApplies") and morth_rule and morth_rule.get("verified"):
+        active_rule = morth_rule
+        rule_basis = "morth_national_default"
+        source_rule = format_source_rule(morth_rule, suffix="[national default]")
+    else:
+        status = (rule_set or {}).get("status", "not_known")
+        morth_applies = (rule_set or {}).get("morthDefaultApplies", True)
+        if status == "partial_verified" and not morth_applies:
+            reason = "state-wide M1 speed-limit gazette not verified (Madras HC quashed MoRTH S.O. 1522(E))"
+        else:
+            reason = "no verified state speed-limit notification"
+        return {
+            "speed_limit_kmh": None,
+            "speed_status": "not_known",
+            "road_class": None,
+            "reason": reason,
+            "source_rule": format_source_rule(rule_set),
+            "rule_basis": "not_known",
+            "verified": False,
+        }
+
+    limits: dict[str, int | None] = active_rule.get("limits") or {}
+    require_sign = set(active_rule.get("requireSignEvidence") or [])
+    osm_policy = active_rule.get("osmMaxspeedPolicy", "conflict_unknown")
+
     is_kerala = state_code == "IN-KL"
     is_chandigarh = state_code == "IN-CH"
 
-    # Urban boundary check
+    # 4) Determine road_class from urban status + road_type + lanes/divided
     if in_urban is True:
         if is_kerala and road_type in ("NH", "SH", "EXPRESSWAY"):
             return {
@@ -415,31 +692,37 @@ def resolve_segment(
                 "road_class": None,
                 "reason": "order does not say whether NH/SH inside city limits is 50, or road type unknown",
                 "source_rule": source_rule,
+                "rule_basis": "not_known",
                 "verified": False,
             }
-        urban_by_div = rule_set.get("urbanLimitsByDivided") or {}
-        if urban_by_div and divided is not None:
-            if divided and urban_by_div.get("divided_dual_carriageway_kmh") is not None:
-                road_class = "NH_4_PLUS_LANE" if road_type == "NH" else ("SH_4_LANE" if road_type == "SH" else "URBAN")
-            elif (not divided) and urban_by_div.get("undivided_single_carriageway_kmh") is not None:
-                road_class = "NH_OTHER" if road_type == "NH" else ("SH_OTHER" if road_type == "SH" else "URBAN")
+        if active_rule.get("status") == "verified_stretch_specific" and road_type in ("NH", "SH", "EXPRESSWAY") and posted_limit_kmh is None:
+            return {
+                "speed_limit_kmh": None,
+                "speed_status": "not_known",
+                "road_class": None,
+                "reason": "no verified sign data",
+                "source_rule": source_rule,
+                "rule_basis": "not_known",
+                "verified": False,
+            }
+        if road_type == "EXPRESSWAY" and divided is True:
+            # Access-controlled expressways are governed by Expressway class even passing near city bounds
+            road_class = "EXPRESSWAY"
+        else:
+            urban_by_div = active_rule.get("urbanLimitsByDivided") or {}
+            if urban_by_div and divided is not None:
+                if divided and urban_by_div.get("divided_dual_carriageway_kmh") is not None:
+                    road_class = "NH_4_PLUS_LANE" if road_type == "NH" else ("SH_4_LANE" if road_type == "SH" else "URBAN")
+                elif (not divided) and urban_by_div.get("undivided_single_carriageway_kmh") is not None:
+                    road_class = "NH_OTHER" if road_type == "NH" else ("SH_OTHER" if road_type == "SH" else "URBAN")
+                else:
+                    road_class = "URBAN"
             else:
                 road_class = "URBAN"
-        else:
-            road_class = "URBAN"
     else:
         if road_type == "EXPRESSWAY":
-            if divided is True and total_lanes is not None and total_lanes >= 4:
+            if divided is True:
                 road_class = "EXPRESSWAY"
-            elif total_lanes is None:
-                return {
-                    "speed_limit_kmh": None,
-                    "speed_status": "not_known",
-                    "road_class": None,
-                    "reason": "lanes missing or unparseable",
-                    "source_rule": source_rule,
-                    "verified": False,
-                }
             else:
                 return {
                     "speed_limit_kmh": None,
@@ -447,6 +730,7 @@ def resolve_segment(
                     "road_class": None,
                     "reason": "road class could not be determined",
                     "source_rule": source_rule,
+                    "rule_basis": "not_known",
                     "verified": False,
                 }
         elif road_type in ("NH", "SH"):
@@ -459,6 +743,7 @@ def resolve_segment(
                     "road_class": None,
                     "reason": "lanes missing or unparseable",
                     "source_rule": source_rule,
+                    "rule_basis": "not_known",
                     "verified": False,
                 }
             if divided is None:
@@ -468,6 +753,7 @@ def resolve_segment(
                     "road_class": None,
                     "reason": "road class could not be determined",
                     "source_rule": source_rule,
+                    "rule_basis": "not_known",
                     "verified": False,
                 }
             if total_lanes >= 4 and divided:
@@ -481,6 +767,7 @@ def resolve_segment(
                     "road_class": None,
                     "reason": "road class could not be determined",
                     "source_rule": source_rule,
+                    "rule_basis": "not_known",
                     "verified": False,
                 }
         elif road_type in ("MDR", "OTHER"):
@@ -492,15 +779,13 @@ def resolve_segment(
                 "road_class": None,
                 "reason": "road class could not be determined",
                 "source_rule": source_rule,
+                "rule_basis": "not_known",
                 "verified": False,
             }
 
-        # Check urban ambiguity when urban polygon data is missing (in_urban is None)
+        # When in_urban is None, check whether municipal limits differ from rural class limit.
+        # Under MoRTH S.O. 1522(E), NH_OTHER (70) == URBAN (70), so <4-lane NH has no urban ambiguity!
         if in_urban is None:
-            # Exceptions where urban status does not cause ambiguity:
-            # 1) Access-controlled EXPRESSWAY (exempt from municipal street limits)
-            # 2) Chandigarh UT (entirely an urban city jurisdiction)
-            # 3) Rules where URBAN limit is null or identical to class limit
             class_limit = limits.get(road_class)
             urban_limit = limits.get("URBAN")
             if road_class != "EXPRESSWAY" and not is_chandigarh:
@@ -511,6 +796,7 @@ def resolve_segment(
                         "road_class": road_class,
                         "reason": "urban status unknown",
                         "source_rule": source_rule,
+                        "rule_basis": "not_known",
                         "verified": False,
                     }
 
@@ -523,56 +809,20 @@ def resolve_segment(
             "road_class": road_class,
             "reason": reason,
             "source_rule": source_rule,
+            "rule_basis": "not_known",
             "verified": False,
         }
 
-    if posted_limit_kmh is not None:
-        if posted_limit_kmh <= gazette_limit:
-            return {
-                "speed_limit_kmh": int(posted_limit_kmh),
-                "speed_status": "known",
-                "road_class": road_class,
-                "reason": None,
-                "source_rule": f"{source_rule} + verified posted sign",
-                "verified": True,
-            }
-        return {
-            "speed_limit_kmh": None,
-            "speed_status": "not_known",
-            "road_class": road_class,
-            "reason": "posted limit above gazette limit: data conflict",
-            "source_rule": source_rule,
-            "verified": False,
-        }
-
-    if road_class in require_sign:
-        return {
-            "speed_limit_kmh": None,
-            "speed_status": "not_known",
-            "road_class": road_class,
-            "reason": "no verified sign data",
-            "source_rule": source_rule,
-            "verified": False,
-        }
-
-    if osm_policy == "conflict_unknown" and maxspeed_osm is not None and maxspeed_osm != gazette_limit:
-        return {
-            "speed_limit_kmh": None,
-            "speed_status": "not_known",
-            "road_class": road_class,
-            "reason": "OSM speed tag disagrees with gazette class; unverified",
-            "source_rule": source_rule,
-            "verified": False,
-        }
-
-    return {
-        "speed_limit_kmh": int(gazette_limit),
-        "speed_status": "known",
-        "road_class": road_class,
-        "reason": None,
-        "source_rule": source_rule,
-        "verified": True,
-    }
+    return _apply_limit_checks(
+        gazette_limit=gazette_limit,
+        road_class=road_class,
+        maxspeed_osm=maxspeed_osm,
+        posted_limit_kmh=posted_limit_kmh,
+        require_sign=require_sign,
+        osm_policy=osm_policy,
+        source_rule=source_rule,
+        rule_basis=rule_basis,
+    )
 
 
 def simplify_latlon_coords(coords: list[list[float]], tolerance: float = 0.0005, decimals: int = 5) -> list[list[float]]:
@@ -606,6 +856,7 @@ def merge_contiguous_segments(segments: list[dict[str, Any]], tolerance: float =
             seg["road_class"],
             seg["reason"],
             seg["source_rule"],
+            seg["rule_basis"],
             seg["verified"],
         )
         groups[key].append(seg)
@@ -618,7 +869,6 @@ def merge_contiguous_segments(segments: list[dict[str, Any]], tolerance: float =
             merged_out.append(s)
             continue
 
-        # Sort by way id for determinism, pick representative name (longest non-empty)
         group_sorted = sorted(group, key=lambda x: (x["osm_way_id"], x["part"]))
         names = [g["name"] for g in group_sorted if g.get("name")]
         rep_name = Counter(names).most_common(1)[0][0] if names else None
@@ -684,6 +934,7 @@ def to_geojson_feature(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]
         "road_class": seg["road_class"],
         "reason": seg["reason"],
         "source_rule": seg["source_rule"],
+        "rule_basis": seg["rule_basis"],
         "verified": seg["verified"],
         "length_km": seg["length_km"],
     }
@@ -720,6 +971,7 @@ def to_jsonl_record(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]:
         "road_class": seg["road_class"],
         "reason": seg["reason"],
         "source_rule": seg["source_rule"],
+        "rule_basis": seg["rule_basis"],
         "verified": seg["verified"],
         "length_km": seg["length_km"],
         "coords": [[round(lat, decimals), round(lon, decimals)] for lat, lon in seg["coords"]],
@@ -731,6 +983,7 @@ def load_kerala_segments(
     kerala_raw_path: Path,
     kerala_rule: dict[str, Any],
     posted_limits: dict[int, int] | None = None,
+    morth_rule: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Load urban-split Kerala NH/SH segments and resolve speed limits using verified Kerala rules."""
     way_meta: dict[int, dict[str, Any]] = {}
@@ -772,6 +1025,10 @@ def load_kerala_segments(
             rule_set=kerala_rule,
             state_code="IN-KL",
             classify_reasons=reasons,
+            morth_rule=morth_rule,
+            tags=tags,
+            name=meta.get("name"),
+            ref=seg.get("ref"),
         )
         out.append(
             {
@@ -804,6 +1061,8 @@ def process_india_raw_state(
     rule_set: dict[str, Any] | None,
     overrides: dict[int, tuple[int, bool]],
     posted_limits: dict[int, int],
+    morth_rule: dict[str, Any] | None = None,
+    urban_index: OsmUrbanPolygonIndex | None = None,
     exclude_way_ids: set[int] | None = None,
 ) -> list[dict[str, Any]]:
     """Classify and resolve Overpass ways for one state/UT."""
@@ -824,43 +1083,56 @@ def process_india_raw_state(
 
         c = apply_override(classify_india_way(tags), wid, overrides)
         c = apply_posted_limit(c, wid, posted_limits)
-        resolved = resolve_segment(
-            road_type=c["type"],
-            total_lanes=c["total_lanes"],
-            divided=c["divided"],
-            in_urban=None,
-            maxspeed_osm=c["maxspeed"],
-            posted_limit_kmh=c.get("posted"),
-            rule_set=rule_set,
-            state_code=state_code,
-            classify_reasons=c.get("reasons"),
-        )
-        out.append(
-            {
-                "id": f"{state_code}-{wid}-0",
-                "osm_way_id": wid,
-                "part": 0,
-                "state": state_name,
-                "state_code": state_code,
-                "ref": normalize_ref(tags.get("ref")),
-                "name": tags.get("name:en") or tags.get("name") or None,
-                "highway": tags.get("highway"),
-                "road_type": c["type"],
-                "total_lanes": c["total_lanes"],
-                "divided": c["divided"],
-                "in_urban": None,
-                "maxspeed_osm": c["maxspeed"],
-                "posted_limit_kmh": c.get("posted"),
-                **resolved,
-                "length_km": round(coords_length_km(coords_oriented), 4),
-                "coords": coords_oriented,
-            }
-        )
+        norm_ref = normalize_ref(tags.get("ref"))
+        name = tags.get("name:en") or tags.get("name") or None
+
+        if urban_index is not None:
+            parts = urban_index.split_coords(coords_oriented)
+        else:
+            parts = [(coords_oriented, None)]
+
+        for part_idx, (part_coords, in_urban_flag) in enumerate(parts):
+            resolved = resolve_segment(
+                road_type=c["type"],
+                total_lanes=c["total_lanes"],
+                divided=c["divided"],
+                in_urban=in_urban_flag,
+                maxspeed_osm=c["maxspeed"],
+                posted_limit_kmh=c.get("posted"),
+                rule_set=rule_set,
+                state_code=state_code,
+                classify_reasons=c.get("reasons"),
+                morth_rule=morth_rule,
+                tags=tags,
+                name=name,
+                ref=norm_ref,
+            )
+            out.append(
+                {
+                    "id": f"{state_code}-{wid}-{part_idx}",
+                    "osm_way_id": wid,
+                    "part": part_idx,
+                    "state": state_name,
+                    "state_code": state_code,
+                    "ref": norm_ref,
+                    "name": name,
+                    "highway": tags.get("highway"),
+                    "road_type": c["type"],
+                    "total_lanes": c["total_lanes"],
+                    "divided": c["divided"],
+                    "in_urban": in_urban_flag,
+                    "maxspeed_osm": c["maxspeed"],
+                    "posted_limit_kmh": c.get("posted"),
+                    **resolved,
+                    "length_km": round(coords_length_km(part_coords), 4),
+                    "coords": part_coords,
+                }
+            )
     return out
 
 
 def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Compute aggregate statistics by state, road_type, speed limit, and unknown reason."""
+    """Compute aggregate statistics by state, road_type, rule_basis, speed limit, and unknown reason."""
     total_km = 0.0
     known_km = 0.0
     not_known_km = 0.0
@@ -868,6 +1140,7 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
     not_known_cnt = 0
 
     by_road_type: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0, "known_km": 0.0, "not_known_km": 0.0})
+    by_rule_basis: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_speed_limit: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_unknown_reason: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_state: dict[str, dict[str, Any]] = {}
@@ -891,6 +1164,7 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
         km = float(seg["length_km"])
         is_known = seg["speed_status"] == "known"
         rtype = seg["road_type"]
+        basis = seg.get("rule_basis", "not_known")
         code = seg["state_code"]
 
         total_km += km
@@ -905,6 +1179,9 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
             reason_key = seg.get("reason") or "unspecified"
             by_unknown_reason[reason_key]["segments"] += 1
             by_unknown_reason[reason_key]["total_km"] += km
+
+        by_rule_basis[basis]["segments"] += 1
+        by_rule_basis[basis]["total_km"] += km
 
         by_speed_limit[lim_key]["segments"] += 1
         by_speed_limit[lim_key]["total_km"] += km
@@ -962,6 +1239,7 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
             "known_pct_km": round((known_km / total_km * 100.0) if total_km > 0 else 0.0, 2),
         },
         "by_road_type": _round_map(by_road_type),
+        "by_rule_basis": _round_map(by_rule_basis),
         "by_speed_limit": _round_map(by_speed_limit),
         "by_unknown_reason": dict(sorted(_round_map(by_unknown_reason).items(), key=lambda kv: kv[1]["total_km"], reverse=True)),
         "by_state": cleaned_states,
@@ -983,6 +1261,7 @@ def build_database(
     kerala_segments_path: Path | None = None,
     kerala_raw_path: Path | None = None,
     india_raw_path: Path | None = None,
+    urban_boundaries_path: Path | None = None,
     rules_dir: Path | None = None,
     overrides_path: Path | None = None,
     posted_limits_path: Path | None = None,
@@ -993,19 +1272,25 @@ def build_database(
     kerala_seg_file = resolve_existing_path("data/build/segments.jsonl", kerala_segments_path)
     kerala_raw_file = resolve_existing_path("data/raw/kerala_nh_sh.json", kerala_raw_path)
     india_raw_file = india_raw_path or (REPO_ROOT / "data" / "raw" / "india_major_roads.json")
+    urban_file = urban_boundaries_path if urban_boundaries_path is not None else resolve_existing_path("data/raw/india_urban_boundaries.json")
     out_roads_dir = out_dir or (REPO_ROOT / "database" / "roads")
     out_roads_dir.mkdir(parents=True, exist_ok=True)
 
-    _, state_rules = load_rules_catalog(rules_dir)
+    morth_rule, state_rules = load_rules_catalog(rules_dir)
     overrides = load_overrides(overrides_path if overrides_path is not None else DEFAULT_OVERRIDES)
     posted_limits = load_posted_limits(posted_limits_path if posted_limits_path is not None else DEFAULT_POSTED_LIMITS)
 
-    # 1) Kerala full detail (NH + SH + urban splits)
+    if fetch_missing and not urban_file.exists():
+        fetch_india_urban_boundaries(urban_file)
+    urban_index = OsmUrbanPolygonIndex.from_overpass_json(urban_file if urban_file.exists() else None)
+
+    # 1) Kerala full detail (NH + SH + urban splits from lsg_boundaries.geojson)
     kerala_segments = load_kerala_segments(
         kerala_seg_file,
         kerala_raw_file,
         state_rules.get("kerala", {}),
         posted_limits=posted_limits,
+        morth_rule=morth_rule,
     )
     kerala_way_ids = {seg["osm_way_id"] for seg in kerala_segments}
 
@@ -1029,6 +1314,8 @@ def build_database(
             rule_set=state_rules.get(slug),
             overrides=overrides,
             posted_limits=posted_limits,
+            morth_rule=morth_rule,
+            urban_index=urban_index,
             exclude_way_ids=exclude,
         )
         if state_code == "IN-KL":
@@ -1039,25 +1326,19 @@ def build_database(
     kerala_all = kerala_segments + kerala_extra_motorways
 
     # 3) Export compact national major roads (Expressways + NH across all India)
-    # Merge contiguous identical-property ways for compact national map (< 40 MB)
     kerala_major = [s for s in kerala_all if s["road_type"] in ("EXPRESSWAY", "NH")]
     all_major_raw = kerala_major + india_other_segments
     major_merged = merge_contiguous_segments(all_major_raw, tolerance=0.0008, decimals=5)
 
-    # Full JSONL combines full Kerala detail + merged national Expressways/NH outside Kerala
-    # (Preserves exact total km while staying comfortably < 40 MB)
     non_kerala_merged = [s for s in major_merged if s["state_code"] != "IN-KL"]
     all_jsonl_segments = kerala_all + non_kerala_merged
 
-    # Write kerala_roads.geojson (full Kerala NH/SH detail, rounded 5 decimals)
     kerala_features = [to_geojson_feature(s, decimals=5) for s in kerala_all]
     kl_bytes = write_geojson(out_roads_dir / "kerala_roads.geojson", kerala_features)
 
-    # Write india_major_roads.geojson (merged & simplified national corridors)
     major_features = [to_geojson_feature(s, decimals=5) for s in major_merged]
     in_bytes = write_geojson(out_roads_dir / "india_major_roads.geojson", major_features)
 
-    # Write india_roads.jsonl
     jsonl_path = out_roads_dir / "india_roads.jsonl"
     with jsonl_path.open("w", encoding="utf-8") as f:
         for seg in all_jsonl_segments:
@@ -1066,7 +1347,6 @@ def build_database(
     if jsonl_bytes >= MAX_FILE_BYTES:
         raise ValueError(f"{jsonl_path} exceeds 40 MB ({jsonl_bytes:,} bytes)")
 
-    # Write india_roads_summary.json (computed over all_jsonl_segments so km totals are exact)
     summary = compute_summary(all_jsonl_segments, state_rules)
     summary_path = out_roads_dir / "india_roads_summary.json"
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1077,28 +1357,34 @@ def build_database(
         f"  india_major_roads.geojson: {len(major_features)} features ({in_bytes / (1024 * 1024):.2f} MB)\n"
         f"  india_roads.jsonl: {len(all_jsonl_segments)} segments ({jsonl_bytes / (1024 * 1024):.2f} MB)\n"
         f"  total_km: {summary['totals']['total_km']} km "
-        f"(known: {summary['totals']['known_km']} km, not_known: {summary['totals']['not_known_km']} km)"
+        f"(known: {summary['totals']['known_km']} km [{summary['totals']['known_pct_km']}%], "
+        f"not_known: {summary['totals']['not_known_km']} km)"
     )
     return summary
 
 
 def main():
     parser = argparse.ArgumentParser(description="Fetch Overpass data and build Indian road speed-limit database.")
-    parser.add_argument("--fetch", action="store_true", help="Fetch missing states from Overpass API into data/raw/india_major_roads.json")
-    parser.add_argument("--force-fetch", action="store_true", help="Re-fetch all 36 states from Overpass API")
+    parser.add_argument("--fetch", action="store_true", help="Fetch missing states/urban bounds from Overpass API")
+    parser.add_argument("--force-fetch", action="store_true", help="Re-fetch all 36 states and urban bounds from Overpass API")
     parser.add_argument("--rules-dir", type=Path, default=None, help="Path to database/rules directory")
     parser.add_argument("--india-raw", type=Path, default=None, help="Path to cached data/raw/india_major_roads.json")
+    parser.add_argument("--urban-boundaries", type=Path, default=None, help="Path to cached data/raw/india_urban_boundaries.json")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory (default: database/roads)")
     args = parser.parse_args()
 
     india_raw = args.india_raw or (REPO_ROOT / "data" / "raw" / "india_major_roads.json")
+    urban_file = args.urban_boundaries or (REPO_ROOT / "data" / "raw" / "india_urban_boundaries.json")
     if args.force_fetch:
         fetch_india_major_roads(india_raw, force=True)
+        fetch_india_urban_boundaries(urban_file, force=True)
     elif args.fetch:
         fetch_india_major_roads(india_raw, force=False)
+        fetch_india_urban_boundaries(urban_file, force=False)
 
     build_database(
         india_raw_path=india_raw,
+        urban_boundaries_path=urban_file,
         rules_dir=args.rules_dir,
         out_dir=args.out_dir,
         fetch_missing=args.fetch,

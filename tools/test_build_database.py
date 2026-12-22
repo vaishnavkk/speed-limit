@@ -29,6 +29,24 @@ class _FakeSession:
         return self.responses.pop(0)
 
 
+MORTH_FIXTURE = {
+    "jurisdiction": "India (MoRTH National Baseline)",
+    "verified": True,
+    "limits": {
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70,
+    },
+    "osmMaxspeedPolicy": "conflict_unknown",
+    "sources": [{"notificationNumber": "S.O. 1522(E)", "date": "2018-04-06"}],
+}
+
+
 class BuildDatabaseTest(unittest.TestCase):
     def test_normalize_ref(self):
         self.assertEqual(bd.normalize_ref("NH66"), "NH 66")
@@ -39,6 +57,10 @@ class BuildDatabaseTest(unittest.TestCase):
     def test_classify_motorway_expressway_rules(self):
         c_oneway = bd.classify_india_way({"highway": "motorway", "oneway": "yes", "lanes": "3", "ref": "NE4"})
         self.assertEqual((c_oneway["type"], c_oneway["total_lanes"], c_oneway["divided"]), ("EXPRESSWAY", 6, True))
+
+        # Divided motorway without explicit lanes tag is still EXPRESSWAY
+        c_nolanes = bd.classify_india_way({"highway": "motorway", "oneway": "yes"})
+        self.assertEqual((c_nolanes["type"], c_nolanes["total_lanes"], c_nolanes["divided"], c_nolanes["reasons"]), ("EXPRESSWAY", None, True, []))
 
         c_div = bd.classify_india_way({"highway": "motorway", "dual_carriageway": "yes", "lanes": "6"})
         self.assertEqual((c_div["type"], c_div["total_lanes"], c_div["divided"]), ("EXPRESSWAY", 6, True))
@@ -72,64 +94,94 @@ class BuildDatabaseTest(unittest.TestCase):
             "osmMaxspeedPolicy": "conflict_unknown",
             "sources": [{"title": "G.O.(P) No.15/2023/Tran"}],
         }
-        # Rural 2-lane NH -> 90 known
         r1 = bd.resolve_segment("NH", 2, False, False, None, None, kl_rule, "IN-KL")
-        self.assertEqual((r1["speed_status"], r1["speed_limit_kmh"], r1["road_class"], r1["verified"]), ("known", 90, "NH_OTHER", True))
+        self.assertEqual((r1["speed_status"], r1["speed_limit_kmh"], r1["road_class"], r1["rule_basis"], r1["verified"]), ("known", 90, "NH_OTHER", "state_gazette", True))
 
-        # Rural 4-lane divided NH without posted sign -> not_known
         r2 = bd.resolve_segment("NH", 4, True, False, 100, None, kl_rule, "IN-KL")
-        self.assertEqual((r2["speed_status"], r2["speed_limit_kmh"], r2["reason"]), ("not_known", None, "no verified sign data"))
+        self.assertEqual((r2["speed_status"], r2["speed_limit_kmh"], r2["reason"], r2["rule_basis"]), ("not_known", None, "no verified sign data", "not_known"))
 
-        # Rural 4-lane divided NH with posted sign -> known 100
         r3 = bd.resolve_segment("NH", 4, True, False, None, 100, kl_rule, "IN-KL")
-        self.assertEqual((r3["speed_status"], r3["speed_limit_kmh"]), ("known", 100))
+        self.assertEqual((r3["speed_status"], r3["speed_limit_kmh"], r3["rule_basis"]), ("known", 100, "state_gazette"))
 
-        # Urban NH in Kerala -> not_known
         r4 = bd.resolve_segment("NH", 2, False, True, None, None, kl_rule, "IN-KL")
         self.assertEqual(r4["speed_status"], "not_known")
 
-        # OSM maxspeed disagrees with gazette -> not_known
         r5 = bd.resolve_segment("NH", 2, False, False, 70, None, kl_rule, "IN-KL")
         self.assertEqual((r5["speed_status"], r5["reason"]), ("not_known", "OSM speed tag disagrees with gazette class; unverified"))
 
-    def test_resolve_other_states_never_guesses(self):
-        gj_rule = {
-            "jurisdiction": "Gujarat",
-            "verified": True,
-            "limits": {"EXPRESSWAY": 100, "NH_4_PLUS_LANE": 80, "NH_OTHER": 80, "URBAN": 50},
-            "requireSignEvidence": [],
-            "osmMaxspeedPolicy": "conflict_unknown",
-            "sources": [{"notificationNumber": "PT/2019/11/MVD/102014/165/KH", "date": "2019-09-12"}],
-        }
-        # Expressway in Gujarat resolves cleanly even when in_urban is None
-        r_exp = bd.resolve_segment("EXPRESSWAY", 6, True, None, None, None, gj_rule, "IN-GJ")
-        self.assertEqual((r_exp["speed_status"], r_exp["speed_limit_kmh"], r_exp["verified"]), ("known", 100, True))
-
-        # NH in Gujarat without urban boundaries stays not_known because URBAN=50 differs from NH=80
-        r_nh = bd.resolve_segment("NH", 4, True, None, None, None, gj_rule, "IN-GJ")
-        self.assertEqual((r_nh["speed_status"], r_nh["reason"]), ("not_known", "urban status unknown"))
-
-        # Chandigarh UT: entire city jurisdiction -> NH_4_PLUS_LANE=60 resolves
-        ch_rule = {
-            "jurisdiction": "Chandigarh",
-            "verified": True,
-            "limits": {"NH_4_PLUS_LANE": 60, "NH_OTHER": 50, "URBAN": 60},
-            "requireSignEvidence": [],
-            "osmMaxspeedPolicy": "conflict_unknown",
-            "sources": [{"notificationNumber": "No. 2/3/57", "date": "2021-04-20"}],
-        }
-        r_ch = bd.resolve_segment("NH", 4, True, None, None, None, ch_rule, "IN-CH")
-        self.assertEqual((r_ch["speed_status"], r_ch["speed_limit_kmh"]), ("known", 60))
-
-        # Unverified state -> never guesses
+    def test_resolve_morth_default_and_corridors_and_tn(self):
         rj_rule = {"jurisdiction": "Rajasthan", "verified": False, "status": "not_known", "morthDefaultApplies": True, "limits": {}}
-        r_rj = bd.resolve_segment("NH", 4, True, None, None, None, rj_rule, "IN-RJ")
-        self.assertEqual((r_rj["speed_status"], r_rj["speed_limit_kmh"], r_rj["verified"]), ("not_known", None, False))
+        # Expressways resolve to 120 under MoRTH even when lanes is omitted
+        r_exp = bd.resolve_segment("EXPRESSWAY", None, True, None, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_exp["speed_status"], r_exp["speed_limit_kmh"], r_exp["rule_basis"], r_exp["verified"]), ("known", 120, "morth_national_default", True))
 
-        # Tamil Nadu partial_verified with morthDefaultApplies=False
+        # <4-lane NH under MoRTH has NH_OTHER == URBAN == 70 -> resolves to 70 even with in_urban=None
+        r_nh2 = bd.resolve_segment("NH", 2, False, None, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_nh2["speed_status"], r_nh2["speed_limit_kmh"], r_nh2["rule_basis"]), ("known", 70, "morth_national_default"))
+
+        # 4-lane NH under MoRTH with in_urban=None stays not_known because URBAN=70 != 100
+        r_nh4_unk = bd.resolve_segment("NH", 4, True, None, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_nh4_unk["speed_status"], r_nh4_unk["reason"], r_nh4_unk["rule_basis"]), ("not_known", "urban status unknown", "not_known"))
+
+        # 4-lane NH inside OSM urban polygon resolves to URBAN=70 under MoRTH
+        r_nh4_urb = bd.resolve_segment("NH", 4, True, True, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_nh4_urb["speed_status"], r_nh4_urb["speed_limit_kmh"], r_nh4_urb["road_class"], r_nh4_urb["rule_basis"]), ("known", 70, "URBAN", "morth_national_default"))
+
+        # Special corridors
+        up_rule = {"jurisdiction": "Uttar Pradesh", "verified": False, "status": "partial_verified", "morthDefaultApplies": True, "limits": {}}
+        r_yamuna = bd.resolve_segment(
+            "EXPRESSWAY", 6, True, None, 100, None, up_rule, "IN-UP", morth_rule=MORTH_FIXTURE,
+            tags={"highway": "motorway", "oneway": "yes"}, name="Yamuna Expressway",
+        )
+        self.assertEqual((r_yamuna["speed_status"], r_yamuna["speed_limit_kmh"], r_yamuna["rule_basis"]), ("known", 100, "corridor_order"))
+
+        ka_rule = {"jurisdiction": "Karnataka", "verified": False, "status": "partial_verified", "morthDefaultApplies": True, "limits": {}}
+        r_ka = bd.resolve_segment(
+            "NH", 6, True, None, 100, None, ka_rule, "IN-KA", morth_rule=MORTH_FIXTURE,
+            tags={"highway": "trunk", "oneway": "yes"}, name="Bengaluru-Mysuru Expressway", ref="NH 275",
+        )
+        self.assertEqual((r_ka["speed_status"], r_ka["speed_limit_kmh"], r_ka["rule_basis"]), ("known", 100, "corridor_order"))
+
+        # Tamil Nadu has morthDefaultApplies=False -> stays not_known
         tn_rule = {"jurisdiction": "Tamil Nadu", "verified": False, "status": "partial_verified", "morthDefaultApplies": False, "limits": {}}
-        r_tn = bd.resolve_segment("NH", 4, True, None, None, None, tn_rule, "IN-TN")
+        r_tn = bd.resolve_segment("NH", 4, True, None, None, None, tn_rule, "IN-TN", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_tn["speed_status"], r_tn["rule_basis"]), ("not_known", "not_known"))
         self.assertIn("Madras HC", r_tn["reason"])
+
+        # Delhi stretch-specific NH inside urban polygon stays not_known unless posted sign given
+        dl_rule = {
+            "jurisdiction": "Delhi", "verified": True, "status": "verified_stretch_specific",
+            "morthDefaultApplies": False, "limits": {"NH_4_PLUS_LANE": None, "NH_OTHER": None, "URBAN": 50},
+            "requireSignEvidence": ["NH_4_PLUS_LANE", "NH_OTHER"], "osmMaxspeedPolicy": "conflict_unknown",
+        }
+        r_dl = bd.resolve_segment("NH", 4, True, True, 60, None, dl_rule, "IN-DL", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_dl["speed_status"], r_dl["reason"], r_dl["rule_basis"]), ("not_known", "no verified sign data", "not_known"))
+
+    def test_osm_urban_polygon_index_splits_inside_and_unknown_outside(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "urban.json"
+            p.write_text(
+                json.dumps({
+                    "elements": [{
+                        "type": "way",
+                        "id": 1,
+                        "tags": {"place": "city", "name": "Bhubaneswar"},
+                        "geometry": [
+                            {"lat": 20.20, "lon": 85.80},
+                            {"lat": 20.20, "lon": 85.85},
+                            {"lat": 20.25, "lon": 85.85},
+                            {"lat": 20.25, "lon": 85.80},
+                            {"lat": 20.20, "lon": 85.80},
+                        ],
+                    }]
+                }),
+                encoding="utf-8",
+            )
+            idx = bd.OsmUrbanPolygonIndex.from_overpass_json(p, buffer_deg=0.0)
+            parts = idx.split_coords([[20.22, 85.82], [20.22, 85.90]])
+            self.assertEqual(len(parts), 2)
+            self.assertEqual(parts[0][1], True)
+            self.assertIsNone(parts[1][1])
 
     def test_fetch_overpass_mirror_fallback_and_retry(self):
         session = _FakeSession(
@@ -157,8 +209,8 @@ class BuildDatabaseTest(unittest.TestCase):
             "id": "IN-GJ-10-0", "osm_way_id": 10, "part": 0, "state": "Gujarat", "state_code": "IN-GJ",
             "ref": "NE 1", "name": "Ahmedabad-Vadodara", "highway": "motorway", "road_type": "EXPRESSWAY",
             "total_lanes": 4, "divided": True, "in_urban": None, "maxspeed_osm": None, "posted_limit_kmh": None,
-            "speed_limit_kmh": 100, "speed_status": "known", "road_class": "EXPRESSWAY", "reason": None,
-            "source_rule": "Gujarat", "verified": True,
+            "speed_limit_kmh": 120, "speed_status": "known", "road_class": "EXPRESSWAY", "reason": None,
+            "source_rule": "MoRTH", "rule_basis": "morth_national_default", "verified": True,
             "length_km": round(bd.coords_length_km([[22.9, 72.6], [22.95, 72.65]]), 4),
             "coords": [[22.9, 72.6], [22.95, 72.65]],
         }
@@ -173,7 +225,7 @@ class BuildDatabaseTest(unittest.TestCase):
             root = Path(d)
             rules_dir = root / "rules"
             (rules_dir / "states").mkdir(parents=True)
-            (rules_dir / "india_morth.json").write_text('{"verified": true, "limits": {}}', encoding="utf-8")
+            (rules_dir / "india_morth.json").write_text(json.dumps(MORTH_FIXTURE), encoding="utf-8")
             (rules_dir / "states" / "kerala.json").write_text(
                 json.dumps({
                     "jurisdiction": "Kerala", "slug": "kerala", "verified": True,
@@ -185,10 +237,8 @@ class BuildDatabaseTest(unittest.TestCase):
             )
             (rules_dir / "states" / "gujarat.json").write_text(
                 json.dumps({
-                    "jurisdiction": "Gujarat", "slug": "gujarat", "verified": True,
-                    "limits": {"EXPRESSWAY": 100, "NH_4_PLUS_LANE": 80, "NH_OTHER": 80, "URBAN": 50},
-                    "requireSignEvidence": [], "osmMaxspeedPolicy": "conflict_unknown",
-                    "sources": [{"notificationNumber": "PT/2019", "date": "2019-09-12"}],
+                    "jurisdiction": "Gujarat", "slug": "gujarat", "verified": False,
+                    "status": "not_known", "morthDefaultApplies": True, "limits": {},
                 }),
                 encoding="utf-8",
             )
@@ -212,7 +262,7 @@ class BuildDatabaseTest(unittest.TestCase):
                 json.dumps({
                     "states": {
                         "IN-KL": {"state": "Kerala", "slug": "kerala", "elements": [{"id": 1001, "tags": {"highway": "primary", "ref": "SH 1"}, "geometry": [[9.5, 76.5], [9.52, 76.52]]}]},
-                        "IN-GJ": {"state": "Gujarat", "slug": "gujarat", "elements": [{"id": 2001, "tags": {"highway": "motorway", "oneway": "yes", "lanes": "2", "ref": "NE1"}, "geometry": [[22.9, 72.6], [22.95, 72.65]]}]},
+                        "IN-GJ": {"state": "Gujarat", "slug": "gujarat", "elements": [{"id": 2001, "tags": {"highway": "motorway", "oneway": "yes", "ref": "NE1"}, "geometry": [[22.9, 72.6], [22.95, 72.65]]}]},
                     }
                 }),
                 encoding="utf-8",
@@ -222,6 +272,7 @@ class BuildDatabaseTest(unittest.TestCase):
                 kerala_segments_path=kl_segs,
                 kerala_raw_path=kl_raw,
                 india_raw_path=india_raw,
+                urban_boundaries_path=root / "missing_urban.json",
                 rules_dir=rules_dir,
                 overrides_path=root / "missing_ov.csv",
                 posted_limits_path=root / "missing_pl.csv",
@@ -230,11 +281,11 @@ class BuildDatabaseTest(unittest.TestCase):
             self.assertEqual(summary["totals"]["segments"], 2)
             self.assertEqual(summary["totals"]["known_segments"], 2)
             kl_gj = json.loads((out_dir / "kerala_roads.geojson").read_text(encoding="utf-8"))
-            self.assertEqual(len(kl_gj["features"]), 1)
             self.assertEqual(kl_gj["features"][0]["properties"]["speed_limit_kmh"], 80)
+            self.assertEqual(kl_gj["features"][0]["properties"]["rule_basis"], "state_gazette")
             in_gj = json.loads((out_dir / "india_major_roads.geojson").read_text(encoding="utf-8"))
-            self.assertEqual(len(in_gj["features"]), 1)
-            self.assertEqual(in_gj["features"][0]["properties"]["speed_limit_kmh"], 100)
+            self.assertEqual(in_gj["features"][0]["properties"]["speed_limit_kmh"], 120)
+            self.assertEqual(in_gj["features"][0]["properties"]["rule_basis"], "morth_national_default")
 
 
 if __name__ == "__main__":

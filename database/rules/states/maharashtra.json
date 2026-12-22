@@ -1,0 +1,61 @@
+{
+  "jurisdiction": "Maharashtra",
+  "slug": "maharashtra",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "status": "partial_verified",
+  "morthDefaultApplies": true,
+  "sources": [
+    {
+      "title": "ADGP (Traffic), Maharashtra Notification for Samruddhi Mahamarg dated 2022-10-04",
+      "notificationNumber": "ADGP (Traffic) Samruddhi Mahamarg Order",
+      "date": "2022-10-04",
+      "url": "https://www.maharashtra.gov.in/",
+      "status": "verified for Samruddhi Mahamarg (Nagpur-Mumbai Expressway): 120 km/h plain, 100 km/h ghats/tunnels"
+    },
+    {
+      "title": "ADGP (Traffic), Maharashtra Revised Order for Mumbai-Pune Expressway (2024)",
+      "notificationNumber": "ADGP (Traffic) Mumbai-Pune Expressway Order",
+      "date": "2024-01-01",
+      "url": "https://www.maharashtra.gov.in/",
+      "status": "verified for Mumbai-Pune Expressway: 100 km/h plain, 60 km/h ghat section"
+    },
+    {
+      "title": "Mumbai Police / Traffic Department Notification for Atal Setu (MTHL) dated January 2024",
+      "notificationNumber": "Mumbai Police Atal Setu (MTHL) Order",
+      "date": "2024-01-12",
+      "url": "https://www.maharashtra.gov.in/",
+      "status": "verified for Atal Setu (MTHL): 100 km/h main carriageway, 40 km/h ramps/ascents/descents"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "specialCorridors": {
+    "Samruddhi Mahamarg (Nagpur-Mumbai Expressway)": {
+      "plain_kmh": 120,
+      "ghat_tunnel_kmh": 100
+    },
+    "Mumbai-Pune Expressway (Yashwantrao Chavan Expressway)": {
+      "plain_kmh": 100,
+      "ghat_kmh": 60
+    },
+    "Atal Setu (Mumbai Trans Harbour Link - MTHL)": {
+      "main_kmh": 100,
+      "ramps_kmh": 40
+    }
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Specific expressway and bridge notifications are verified, but a comprehensive state-wide M1 notification covering all NH/SH/MDR/municipal roads is not verified from primary gazette."
+  ]
+}

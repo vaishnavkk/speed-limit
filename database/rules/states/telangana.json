@@ -1,0 +1,41 @@
+{
+  "jurisdiction": "Telangana",
+  "slug": "telangana",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "status": "partial_verified",
+  "morthDefaultApplies": true,
+  "sources": [
+    {
+      "title": "Hyderabad Outer Ring Road (Nehru ORR) Lane-Wise Speed Limit Revision (HMDA / Cyberabad & Rachakonda Traffic Police)",
+      "notificationNumber": "ORR Lane-Wise Speed Order",
+      "date": "2023-06-01",
+      "url": null,
+      "status": "verified: Lanes 1-2 max 120 km/h (min 80 km/h), Lanes 3-4 max 80 km/h (min 40 km/h); general state-wide SH/MDR order not verified"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "specialCorridors": {
+    "Nehru Outer Ring Road (Hyderabad ORR)": {
+      "lanes_1_2_max_kmh": 120,
+      "lanes_1_2_min_kmh": 80,
+      "lanes_3_4_max_kmh": 80,
+      "lanes_3_4_min_kmh": 40
+    }
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Hyderabad ORR lane-wise limits are verified; state-wide Telangana Transport Dept notification for NH/SH/MDR/municipal roads is not_known."
+  ]
+}

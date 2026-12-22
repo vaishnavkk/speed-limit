@@ -1,0 +1,50 @@
+{
+  "jurisdiction": "India (MoRTH National Baseline)",
+  "slug": "india_morth",
+  "type": "national",
+  "vehicleClass": "LMV_M1",
+  "verified": true,
+  "status": "verified",
+  "legalBasis": "Proviso to Section 112(1) of the Motor Vehicles Act, 1988",
+  "tolerancePercent": 5,
+  "sources": [
+    {
+      "title": "MoRTH Notification S.O. 1522(E) dated 2018-04-06 (superseding S.O. 1997(E) dated 2014-08-05)",
+      "notificationNumber": "S.O. 1522(E)",
+      "date": "2018-04-06",
+      "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1539260",
+      "officialPortal": "https://egazette.gov.in",
+      "status": "verified via PIB Press Release PRID 1539260 and MoRTH Gazette S.O. 1522(E) summaries"
+    },
+    {
+      "title": "MoRTH Notification G.S.R. 290(E) dated 2015-04-15 (Speed Limiting Devices / Governors for Transport Vehicles)",
+      "notificationNumber": "G.S.R. 290(E)",
+      "date": "2015-04-15",
+      "url": "https://egazette.gov.in",
+      "status": "verified as CMVR speed-governor mandate for transport vehicles; does not restrict non-transport M1 cars below S.O. 1522(E)"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": 120,
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 70,
+    "SH_4_LANE": 100,
+    "SH_OTHER": 70,
+    "MDR": 70,
+    "OTHER": 70,
+    "URBAN": 70
+  },
+  "rawNotificationCategories": {
+    "Expressway with Access Control": 120,
+    "4-lane and above divided carriageway (with median strips/dividers)": 100,
+    "Road within Municipal Limits": 70,
+    "Other Roads": 70
+  },
+  "notes": [
+    "M1 category: motor vehicles used for carriage of passengers comprising not more than 8 seats in addition to driver's seat.",
+    "5% enforcement tolerance: no cognizance under Section 183 of MV Act, 1988 if detected speed is within 5% of maximum limit.",
+    "Under Section 112(2) of MV Act, 1988, State Governments and local authorities can notify lower limits; physical road signs under Section 116 override general ceilings.",
+    "Legal note: Madras High Court quashed S.O. 1522(E) in September 2021 directing reversion to S.O. 1997(E) (2014: 100 km/h ceiling); Central Government filed an appeal in the Supreme Court in February 2022."
+  ],
+  "osmMaxspeedPolicy": "conflict_unknown"
+}

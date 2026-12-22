@@ -1,0 +1,41 @@
+{
+  "jurisdiction": "Sikkim",
+  "slug": "sikkim",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": true,
+  "status": "verified",
+  "morthDefaultApplies": false,
+  "sources": [
+    {
+      "title": "Transport Department, Government of Sikkim Gazette Notification No. 494 dated 2016-12-09",
+      "notificationNumber": "Gazette No. 494 (S.G.P.G. - 494/Com.2/Gazette/200 Nos)",
+      "date": "2016-12-09",
+      "url": "https://www.sikkim.gov.in/",
+      "status": "verified directly from sikkim.gov.in gazette notification under Section 112(2) MV Act"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 50,
+    "NH_OTHER": 50,
+    "SH_4_LANE": 40,
+    "SH_OTHER": 40,
+    "MDR": 30,
+    "OTHER": 30,
+    "URBAN": 15
+  },
+  "rawNotificationCategories": {
+    "Category A (National Highways)": 50,
+    "Category B (State Highways)": 40,
+    "Category C (Roads other than State Highways)": 30,
+    "Category D (Bazaars, schools, hospitals, mandir crossings, cantonments, check-posts, congested/damaged roads)": 15,
+    "Category E (Police restricted areas)": "As restricted by District Police Office Order"
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Mountain state notification supersedes general national speeds due to hilly terrain.",
+    "URBAN mapped to Category D (15 km/h in bazaars/congested urban nodes); non-congested local roads under Category C are 30 km/h."
+  ]
+}

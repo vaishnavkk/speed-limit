@@ -1,0 +1,39 @@
+{
+  "jurisdiction": "West Bengal",
+  "slug": "west_bengal",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "status": "partial_verified",
+  "morthDefaultApplies": true,
+  "sources": [
+    {
+      "title": "Kolkata Traffic Police & West Bengal Traffic Police Corridor Speed Notifications",
+      "notificationNumber": "WB / Kolkata Traffic Police Notifications",
+      "date": null,
+      "url": "https://wbtrafficpolice.com/",
+      "status": "stretch-specific city limits (60/50/40/30 km/h) reported on wbtrafficpolice.com; no uniform state-wide M1 gazette table verified"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "specialCorridors": {
+    "Kolkata Metropolitan Corridors": {
+      "arterial_flyovers_kmh": "40-60",
+      "narrow_feeder_kmh": "25-30"
+    }
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Kolkata enforces stretch-specific municipal notifications (60/50/40/30 km/h); state-wide West Bengal Transport Dept table is not_known."
+  ]
+}

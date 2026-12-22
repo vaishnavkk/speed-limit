@@ -1,0 +1,46 @@
+{
+  "jurisdiction": "Chandigarh",
+  "slug": "chandigarh",
+  "type": "union_territory",
+  "vehicleClass": "LMV_M1",
+  "verified": true,
+  "status": "verified",
+  "morthDefaultApplies": false,
+  "sources": [
+    {
+      "title": "Chandigarh Administration Transport Department Notification No. 2/3/57-H-III(7)-2021/4375 dated 2021-04-20",
+      "notificationNumber": "No. 2/3/57-H-III(7)-2021/4375",
+      "date": "2021-04-20",
+      "url": "https://egazette.chd.gov.in",
+      "status": "verified via Chandigarh e-Gazette / chd.gov.in references"
+    },
+    {
+      "title": "Chandigarh Administration Transport Department School/Hospital Zone Amendment (August 2022)",
+      "notificationNumber": "No. 2/3/57-H-III(7)-2022",
+      "date": "2022-08-01",
+      "url": "https://egazette.chd.gov.in",
+      "status": "verified via ecourtsindia.com / news summaries (25 km/h near schools, colleges, hospitals)"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 60,
+    "NH_OTHER": 50,
+    "SH_4_LANE": 60,
+    "SH_OTHER": 50,
+    "MDR": 50,
+    "OTHER": 40,
+    "URBAN": 60
+  },
+  "rawNotificationCategories": {
+    "Dual Carriageway Roads (with dividers/central medians, e.g., Madhya Marg, Dakshin Marg)": 60,
+    "Single Carriageway Roads (undivided internal city roads)": 50,
+    "Sector Roads (internal neighborhood & market streets)": 40,
+    "Near Schools, Higher Educational Institutions, and Hospitals": 25
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "UT Chandigarh classifies urban roads by carriageway design: 60 km/h (dual carriageway with divider), 50 km/h (single carriageway), 40 km/h (sector roads), and 25 km/h outside schools/hospitals."
+  ]
+}

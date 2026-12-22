@@ -1,0 +1,27 @@
+{
+  "jurisdiction": "Uttarakhand",
+  "slug": "uttarakhand",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "status": "not_known",
+  "morthDefaultApplies": true,
+  "sources": [],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Ghat sections and municipal zones carry local police signage; no verified state-wide M1 gazette table located.",
+    "No state-wide M1 speed limit gazette notification verified from primary official/gazette sources during research; status is not_known.",
+    "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless modified by state/district notifications under Section 112(2) MV Act and physical signage under Section 116."
+  ]
+}

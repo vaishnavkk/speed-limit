@@ -1,0 +1,41 @@
+{
+  "jurisdiction": "Haryana",
+  "slug": "haryana",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "status": "partial_verified",
+  "morthDefaultApplies": true,
+  "sources": [
+    {
+      "title": "GMDA / RTA Gurugram Speed Limit Notification by Road Right-of-Way (ROW) Width",
+      "notificationNumber": "Gurugram RTA/GMDA Speed Order",
+      "date": null,
+      "url": null,
+      "status": "verified for Gurugram municipal/sector roads (60/50/40/30/20 km/h by ROW width, 30 km/h underpasses); state-wide Haryana gazette table not verified"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "specialCorridors": {
+    "Gurugram Municipal / GMDA Roads": {
+      "row_75m_plus_kmh": 60,
+      "row_60m_kmh": 50,
+      "row_30m_kmh": 40,
+      "underpasses_kmh": 30
+    }
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Gurugram urban ROW-based limits are reported; state-wide Haryana Transport Dept order for NH/SH/MDR is not_known."
+  ]
+}

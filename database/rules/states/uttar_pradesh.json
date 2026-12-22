@@ -1,0 +1,51 @@
+{
+  "jurisdiction": "Uttar Pradesh",
+  "slug": "uttar_pradesh",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "status": "partial_verified",
+  "morthDefaultApplies": true,
+  "sources": [
+    {
+      "title": "UPEIDA Expressway Speed Limit Guidelines & Winter Fog Orders (Agra-Lucknow, Purvanchal, Bundelkhand)",
+      "notificationNumber": "UPEIDA Expressway Orders",
+      "date": "2024-11-15",
+      "url": null,
+      "status": "verified via news/official UPEIDA seasonal reports: 120 km/h normal; 80 km/h day / 60 km/h night during winter fog (Nov 15 - Feb 15)"
+    },
+    {
+      "title": "YEIDA Yamuna Expressway Speed Limit Orders",
+      "notificationNumber": "YEIDA Yamuna Expressway Order",
+      "date": "2024-12-15",
+      "url": null,
+      "status": "verified: 100 km/h normal for M1 cars; reduced to 75 km/h during winter fog season"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "specialCorridors": {
+    "UPEIDA Expressways (Agra-Lucknow, Purvanchal, Bundelkhand, Gorakhpur Link)": {
+      "normal_kmh": 120,
+      "winter_day_kmh": 80,
+      "winter_night_kmh": 60
+    },
+    "Yamuna Expressway (YEIDA)": {
+      "normal_kmh": 100,
+      "winter_kmh": 75
+    }
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Expressway corridor speed limits and seasonal winter reductions are verified; state-wide SH/MDR/municipal rules are not_known (MoRTH S.O. 1522(E) ceiling applies subject to local signage)."
+  ]
+}

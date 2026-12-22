@@ -1,0 +1,42 @@
+{
+  "jurisdiction": "Gujarat",
+  "slug": "gujarat",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": true,
+  "status": "verified",
+  "morthDefaultApplies": false,
+  "sources": [
+    {
+      "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12",
+      "notificationNumber": "PT/2019/11/MVD/102014/165/KH",
+      "date": "2019-09-12",
+      "url": null,
+      "status": "notification number, date, and full M1 table verified in multiple searches of PT/2019/11/MVD/102014/165/KH (Section 112(2) MV Act)"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": 100,
+    "NH_4_PLUS_LANE": 80,
+    "NH_OTHER": 80,
+    "SH_4_LANE": 80,
+    "SH_OTHER": 80,
+    "MDR": 70,
+    "OTHER": 65,
+    "URBAN": 50
+  },
+  "rawNotificationCategories": {
+    "Expressways (4-lane & above with median/control strips)": 100,
+    "State Highway (including National Highway)": 80,
+    "Main District Road": 70,
+    "Other District Road": 65,
+    "Village Road": 60,
+    "Within Municipal Limits": 50
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Gujarat 2019 notification caps Expressways (4-lane+ with control strip) at 100 km/h, State & National Highways at 80 km/h, MDR at 70 km/h, ODR at 65 km/h, Village Roads at 60 km/h, and Municipal Limits at 50 km/h for M1.",
+    "Because the 2019 notification groups NH & SH at 80 km/h without a separate 100 km/h non-expressway NH tier, NH_4_PLUS_LANE and SH_4_LANE are set to 80 km/h unless superseded by posted signs/expressway classification."
+  ]
+}

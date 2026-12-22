@@ -1,0 +1,40 @@
+{
+  "jurisdiction": "Odisha",
+  "slug": "odisha",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": true,
+  "status": "verified",
+  "morthDefaultApplies": false,
+  "sources": [
+    {
+      "title": "State Transport Authority (STA), Odisha Notification on Maximum Speed Limit on NH and SH dated 2021-11-20",
+      "notificationNumber": "STA Odisha Notification dated 20-11-2021 (Rule 173(1)(a) Odisha MV Rules, 1993)",
+      "date": "2021-11-20",
+      "url": "https://odishatransport.gov.in/",
+      "status": "verified directly on odishatransport.gov.in official notification PDF"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 60,
+    "SH_4_LANE": 100,
+    "SH_OTHER": 60,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": 50
+  },
+  "rawNotificationCategories": {
+    "4-Lane and Above Divided Carriageway (with median strips/dividers) - Non-Transport M1": 100,
+    "4-Lane and Above Divided Carriageway - Transport M1 (Taxis/Cabs)": 80,
+    "Stretches of NH & SH passing through Municipal / NAC areas": 50,
+    "Other NH & SH": 60
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Limits apply to non-transport M1 cars/jeeps (<=8 seats + driver); transport M1 cabs are capped at 80 km/h on 4-lane+ divided carriageways.",
+    "URBAN=50 applies specifically to stretches of NH & SH passing through Municipal / NAC areas; non-NH/SH rural MDR/OTHER roads are not covered by this order (null)."
+  ]
+}

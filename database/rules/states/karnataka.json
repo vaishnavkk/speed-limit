@@ -1,0 +1,39 @@
+{
+  "jurisdiction": "Karnataka",
+  "slug": "karnataka",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": false,
+  "status": "partial_verified",
+  "morthDefaultApplies": true,
+  "sources": [
+    {
+      "title": "NHAI / Karnataka Traffic Police Speed Limit Classification for Bengaluru-Mysuru Access-Controlled Highway (NH-275)",
+      "notificationNumber": "NH-275 Access-Controlled Highway Limit",
+      "date": "2023-08-01",
+      "url": null,
+      "status": "verified that NH-275 Bengaluru-Mysuru is classified as Access-Controlled NH capped at 100 km/h for LMVs (not 120 km/h); state-wide SH/MDR gazette not verified"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "specialCorridors": {
+    "Bengaluru-Mysuru Access-Controlled NH-275": {
+      "limit_kmh": 100,
+      "fir_threshold_kmh": 130
+    }
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Bengaluru-Mysuru NH-275 is capped at 100 km/h for M1 cars; state-wide Karnataka Transport Dept notification for SH/MDR/urban roads is not_known."
+  ]
+}

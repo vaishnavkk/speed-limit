@@ -1,0 +1,66 @@
+{
+  "jurisdiction": "Delhi",
+  "slug": "delhi",
+  "type": "union_territory",
+  "vehicleClass": "LMV_M1",
+  "verified": true,
+  "status": "verified_stretch_specific",
+  "morthDefaultApplies": false,
+  "sources": [
+    {
+      "title": "Delhi Police / GNCTD Gazette Notification F. No. 20/4/2003/HP-II/1324 dated 2021-06-08",
+      "notificationNumber": "F. No. 20/4/2003/HP-II/1324",
+      "date": "2021-06-08",
+      "url": "https://traffic.delhipolice.gov.in/",
+      "status": "verified directly via delhipolice.gov.in; published in Delhi Gazette Extraordinary Part IV"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": 30,
+    "URBAN": 50
+  },
+  "corridorLimits": {
+    "high_speed_corridors_70": {
+      "limit_kmh": 70,
+      "examples": [
+        "NH-48 (Parade Road/Gurgaon Road crossing to Delhi-Gurgaon Border)",
+        "NH-44 (Singhu Border to Sanjay Gandhi Transport Nagar)",
+        "DND Flyover - Mayur Vihar Link Road",
+        "Saleemgarh Bypass Road (Ring Road Bypass)"
+      ]
+    },
+    "major_arterials_60": {
+      "limit_kmh": 60,
+      "examples": [
+        "Ring Road (Chandgi Ram Akhara to Azadpur Flyover via ISBT, ITO, Ashram, AIIMS, Dhaula Kuan)",
+        "NH-44 (Sanjay Gandhi Transport Nagar to Mukarba Chowk)",
+        "Barapullah Nallah Road"
+      ]
+    },
+    "general_arterials_50": {
+      "limit_kmh": 50,
+      "examples": [
+        "Arterial roads between and beyond Ring Road & Outer Ring Road",
+        "NH-44 (Mukarba Chowk to Azadpur Chowk)",
+        "Ring Road (Azadpur to Chandgi Ram Akhara via Model Town/Mall Road)"
+      ]
+    },
+    "flyover_loops_curves": 40,
+    "minor_residential_market_service_roads": 30
+  },
+  "requireSignEvidence": [
+    "NH_4_PLUS_LANE",
+    "NH_OTHER"
+  ],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Delhi speed limits are stretch-specific (70/60/50 km/h on designated corridors/arterials, 40 km/h on flyover loops/curves, 30 km/h on minor/residential/service roads).",
+    "Commercial taxis/cabs under M1 have parity with private cars; 5% tolerance applies under the notification."
+  ]
+}

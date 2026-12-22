@@ -1,0 +1,41 @@
+{
+  "jurisdiction": "Assam",
+  "slug": "assam",
+  "type": "state",
+  "vehicleClass": "LMV_M1",
+  "verified": true,
+  "status": "verified",
+  "morthDefaultApplies": false,
+  "sources": [
+    {
+      "title": "Transport Department, Government of Assam Notification No. TMV.47/2021/Vol.-IV/136 dated 2022-06-02",
+      "notificationNumber": "TMV.47/2021/Vol.-IV/136",
+      "date": "2022-06-02",
+      "url": null,
+      "status": "verified from regulatory compliance reproductions (Simpliance / TeamLease RegTech) under Section 112(2) MV Act and Rule 95 Assam MV Rules, 2003"
+    }
+  ],
+  "limits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 80,
+    "SH_4_LANE": 100,
+    "SH_OTHER": 80,
+    "MDR": 80,
+    "OTHER": 80,
+    "URBAN": 60
+  },
+  "rawNotificationCategories": {
+    "4-Lane Divided Carriageway (Non-Transport M1)": 100,
+    "4-Lane Divided Carriageway (Transport M1)": 80,
+    "Other Roads (Non-Transport M1)": 80,
+    "Other Roads (Transport M1)": 70,
+    "Roads within Municipal Limits (Both Transport & Non-Transport M1)": 60
+  },
+  "requireSignEvidence": [],
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Non-transport M1 passenger cars: 100 km/h on 4-lane divided carriageways, 80 km/h on other roads, 60 km/h within municipal limits.",
+    "Transport M1 vehicles (cabs/taxis) have lower limits of 80 km/h (4-lane divided) and 70 km/h (other roads)."
+  ]
+}

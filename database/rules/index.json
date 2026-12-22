@@ -1,0 +1,1044 @@
+{
+  "schemaVersion": "1.0.0",
+  "vehicleClass": "LMV_M1",
+  "vehicleClassDefinition": "M1 category: motor vehicles used for carriage of passengers comprising not more than 8 seats in addition to driver's seat (cars, SUVs, jeeps, taxis).",
+  "generatedDate": "2026-12-22",
+  "nationalBaseline": {
+    "file": "india_morth.json",
+    "jurisdiction": "India (MoRTH National Baseline)",
+    "verified": true,
+    "status": "verified",
+    "limits": {
+      "EXPRESSWAY": 120,
+      "NH_4_PLUS_LANE": 100,
+      "NH_OTHER": 70,
+      "SH_4_LANE": 100,
+      "SH_OTHER": 70,
+      "MDR": 70,
+      "OTHER": 70,
+      "URBAN": 70
+    },
+    "sources": [
+      {
+        "title": "MoRTH Notification S.O. 1522(E) dated 2018-04-06 (superseding S.O. 1997(E) dated 2014-08-05)",
+        "notificationNumber": "S.O. 1522(E)",
+        "date": "2018-04-06",
+        "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1539260",
+        "officialPortal": "https://egazette.gov.in",
+        "status": "verified via PIB Press Release PRID 1539260 and MoRTH Gazette S.O. 1522(E) summaries"
+      },
+      {
+        "title": "MoRTH Notification G.S.R. 290(E) dated 2015-04-15 (Speed Limiting Devices / Governors for Transport Vehicles)",
+        "notificationNumber": "G.S.R. 290(E)",
+        "date": "2015-04-15",
+        "url": "https://egazette.gov.in",
+        "status": "verified as CMVR speed-governor mandate for transport vehicles; does not restrict non-transport M1 cars below S.O. 1522(E)"
+      }
+    ]
+  },
+  "summary": {
+    "totalStatesAndUTs": 36,
+    "verifiedStateWideOrCityWide": 7,
+    "partialVerifiedCorridorsOnly": 7,
+    "notKnownStateOrder": 22
+  },
+  "jurisdictions": [
+    {
+      "jurisdiction": "Andaman and Nicobar Islands",
+      "slug": "andaman_and_nicobar_islands",
+      "type": "union_territory",
+      "file": "states/andaman_and_nicobar_islands.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Andhra Pradesh",
+      "slug": "andhra_pradesh",
+      "type": "state",
+      "file": "states/andhra_pradesh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Arunachal Pradesh",
+      "slug": "arunachal_pradesh",
+      "type": "state",
+      "file": "states/arunachal_pradesh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Assam",
+      "slug": "assam",
+      "type": "state",
+      "file": "states/assam.json",
+      "vehicleClass": "LMV_M1",
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 80,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 80,
+        "MDR": 80,
+        "OTHER": 80,
+        "URBAN": 60
+      },
+      "specialCorridors": null,
+      "sources": [
+        {
+          "title": "Transport Department, Government of Assam Notification No. TMV.47/2021/Vol.-IV/136 dated 2022-06-02",
+          "notificationNumber": "TMV.47/2021/Vol.-IV/136",
+          "date": "2022-06-02",
+          "url": null,
+          "status": "verified from regulatory compliance reproductions (Simpliance / TeamLease RegTech) under Section 112(2) MV Act and Rule 95 Assam MV Rules, 2003"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Bihar",
+      "slug": "bihar",
+      "type": "state",
+      "file": "states/bihar.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Chandigarh",
+      "slug": "chandigarh",
+      "type": "union_territory",
+      "file": "states/chandigarh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 60,
+        "NH_OTHER": 50,
+        "SH_4_LANE": 60,
+        "SH_OTHER": 50,
+        "MDR": 50,
+        "OTHER": 40,
+        "URBAN": 60
+      },
+      "specialCorridors": null,
+      "sources": [
+        {
+          "title": "Chandigarh Administration Transport Department Notification No. 2/3/57-H-III(7)-2021/4375 dated 2021-04-20",
+          "notificationNumber": "No. 2/3/57-H-III(7)-2021/4375",
+          "date": "2021-04-20",
+          "url": "https://egazette.chd.gov.in",
+          "status": "verified via Chandigarh e-Gazette / chd.gov.in references"
+        },
+        {
+          "title": "Chandigarh Administration Transport Department School/Hospital Zone Amendment (August 2022)",
+          "notificationNumber": "No. 2/3/57-H-III(7)-2022",
+          "date": "2022-08-01",
+          "url": "https://egazette.chd.gov.in",
+          "status": "verified via ecourtsindia.com / news summaries (25 km/h near schools, colleges, hospitals)"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Chhattisgarh",
+      "slug": "chhattisgarh",
+      "type": "state",
+      "file": "states/chhattisgarh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Dadra and Nagar Haveli and Daman and Diu",
+      "slug": "dadra_and_nagar_haveli_and_daman_and_diu",
+      "type": "union_territory",
+      "file": "states/dadra_and_nagar_haveli_and_daman_and_diu.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Delhi",
+      "slug": "delhi",
+      "type": "union_territory",
+      "file": "states/delhi.json",
+      "vehicleClass": "LMV_M1",
+      "verified": true,
+      "status": "verified_stretch_specific",
+      "morthDefaultApplies": false,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": 30,
+        "URBAN": 50
+      },
+      "specialCorridors": null,
+      "sources": [
+        {
+          "title": "Delhi Police / GNCTD Gazette Notification F. No. 20/4/2003/HP-II/1324 dated 2021-06-08",
+          "notificationNumber": "F. No. 20/4/2003/HP-II/1324",
+          "date": "2021-06-08",
+          "url": "https://traffic.delhipolice.gov.in/",
+          "status": "verified directly via delhipolice.gov.in; published in Delhi Gazette Extraordinary Part IV"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Goa",
+      "slug": "goa",
+      "type": "state",
+      "file": "states/goa.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Gujarat",
+      "slug": "gujarat",
+      "type": "state",
+      "file": "states/gujarat.json",
+      "vehicleClass": "LMV_M1",
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "limits": {
+        "EXPRESSWAY": 100,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 80,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 80,
+        "MDR": 70,
+        "OTHER": 65,
+        "URBAN": 50
+      },
+      "specialCorridors": null,
+      "sources": [
+        {
+          "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12",
+          "notificationNumber": "PT/2019/11/MVD/102014/165/KH",
+          "date": "2019-09-12",
+          "url": null,
+          "status": "notification number, date, and full M1 table verified in multiple searches of PT/2019/11/MVD/102014/165/KH (Section 112(2) MV Act)"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Haryana",
+      "slug": "haryana",
+      "type": "state",
+      "file": "states/haryana.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "partial_verified",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": {
+        "Gurugram Municipal / GMDA Roads": {
+          "row_75m_plus_kmh": 60,
+          "row_60m_kmh": 50,
+          "row_30m_kmh": 40,
+          "underpasses_kmh": 30
+        }
+      },
+      "sources": [
+        {
+          "title": "GMDA / RTA Gurugram Speed Limit Notification by Road Right-of-Way (ROW) Width",
+          "notificationNumber": "Gurugram RTA/GMDA Speed Order",
+          "date": null,
+          "url": null,
+          "status": "verified for Gurugram municipal/sector roads (60/50/40/30/20 km/h by ROW width, 30 km/h underpasses); state-wide Haryana gazette table not verified"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Himachal Pradesh",
+      "slug": "himachal_pradesh",
+      "type": "state",
+      "file": "states/himachal_pradesh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Jammu and Kashmir",
+      "slug": "jammu_and_kashmir",
+      "type": "union_territory",
+      "file": "states/jammu_and_kashmir.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Jharkhand",
+      "slug": "jharkhand",
+      "type": "state",
+      "file": "states/jharkhand.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Karnataka",
+      "slug": "karnataka",
+      "type": "state",
+      "file": "states/karnataka.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "partial_verified",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": {
+        "Bengaluru-Mysuru Access-Controlled NH-275": {
+          "limit_kmh": 100,
+          "fir_threshold_kmh": 130
+        }
+      },
+      "sources": [
+        {
+          "title": "NHAI / Karnataka Traffic Police Speed Limit Classification for Bengaluru-Mysuru Access-Controlled Highway (NH-275)",
+          "notificationNumber": "NH-275 Access-Controlled Highway Limit",
+          "date": "2023-08-01",
+          "url": null,
+          "status": "verified that NH-275 Bengaluru-Mysuru is classified as Access-Controlled NH capped at 100 km/h for LMVs (not 120 km/h); state-wide SH/MDR gazette not verified"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Kerala",
+      "slug": "kerala",
+      "type": "state",
+      "file": "states/kerala.json",
+      "vehicleClass": "LMV_M1",
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "limits": {
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 90,
+        "SH_4_LANE": 90,
+        "SH_OTHER": 80,
+        "MDR": 80,
+        "OTHER": 70,
+        "URBAN": 50
+      },
+      "specialCorridors": null,
+      "sources": [
+        {
+          "title": "G.O.(P) No.15/2023/Tran, 23 June 2023 (S.R.O. 707/2023), M1 table",
+          "notificationNumber": "G.O.(P) No.15/2023/Tran (S.R.O. 707/2023)",
+          "date": "2023-06-23",
+          "url": "https://www.scribd.com/document/736032199/Speed-Limit",
+          "status": "read directly in digitally signed Kerala Gazette Extraordinary No. 2108 PDF; table, divided wording and proviso confirmed. Six-lane NH value superseded by the 2024 amendment (second source)."
+        },
+        {
+          "title": "G.O.(P) No.9/2024/Trans, 17 April 2024 (S.R.O. 448/2024): NH six-lane M1 refixed to 100",
+          "notificationNumber": "G.O.(P) No.9/2024/Trans (S.R.O. 448/2024)",
+          "date": "2024-04-17",
+          "url": "https://www.scribd.com/document/943356401/1577",
+          "status": "text read in Scribd copy via Gemini; matches news report; official gazette PDF not yet read"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Ladakh",
+      "slug": "ladakh",
+      "type": "union_territory",
+      "file": "states/ladakh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Lakshadweep",
+      "slug": "lakshadweep",
+      "type": "union_territory",
+      "file": "states/lakshadweep.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Madhya Pradesh",
+      "slug": "madhya_pradesh",
+      "type": "state",
+      "file": "states/madhya_pradesh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Maharashtra",
+      "slug": "maharashtra",
+      "type": "state",
+      "file": "states/maharashtra.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "partial_verified",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": {
+        "Samruddhi Mahamarg (Nagpur-Mumbai Expressway)": {
+          "plain_kmh": 120,
+          "ghat_tunnel_kmh": 100
+        },
+        "Mumbai-Pune Expressway (Yashwantrao Chavan Expressway)": {
+          "plain_kmh": 100,
+          "ghat_kmh": 60
+        },
+        "Atal Setu (Mumbai Trans Harbour Link - MTHL)": {
+          "main_kmh": 100,
+          "ramps_kmh": 40
+        }
+      },
+      "sources": [
+        {
+          "title": "ADGP (Traffic), Maharashtra Notification for Samruddhi Mahamarg dated 2022-10-04",
+          "notificationNumber": "ADGP (Traffic) Samruddhi Mahamarg Order",
+          "date": "2022-10-04",
+          "url": "https://www.maharashtra.gov.in/",
+          "status": "verified for Samruddhi Mahamarg (Nagpur-Mumbai Expressway): 120 km/h plain, 100 km/h ghats/tunnels"
+        },
+        {
+          "title": "ADGP (Traffic), Maharashtra Revised Order for Mumbai-Pune Expressway (2024)",
+          "notificationNumber": "ADGP (Traffic) Mumbai-Pune Expressway Order",
+          "date": "2024-01-01",
+          "url": "https://www.maharashtra.gov.in/",
+          "status": "verified for Mumbai-Pune Expressway: 100 km/h plain, 60 km/h ghat section"
+        },
+        {
+          "title": "Mumbai Police / Traffic Department Notification for Atal Setu (MTHL) dated January 2024",
+          "notificationNumber": "Mumbai Police Atal Setu (MTHL) Order",
+          "date": "2024-01-12",
+          "url": "https://www.maharashtra.gov.in/",
+          "status": "verified for Atal Setu (MTHL): 100 km/h main carriageway, 40 km/h ramps/ascents/descents"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Manipur",
+      "slug": "manipur",
+      "type": "state",
+      "file": "states/manipur.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Meghalaya",
+      "slug": "meghalaya",
+      "type": "state",
+      "file": "states/meghalaya.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Mizoram",
+      "slug": "mizoram",
+      "type": "state",
+      "file": "states/mizoram.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Nagaland",
+      "slug": "nagaland",
+      "type": "state",
+      "file": "states/nagaland.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Odisha",
+      "slug": "odisha",
+      "type": "state",
+      "file": "states/odisha.json",
+      "vehicleClass": "LMV_M1",
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 60,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": 50
+      },
+      "specialCorridors": null,
+      "sources": [
+        {
+          "title": "State Transport Authority (STA), Odisha Notification on Maximum Speed Limit on NH and SH dated 2021-11-20",
+          "notificationNumber": "STA Odisha Notification dated 20-11-2021 (Rule 173(1)(a) Odisha MV Rules, 1993)",
+          "date": "2021-11-20",
+          "url": "https://odishatransport.gov.in/",
+          "status": "verified directly on odishatransport.gov.in official notification PDF"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Puducherry",
+      "slug": "puducherry",
+      "type": "union_territory",
+      "file": "states/puducherry.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Punjab",
+      "slug": "punjab",
+      "type": "state",
+      "file": "states/punjab.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Rajasthan",
+      "slug": "rajasthan",
+      "type": "state",
+      "file": "states/rajasthan.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Sikkim",
+      "slug": "sikkim",
+      "type": "state",
+      "file": "states/sikkim.json",
+      "vehicleClass": "LMV_M1",
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 50,
+        "NH_OTHER": 50,
+        "SH_4_LANE": 40,
+        "SH_OTHER": 40,
+        "MDR": 30,
+        "OTHER": 30,
+        "URBAN": 15
+      },
+      "specialCorridors": null,
+      "sources": [
+        {
+          "title": "Transport Department, Government of Sikkim Gazette Notification No. 494 dated 2016-12-09",
+          "notificationNumber": "Gazette No. 494 (S.G.P.G. - 494/Com.2/Gazette/200 Nos)",
+          "date": "2016-12-09",
+          "url": "https://www.sikkim.gov.in/",
+          "status": "verified directly from sikkim.gov.in gazette notification under Section 112(2) MV Act"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Tamil Nadu",
+      "slug": "tamil_nadu",
+      "type": "state",
+      "file": "states/tamil_nadu.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "partial_verified",
+      "morthDefaultApplies": false,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": {
+        "Greater Chennai Traffic Police City Limits": {
+          "lmv_city_kmh": 60,
+          "residential_interior_kmh": 30
+        }
+      },
+      "sources": [
+        {
+          "title": "Greater Chennai Traffic Police (GCTP) Speed Limit Revision effective 2023-11-04",
+          "notificationNumber": "GCTP Order dated 2023-11-01",
+          "date": "2023-11-04",
+          "url": null,
+          "status": "verified for Chennai city limits: 60 km/h LMV/cars, 30 km/h residential/interior lanes"
+        },
+        {
+          "title": "Madras High Court Judgment (Sept 2021) & Tamil Nadu Transport Policy (2023)",
+          "notificationNumber": "Madras HC Sept 2021 / TN Govt 2023 Policy",
+          "date": "2021-09-01",
+          "url": null,
+          "status": "Madras HC quashed MoRTH S.O. 1522(E) (appealed to SC in Feb 2022); TN Govt announced in 2023 it retained conservative limits (not adopting 120 km/h), though no single state-wide gazette table was located"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Telangana",
+      "slug": "telangana",
+      "type": "state",
+      "file": "states/telangana.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "partial_verified",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": {
+        "Nehru Outer Ring Road (Hyderabad ORR)": {
+          "lanes_1_2_max_kmh": 120,
+          "lanes_1_2_min_kmh": 80,
+          "lanes_3_4_max_kmh": 80,
+          "lanes_3_4_min_kmh": 40
+        }
+      },
+      "sources": [
+        {
+          "title": "Hyderabad Outer Ring Road (Nehru ORR) Lane-Wise Speed Limit Revision (HMDA / Cyberabad & Rachakonda Traffic Police)",
+          "notificationNumber": "ORR Lane-Wise Speed Order",
+          "date": "2023-06-01",
+          "url": null,
+          "status": "verified: Lanes 1-2 max 120 km/h (min 80 km/h), Lanes 3-4 max 80 km/h (min 40 km/h); general state-wide SH/MDR order not verified"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Tripura",
+      "slug": "tripura",
+      "type": "state",
+      "file": "states/tripura.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "Uttar Pradesh",
+      "slug": "uttar_pradesh",
+      "type": "state",
+      "file": "states/uttar_pradesh.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "partial_verified",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": {
+        "UPEIDA Expressways (Agra-Lucknow, Purvanchal, Bundelkhand, Gorakhpur Link)": {
+          "normal_kmh": 120,
+          "winter_day_kmh": 80,
+          "winter_night_kmh": 60
+        },
+        "Yamuna Expressway (YEIDA)": {
+          "normal_kmh": 100,
+          "winter_kmh": 75
+        }
+      },
+      "sources": [
+        {
+          "title": "UPEIDA Expressway Speed Limit Guidelines & Winter Fog Orders (Agra-Lucknow, Purvanchal, Bundelkhand)",
+          "notificationNumber": "UPEIDA Expressway Orders",
+          "date": "2024-11-15",
+          "url": null,
+          "status": "verified via news/official UPEIDA seasonal reports: 120 km/h normal; 80 km/h day / 60 km/h night during winter fog (Nov 15 - Feb 15)"
+        },
+        {
+          "title": "YEIDA Yamuna Expressway Speed Limit Orders",
+          "notificationNumber": "YEIDA Yamuna Expressway Order",
+          "date": "2024-12-15",
+          "url": null,
+          "status": "verified: 100 km/h normal for M1 cars; reduced to 75 km/h during winter fog season"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Uttarakhand",
+      "slug": "uttarakhand",
+      "type": "state",
+      "file": "states/uttarakhand.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": null,
+      "sources": []
+    },
+    {
+      "jurisdiction": "West Bengal",
+      "slug": "west_bengal",
+      "type": "state",
+      "file": "states/west_bengal.json",
+      "vehicleClass": "LMV_M1",
+      "verified": false,
+      "status": "partial_verified",
+      "morthDefaultApplies": true,
+      "limits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "specialCorridors": {
+        "Kolkata Metropolitan Corridors": {
+          "arterial_flyovers_kmh": "40-60",
+          "narrow_feeder_kmh": "25-30"
+        }
+      },
+      "sources": [
+        {
+          "title": "Kolkata Traffic Police & West Bengal Traffic Police Corridor Speed Notifications",
+          "notificationNumber": "WB / Kolkata Traffic Police Notifications",
+          "date": null,
+          "url": "https://wbtrafficpolice.com/",
+          "status": "stretch-specific city limits (60/50/40/30 km/h) reported on wbtrafficpolice.com; no uniform state-wide M1 gazette table verified"
+        }
+      ]
+    }
+  ]
+}

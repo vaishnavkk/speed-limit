@@ -208,10 +208,15 @@ function renderRulesPanel(rules: RulesIndex | null): string {
   const rows = (rules.states ?? [])
     .map((entry) => {
       const limitsText = formatLimitsSummary(entry.limits);
-      const corridorNote =
-        Array.isArray(entry.specialCorridors) && entry.specialCorridors.length > 0
-          ? ` (+ ${entry.specialCorridors.length} verified corridor rule${entry.specialCorridors.length > 1 ? 's' : ''})`
-          : '';
+      let corridorNote = '';
+      if (Array.isArray(entry.specialCorridors) && entry.specialCorridors.length > 0) {
+        corridorNote = ` (+ ${entry.specialCorridors.length} verified corridor rule${entry.specialCorridors.length > 1 ? 's' : ''})`;
+      } else if (entry.specialCorridors && typeof entry.specialCorridors === 'object') {
+        const corridorNames = Object.keys(entry.specialCorridors);
+        if (corridorNames.length > 0) {
+          corridorNote = ` (+ ${corridorNames.length} verified corridor${corridorNames.length > 1 ? 's' : ''}: ${corridorNames.join('; ')})`;
+        }
+      }
       const firstSource = entry.sources?.[0];
       const sourceCell = firstSource?.url
         ? `<a href="${escapeHtml(firstSource.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(firstSource.title)}</a>`

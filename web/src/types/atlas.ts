@@ -54,7 +54,7 @@ export interface StateRuleEntry {
   morthDefaultApplies?: boolean;
   vehicleClass?: string;
   limits?: Record<string, number | null>;
-  specialCorridors?: unknown[] | null;
+  specialCorridors?: Record<string, unknown> | unknown[] | null;
   sources?: RuleSourceItem[];
   notes?: string;
 }

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>India Road Speed Limit Atlas</title>
+  <meta name="description" content="Classic interactive road-atlas map of verified Indian road speed limits (LMV/M1) and unknown-limit segments.">
+</head>
+<body>
+  <a href="#map-canvas" class="skip-link visually-hidden">Skip to interactive map</a>
+
+  <div class="atlas-shell">
+    <header class="atlas-header">
+      <div class="brand">
+        <span class="brand-sign" aria-hidden="true">80</span>
+        <div class="brand-text">
+          <h1 class="brand-title">India Speed Limit Atlas</h1>
+          <p class="brand-subtitle">Official LMV (M1) Road Speed Limits &amp; Open Coverage Database</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="basemap-switch" role="group" aria-label="Map style">
+          <button type="button" class="chip-btn is-active" data-basemap="voyager" aria-pressed="true">Atlas Road</button>
+          <button type="button" class="chip-btn" data-basemap="positron" aria-pressed="false">Minimal Light</button>
+        </div>
+        <button type="button" id="open-stats-btn" class="action-btn">
+          Database &amp; Rules
+        </button>
+      </div>
+    </header>
+
+    <div class="atlas-workspace">
+      <aside class="atlas-sidebar" aria-label="Controls and Road Inspector">
+        <section class="panel-section" aria-labelledby="nav-heading">
+          <h2 id="nav-heading" class="section-heading">Jump to State or Road</h2>
+          <search>
+            <form id="jump-form" class="jump-form">
+              <label for="state-select" class="field-label">State / Region</label>
+              <select id="state-select" name="state" class="atlas-select">
+                <option value="india">India Overview (z4.5)</option>
+                <option value="Kerala">Kerala (Full NH/SH Detail)</option>
+                <option value="Chandigarh">Chandigarh</option>
+                <option value="Delhi">Delhi NCR</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Odisha">Odisha</option>
+                <option value="Assam">Assam</option>
+                <option value="Goa">Goa</option>
+              </select>
+
+              <label for="road-search" class="field-label">Find Road Ref or Name</label>
+              <div class="search-row">
+                <input
+                  id="road-search"
+                  type="search"
+                  name="q"
+                  list="road-suggestions"
+                  placeholder="e.g. NH 66, SH 1, Expressway"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  class="atlas-input"
+                >
+                <datalist id="road-suggestions"></datalist>
+                <button type="submit" class="primary-btn">Go</button>
+              </div>
+              <p id="search-feedback" class="search-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </search>
+        </section>
+
+        <section class="panel-section" aria-labelledby="filter-heading">
+          <h2 id="filter-heading" class="section-heading">Map Filters</h2>
+
+          <fieldset class="filter-fieldset">
+            <legend class="field-label">Speed Limit Status</legend>
+            <div class="radio-pills">
+              <label class="pill-option">
+                <input type="radio" name="speed-status" value="all" checked>
+                <span>All</span>
+              </label>
+              <label class="pill-option">
+                <input type="radio" name="speed-status" value="known">
+                <span>Known</span>
+              </label>
+              <label class="pill-option">
+                <input type="radio" name="speed-status" value="not_known">
+                <span>Not known</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="filter-fieldset">
+            <legend class="field-label">Road Class</legend>
+            <div class="checkbox-grid">
+              <label class="check-option">
+                <input type="checkbox" name="road-type" value="EXPRESSWAY" checked>
+                <span class="swatch swatch-expressway" aria-hidden="true"></span>
+                <span>Expressway</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="road-type" value="NH" checked>
+                <span class="swatch swatch-nh" aria-hidden="true"></span>
+                <span>National Hwy (NH)</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="road-type" value="SH" checked>
+                <span class="swatch swatch-sh" aria-hidden="true"></span>
+                <span>State Hwy (SH)</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="road-type" value="OTHER" checked>
+                <span class="swatch swatch-other" aria-hidden="true"></span>
+                <span>MDR / Other</span>
+              </label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="panel-section inspector-section" aria-labelledby="inspector-heading">
+          <div class="inspector-header">
+            <h2 id="inspector-heading" class="section-heading">Road Inspector</h2>
+            <button type="button" id="clear-selection-btn" class="text-btn" hidden>Clear</button>
+          </div>
+          <div id="inspector-body" class="inspector-body" aria-live="polite">
+            <div class="inspector-empty">
+              <p>Click any road segment on the map to inspect its speed limit, highway classification, lane count, urban/rural status, and official source rule.</p>
+              <p class="hint-note">Zoom in to z11+ to see all local segments and roads marked <strong>Not known</strong>.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section legend-section" aria-labelledby="legend-heading">
+          <h2 id="legend-heading" class="section-heading">Atlas Legend</h2>
+          <ul class="legend-list">
+            <li class="legend-item">
+              <span class="legend-sign legend-sign-known" aria-hidden="true">100</span>
+              <span>Verified speed limit (km/h, LMV/M1)</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-sign legend-sign-unknown" aria-hidden="true">?</span>
+              <span><strong>Not known</strong> (missing facts or unverified state order)</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-line legend-line-expressway" aria-hidden="true"></span>
+              <span>Expressway (z4+ visible)</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-line legend-line-nh" aria-hidden="true"></span>
+              <span>National Highway (z4+ major, z8+ all)</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-line legend-line-sh" aria-hidden="true"></span>
+              <span>State Highway (z8+ visible)</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-line legend-line-unknown" aria-hidden="true"></span>
+              <span>Not known / dashed muted segment (z11+)</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <main id="map-region" class="map-region">
+        <div id="map-canvas" class="map-canvas" tabindex="0" aria-label="Interactive road speed limit map of India"></div>
+
+        <div class="map-hud-top-left" aria-live="polite">
+          <div class="zoom-tier-badge" id="zoom-tier-badge">
+            <span class="zoom-value" id="zoom-value">z4.8</span>
+            <span class="zoom-sep" aria-hidden="true">·</span>
+            <span class="zoom-desc" id="zoom-desc">Country view: Expressways &amp; major NH</span>
+          </div>
+          <div class="tile-fallback-badge" id="tile-fallback-badge" hidden>
+            Offline Atlas Grid (external map tiles unavailable)
+          </div>
+        </div>
+
+        <div class="map-hover-card" id="hover-card" hidden></div>
+
+        <div class="map-loading-bar" id="map-loading-bar" role="status">
+          Loading Indian road speed-limit database…
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="stats-dialog" class="atlas-dialog" closedby="any" aria-labelledby="stats-dialog-title">
+    <div class="dialog-header">
+      <h1 id="stats-dialog-title">Database Statistics, Official Rules &amp; Schema</h1>
+      <form method="dialog">
+        <button type="submit" class="close-btn" aria-label="Close database dialog">Close</button>
+      </form>
+    </div>
+    <div class="dialog-tabs" role="tablist" aria-label="Database sections">
+      <button type="button" role="tab" id="tab-summary" aria-selected="true" aria-controls="panel-summary" class="tab-btn is-active">Coverage Summary</button>
+      <button type="button" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules" class="tab-btn">State Rules Index</button>
+      <button type="button" role="tab" id="tab-schema" aria-selected="false" aria-controls="panel-schema" class="tab-btn">Schema &amp; Raw Data</button>
+    </div>
+    <div class="dialog-content">
+      <div id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" class="tab-panel"></div>
+      <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" class="tab-panel" hidden></div>
+      <div id="panel-schema" role="tabpanel" aria-labelledby="tab-schema" class="tab-panel" hidden></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

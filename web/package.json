@@ -1,0 +1,19 @@
+{
+  "name": "india-speed-limit-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "sync-data": "node scripts/sync-data.mjs",
+    "dev": "node scripts/sync-data.mjs && vite",
+    "build": "node scripts/sync-data.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.23.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^8.4.5"
+  }
+}

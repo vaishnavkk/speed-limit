@@ -1,0 +1,770 @@
+import 'maplibre-gl/dist/maplibre-gl.css';
+import './styles/atlas.css';
+
+import * as maplibregl from 'maplibre-gl';
+import type { FilterSpecification, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
+import { loadAtlasData, type SearchEntry } from './data/loader';
+import { createAtlasBaseStyle } from './map/basemaps';
+import { ensureSpeedShield, registerSpeedShields } from './map/shields';
+import { INDIA_VIEWPORT, STATE_VIEWPORTS } from './map/states';
+import type { FilterState, RoadProperties } from './types/atlas';
+import { renderHoverCard, renderInspector } from './ui/inspector';
+
+const SOURCE_IDS = ['india-major', 'kerala-detail'] as const;
+type SourceId = (typeof SOURCE_IDS)[number];
+
+interface SelectedRef {
+  source: SourceId;
+  id: string | number;
+}
+
+const ROAD_LINE_COLORS = [
+  'match',
+  ['get', 'road_type'],
+  'EXPRESSWAY',
+  '#1c6b42',
+  'NH',
+  '#c96408',
+  'SH',
+  '#245c8f',
+  '#6d7785',
+] as unknown as maplibregl.ExpressionSpecification;
+
+const MUTED_CORRIDOR_COLORS = [
+  'match',
+  ['get', 'road_type'],
+  'EXPRESSWAY',
+  '#527364',
+  'NH',
+  '#8a7e6f',
+  'SH',
+  '#6a7b8c',
+  '#7c8591',
+] as unknown as maplibregl.ExpressionSpecification;
+
+function buildUserFilter(filters: FilterState): FilterSpecification[] {
+  const clauses: FilterSpecification[] = [];
+
+  if (filters.speedStatus !== 'all') {
+    clauses.push(['==', ['get', 'speed_status'], filters.speedStatus]);
+  }
+
+  const allowedTypes: string[] = [];
+  if (filters.roadTypes.has('EXPRESSWAY')) allowedTypes.push('EXPRESSWAY');
+  if (filters.roadTypes.has('NH')) allowedTypes.push('NH');
+  if (filters.roadTypes.has('SH')) allowedTypes.push('SH');
+  if (filters.roadTypes.has('OTHER')) allowedTypes.push('MDR', 'OTHER', 'UNKNOWN');
+
+  if (allowedTypes.length === 0) {
+    clauses.push(['==', ['get', 'road_type'], '__NONE__']);
+  } else {
+    clauses.push(['in', ['get', 'road_type'], ['literal', allowedTypes]]);
+  }
+
+  return clauses;
+}
+
+function combineFilters(...parts: (FilterSpecification | null | undefined)[]): FilterSpecification {
+  const valid = parts.filter((p): p is FilterSpecification => Boolean(p));
+  if (valid.length === 0) return ['all'];
+  if (valid.length === 1) return valid[0];
+  return ['all', ...valid] as FilterSpecification;
+}
+
+interface LayerSpecMeta {
+  layerId: string;
+  baseFilter: FilterSpecification;
+}
+
+function addAtlasRoadLayers(map: MapLibreMap, sourceId: SourceId): LayerSpecMeta[] {
+  const managed: LayerSpecMeta[] = [];
+
+  const registerFilter = (layerId: string, baseFilter: FilterSpecification) => {
+    managed.push({ layerId, baseFilter });
+  };
+
+  // Highlight / selection underglow
+  map.addLayer({
+    id: `${sourceId}-highlight`,
+    type: 'line',
+    source: sourceId,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': [
+        'case',
+        ['boolean', ['feature-state', 'selected'], false],
+        '#1d4ed8',
+        '#0f172a',
+      ],
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        4,
+        ['case', ['any', ['boolean', ['feature-state', 'selected'], false], ['boolean', ['feature-state', 'hover'], false]], 8, 0],
+        12,
+        ['case', ['any', ['boolean', ['feature-state', 'selected'], false], ['boolean', ['feature-state', 'hover'], false]], 12, 0],
+      ],
+      'line-opacity': [
+        'case',
+        ['boolean', ['feature-state', 'selected'], false],
+        0.35,
+        ['boolean', ['feature-state', 'hover'], false],
+        0.22,
+        0,
+      ],
+    },
+  });
+
+  // 1. Country/State overview (z4 - z8): Expressways & NH only
+  const overviewFilter: FilterSpecification = ['in', ['get', 'road_type'], ['literal', ['EXPRESSWAY', 'NH']]];
+  const overviewCasingId = `${sourceId}-overview-casing`;
+  const overviewLineId = `${sourceId}-overview-line`;
+
+  map.addLayer({
+    id: overviewCasingId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 3,
+    maxzoom: 8,
+    filter: overviewFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': '#ffffff',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.4, 7.5, 4.6],
+      'line-opacity': 0.85,
+    },
+  });
+  registerFilter(overviewCasingId, overviewFilter);
+
+  map.addLayer({
+    id: overviewLineId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 3,
+    maxzoom: 8,
+    filter: overviewFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': [
+        'case',
+        ['==', ['get', 'speed_status'], 'not_known'],
+        MUTED_CORRIDOR_COLORS,
+        ROAD_LINE_COLORS,
+      ],
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        4,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 2.0, 1.35],
+        7.5,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.6, 2.7],
+      ],
+    },
+  });
+  registerFilter(overviewLineId, overviewFilter);
+
+  // 2. Regional view (z8 - z11): Expressway + NH + SH
+  const regionalFilter: FilterSpecification = ['in', ['get', 'road_type'], ['literal', ['EXPRESSWAY', 'NH', 'SH']]];
+  const regionalCasingId = `${sourceId}-regional-casing`;
+  const regionalLineId = `${sourceId}-regional-line`;
+
+  map.addLayer({
+    id: regionalCasingId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 8,
+    maxzoom: 11,
+    filter: regionalFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': '#ffffff',
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        8,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.5, 'NH', 4.6, 3.6],
+        10.9,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 7.5, 'NH', 6.4, 5.2],
+      ],
+      'line-opacity': 0.9,
+    },
+  });
+  registerFilter(regionalCasingId, regionalFilter);
+
+  map.addLayer({
+    id: regionalLineId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 8,
+    maxzoom: 11,
+    filter: regionalFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': [
+        'case',
+        ['==', ['get', 'speed_status'], 'not_known'],
+        MUTED_CORRIDOR_COLORS,
+        ROAD_LINE_COLORS,
+      ],
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        8,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.4, 'NH', 2.8, 2.0],
+        10.9,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.0, 'NH', 4.2, 3.2],
+      ],
+    },
+  });
+  registerFilter(regionalLineId, regionalFilter);
+
+  // 3. Detailed view (z11+): Known solid roads + Not-known muted dashed roads
+  const detailKnownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'known'];
+  const detailUnknownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'not_known'];
+
+  const detailCasingId = `${sourceId}-detail-casing`;
+  const detailKnownId = `${sourceId}-detail-known`;
+  const detailUnknownId = `${sourceId}-detail-unknown`;
+
+  map.addLayer({
+    id: detailCasingId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 11,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': '#ffffff',
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        11,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 8.0, 'NH', 6.8, 'SH', 5.8, 4.8],
+        15,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 12.0, 'NH', 10.5, 'SH', 9.0, 7.5],
+      ],
+      'line-opacity': 0.92,
+    },
+  });
+  registerFilter(detailCasingId, ['all']);
+
+  map.addLayer({
+    id: detailKnownId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 11,
+    filter: detailKnownFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': ROAD_LINE_COLORS,
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        11,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.4, 'NH', 4.5, 'SH', 3.6, 2.8],
+        15,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 8.6, 'NH', 7.2, 'SH', 6.0, 4.8],
+      ],
+    },
+  });
+  registerFilter(detailKnownId, detailKnownFilter);
+
+  map.addLayer({
+    id: detailUnknownId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 11,
+    filter: detailUnknownFilter,
+    layout: { 'line-cap': 'butt', 'line-join': 'round' },
+    paint: {
+      'line-color': '#7c8591',
+      'line-dasharray': [2.5, 1.8],
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        11,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 4.4, 'NH', 3.8, 'SH', 3.2, 2.5],
+        15,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 7.0, 'NH', 6.0, 'SH', 5.0, 4.0],
+      ],
+      'line-opacity': 0.9,
+    },
+  });
+  registerFilter(detailUnknownId, detailUnknownFilter);
+
+  // Road ref text labels (z7.5+, optional so speed shields keep priority)
+  const refLabelFilter: FilterSpecification = ['has', 'ref'];
+  const refLabelId = `${sourceId}-ref-labels`;
+  map.addLayer({
+    id: refLabelId,
+    type: 'symbol',
+    source: sourceId,
+    minzoom: 7.5,
+    filter: refLabelFilter,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 320,
+      'text-field': ['get', 'ref'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 7.5, 10, 13, 12],
+      'text-optional': true,
+      'text-padding': 6,
+      'symbol-sort-key': 8,
+    },
+    paint: {
+      'text-color': '#1e242b',
+      'text-halo-color': '#ffffff',
+      'text-halo-width': 1.8,
+    },
+  });
+  registerFilter(refLabelId, refLabelFilter);
+
+  // 4. Speed Limit Shield Symbols (strictly decluttered per zoom tier)
+  const shieldIconExpr = [
+    'concat',
+    'shield-',
+    ['to-string', ['get', 'speed_limit_kmh']],
+  ] as unknown as maplibregl.ExpressionSpecification;
+
+  const shieldOverviewFilter: FilterSpecification = [
+    'all',
+    ['in', ['get', 'road_type'], ['literal', ['EXPRESSWAY', 'NH']]],
+    ['==', ['get', 'speed_status'], 'known'],
+  ];
+  const shieldOverviewId = `${sourceId}-shields-overview`;
+  map.addLayer({
+    id: shieldOverviewId,
+    type: 'symbol',
+    source: sourceId,
+    minzoom: 4,
+    maxzoom: 8,
+    filter: shieldOverviewFilter,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 380,
+      'icon-image': shieldIconExpr,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.54, 7.5, 0.72],
+      'icon-padding': 22,
+      'icon-allow-overlap': false,
+      'icon-ignore-placement': false,
+      'icon-rotation-alignment': 'viewport',
+      'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 2],
+    },
+  });
+  registerFilter(shieldOverviewId, shieldOverviewFilter);
+
+  const shieldRegionalFilter: FilterSpecification = [
+    'all',
+    ['in', ['get', 'road_type'], ['literal', ['EXPRESSWAY', 'NH', 'SH']]],
+    ['==', ['get', 'speed_status'], 'known'],
+  ];
+  const shieldRegionalId = `${sourceId}-shields-regional`;
+  map.addLayer({
+    id: shieldRegionalId,
+    type: 'symbol',
+    source: sourceId,
+    minzoom: 8,
+    maxzoom: 11,
+    filter: shieldRegionalFilter,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 220,
+      'icon-image': shieldIconExpr,
+      'icon-size': 0.78,
+      'icon-padding': 12,
+      'icon-allow-overlap': false,
+      'icon-ignore-placement': false,
+      'icon-rotation-alignment': 'viewport',
+      'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 3],
+    },
+  });
+  registerFilter(shieldRegionalId, shieldRegionalFilter);
+
+  const shieldDetailKnownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'known'];
+  const shieldDetailKnownId = `${sourceId}-shields-detail-known`;
+  map.addLayer({
+    id: shieldDetailKnownId,
+    type: 'symbol',
+    source: sourceId,
+    minzoom: 11,
+    filter: shieldDetailKnownFilter,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 140,
+      'icon-image': shieldIconExpr,
+      'icon-size': 0.85,
+      'icon-padding': 6,
+      'icon-allow-overlap': false,
+      'icon-ignore-placement': false,
+      'icon-rotation-alignment': 'viewport',
+      'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 'SH', 3, 4],
+    },
+  });
+  registerFilter(shieldDetailKnownId, shieldDetailKnownFilter);
+
+  const shieldDetailUnknownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'not_known'];
+  const shieldDetailUnknownId = `${sourceId}-shields-detail-unknown`;
+  map.addLayer({
+    id: shieldDetailUnknownId,
+    type: 'symbol',
+    source: sourceId,
+    minzoom: 11,
+    filter: shieldDetailUnknownFilter,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 190,
+      'icon-image': 'shield-unknown',
+      'icon-size': 0.76,
+      'icon-padding': 10,
+      'icon-allow-overlap': false,
+      'icon-ignore-placement': false,
+      'icon-rotation-alignment': 'viewport',
+      'symbol-sort-key': 10,
+    },
+  });
+  registerFilter(shieldDetailUnknownId, shieldDetailUnknownFilter);
+
+  return managed;
+}
+
+function updateZoomTierHud(zoom: number, zoomValueEl: HTMLElement | null, zoomDescEl: HTMLElement | null): void {
+  if (zoomValueEl) {
+    zoomValueEl.textContent = `z${zoom.toFixed(1)}`;
+  }
+  if (zoomDescEl) {
+    if (zoom < 8) {
+      zoomDescEl.textContent = 'Country view: Expressways & major NH';
+    } else if (zoom < 11) {
+      zoomDescEl.textContent = 'Corridor view: Expressways, NH & SH';
+    } else {
+      zoomDescEl.textContent = 'Local detail: All roads incl. Not known';
+    }
+  }
+}
+
+async function bootstrap(): Promise<void> {
+  const mapContainer = document.getElementById('map-canvas');
+  if (!mapContainer) return;
+
+  const loadingBar = document.getElementById('map-loading-bar');
+  const tileFallbackBadge = document.getElementById('tile-fallback-badge');
+  const zoomValueEl = document.getElementById('zoom-value');
+  const zoomDescEl = document.getElementById('zoom-desc');
+  const hoverCardEl = document.getElementById('hover-card');
+  const inspectorBodyEl = document.getElementById('inspector-body');
+  const clearSelectionBtn = document.getElementById('clear-selection-btn') as HTMLButtonElement | null;
+
+  const stateSelect = document.getElementById('state-select') as HTMLSelectElement | null;
+  const jumpForm = document.getElementById('jump-form') as HTMLFormElement | null;
+  const roadSearchInput = document.getElementById('road-search') as HTMLInputElement | null;
+  const roadSuggestions = document.getElementById('road-suggestions') as HTMLDataListElement | null;
+  const searchFeedback = document.getElementById('search-feedback');
+
+  const map = new maplibregl.Map({
+    container: mapContainer,
+    style: createAtlasBaseStyle(),
+    center: INDIA_VIEWPORT.center,
+    zoom: INDIA_VIEWPORT.zoom,
+    minZoom: 3.5,
+    maxZoom: 18,
+    pitch: 0,
+    maxPitch: 0,
+    bearing: 0,
+    pitchWithRotate: false,
+    dragRotate: false,
+    touchPitch: false,
+    attributionControl: { compact: true },
+  });
+
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-right');
+
+  let tileProbeChecked = false;
+  let osmTileErrors = 0;
+  map.on('error', (evt: maplibregl.ErrorEvent & { sourceId?: string }) => {
+    if (evt?.sourceId !== 'osm-tiles') return;
+    const msg = String(evt?.error?.message ?? '');
+    if (msg.toLowerCase().includes('abort')) return;
+    osmTileErrors += 1;
+    if (osmTileErrors >= 6 && !tileProbeChecked && tileFallbackBadge) {
+      tileProbeChecked = true;
+      fetch('https://tile.openstreetmap.org/4/11/7.png', { mode: 'no-cors' })
+        .then(() => {
+          // Network reachable; hide fallback banner
+          tileFallbackBadge.hidden = true;
+        })
+        .catch(() => {
+          tileFallbackBadge.hidden = false;
+        });
+    }
+  });
+
+  updateZoomTierHud(map.getZoom(), zoomValueEl, zoomDescEl);
+  map.on('zoom', () => {
+    updateZoomTierHud(map.getZoom(), zoomValueEl, zoomDescEl);
+  });
+
+  // Basemap switcher (zero style reload; toggles raster layer paint/visibility cleanly)
+  const basemapBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-basemap]'));
+  for (const btn of basemapBtns) {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.basemap;
+      for (const b of basemapBtns) {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      }
+      if (map.isStyleLoaded() && map.getLayer('basemap-osm')) {
+        if (target === 'positron') {
+          map.setPaintProperty('basemap-osm', 'raster-opacity', 0.45);
+          map.setPaintProperty('basemap-osm', 'raster-saturation', -0.85);
+          map.setPaintProperty('basemap-osm', 'raster-brightness-min', 0.28);
+        } else {
+          map.setPaintProperty('basemap-osm', 'raster-opacity', 0.78);
+          map.setPaintProperty('basemap-osm', 'raster-saturation', -0.35);
+          map.setPaintProperty('basemap-osm', 'raster-brightness-min', 0.12);
+        }
+      }
+    });
+  }
+
+  const dataPromise = loadAtlasData();
+
+  // Stats, Rules & Schema Dialog (attach immediately, independent of map tile/WebGL load)
+  const statsDialog = document.getElementById('stats-dialog') as HTMLDialogElement | null;
+  const openStatsBtn = document.getElementById('open-stats-btn') as HTMLButtonElement | null;
+  if (statsDialog && openStatsBtn) {
+    let dialogInitialized = false;
+    openStatsBtn.addEventListener('click', async () => {
+      const data = await dataPromise;
+      if (!dialogInitialized) {
+        const { initStatsDialog } = await import('./ui/statsDialog');
+        await initStatsDialog(statsDialog, data.summary, data.rulesIndex);
+        dialogInitialized = true;
+      }
+      statsDialog.showModal();
+    });
+  }
+
+  const [atlasData] = await Promise.all([
+    dataPromise,
+    new Promise<void>((resolve) => {
+      if (map.isStyleLoaded()) resolve();
+      else map.once('style.load', () => resolve());
+    }),
+  ]);
+
+  registerSpeedShields(map, atlasData.uniqueLimits);
+  for (const lim of atlasData.uniqueLimits) {
+    ensureSpeedShield(map, lim);
+  }
+
+  map.addSource('india-major', {
+    type: 'geojson',
+    data: atlasData.indiaMajor,
+    tolerance: 0.4,
+  });
+
+  map.addSource('kerala-detail', {
+    type: 'geojson',
+    data: atlasData.keralaDetail,
+    tolerance: 0.35,
+  });
+
+  const managedLayers: LayerSpecMeta[] = [
+    ...addAtlasRoadLayers(map, 'india-major'),
+    ...addAtlasRoadLayers(map, 'kerala-detail'),
+  ];
+
+  if (loadingBar) {
+    if (atlasData.indiaMajor.features.length + atlasData.keralaDetail.features.length === 0) {
+      loadingBar.textContent = 'No road GeoJSON loaded yet — awaiting database sync.';
+    } else {
+      loadingBar.hidden = true;
+    }
+  }
+
+  // Populate road search datalist
+  if (roadSuggestions) {
+    const frag = document.createDocumentFragment();
+    for (const entry of atlasData.searchEntries.slice(0, 250)) {
+      const opt = document.createElement('option');
+      opt.value = entry.label;
+      frag.appendChild(opt);
+    }
+    roadSuggestions.appendChild(frag);
+  }
+
+  // Filters
+  const filterState: FilterState = {
+    speedStatus: 'all',
+    roadTypes: new Set(['EXPRESSWAY', 'NH', 'SH', 'OTHER']),
+  };
+
+  const applyFilters = () => {
+    const userClauses = buildUserFilter(filterState);
+    for (const { layerId, baseFilter } of managedLayers) {
+      map.setFilter(layerId, combineFilters(baseFilter, ...userClauses));
+    }
+  };
+
+  for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="speed-status"]')) {
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        filterState.speedStatus = radio.value as FilterState['speedStatus'];
+        applyFilters();
+      }
+    });
+  }
+
+  for (const checkbox of document.querySelectorAll<HTMLInputElement>('input[name="road-type"]')) {
+    checkbox.addEventListener('change', () => {
+      const val = checkbox.value as 'EXPRESSWAY' | 'NH' | 'SH' | 'OTHER';
+      if (checkbox.checked) filterState.roadTypes.add(val);
+      else filterState.roadTypes.delete(val);
+      applyFilters();
+    });
+  }
+
+  // Interactive hover & click inspection using MapLibre feature-state
+  const interactiveLayers = [
+    'india-major-overview-line',
+    'india-major-regional-line',
+    'india-major-detail-known',
+    'india-major-detail-unknown',
+    'kerala-detail-overview-line',
+    'kerala-detail-regional-line',
+    'kerala-detail-detail-known',
+    'kerala-detail-detail-unknown',
+  ];
+
+  let hovered: SelectedRef | null = null;
+  let selected: SelectedRef | null = null;
+
+  const setHovered = (next: SelectedRef | null, props: RoadProperties | null) => {
+    if (hovered && (hovered.source !== next?.source || hovered.id !== next?.id)) {
+      map.setFeatureState({ source: hovered.source, id: hovered.id }, { hover: false });
+    }
+    hovered = next;
+    if (hovered) {
+      map.setFeatureState({ source: hovered.source, id: hovered.id }, { hover: true });
+      map.getCanvas().style.cursor = 'pointer';
+    } else {
+      map.getCanvas().style.cursor = '';
+    }
+    if (hoverCardEl) {
+      renderHoverCard(hoverCardEl, props);
+    }
+  };
+
+  const setSelected = (next: SelectedRef | null, props: RoadProperties | null) => {
+    if (selected) {
+      map.setFeatureState({ source: selected.source, id: selected.id }, { selected: false });
+    }
+    selected = next;
+    if (selected) {
+      map.setFeatureState({ source: selected.source, id: selected.id }, { selected: true });
+    }
+    if (inspectorBodyEl && clearSelectionBtn) {
+      renderInspector(inspectorBodyEl, clearSelectionBtn, props);
+    }
+  };
+
+  if (clearSelectionBtn) {
+    clearSelectionBtn.addEventListener('click', () => {
+      setSelected(null, null);
+    });
+  }
+
+  const handleMove = (e: MapLayerMouseEvent) => {
+    const feat = e.features?.[0];
+    if (!feat || feat.id === undefined) {
+      setHovered(null, null);
+      return;
+    }
+    const source = feat.source as SourceId;
+    setHovered({ source, id: feat.id }, feat.properties as unknown as RoadProperties);
+  };
+
+  const handleClick = (e: MapLayerMouseEvent) => {
+    const feat = e.features?.[0];
+    if (!feat || feat.id === undefined) return;
+    const source = feat.source as SourceId;
+    setSelected({ source, id: feat.id }, feat.properties as unknown as RoadProperties);
+  };
+
+  for (const layerId of interactiveLayers) {
+    map.on('mousemove', layerId, handleMove);
+    map.on('mouseleave', layerId, () => setHovered(null, null));
+    map.on('click', layerId, handleClick);
+  }
+
+  // State quick-jump
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const jumpToViewport = (center: [number, number], zoom: number) => {
+    map.easeTo({
+      center,
+      zoom,
+      duration: prefersReducedMotion ? 0 : 450,
+    });
+  };
+
+  if (stateSelect) {
+    stateSelect.addEventListener('change', () => {
+      const vp = STATE_VIEWPORTS[stateSelect.value];
+      if (vp) {
+        jumpToViewport(vp.center, vp.zoom);
+        if (searchFeedback) searchFeedback.textContent = `Jumped to ${vp.label}`;
+      }
+    });
+  }
+
+  // Road search
+  if (jumpForm && roadSearchInput) {
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const query = roadSearchInput.value.trim().toLowerCase();
+      if (!query) {
+        if (stateSelect) {
+          const vp = STATE_VIEWPORTS[stateSelect.value];
+          if (vp) jumpToViewport(vp.center, vp.zoom);
+        }
+        return;
+      }
+
+      // Match state name first if exact/prefix
+      const matchingState = Object.values(STATE_VIEWPORTS).find(
+        (s) => s.label.toLowerCase() === query || s.key.toLowerCase() === query
+      );
+      if (matchingState) {
+        if (stateSelect) stateSelect.value = matchingState.key;
+        jumpToViewport(matchingState.center, matchingState.zoom);
+        if (searchFeedback) searchFeedback.textContent = `Jumped to ${matchingState.label}`;
+        return;
+      }
+
+      const match: SearchEntry | undefined =
+        atlasData.searchEntries.find((entry) => entry.label.toLowerCase() === query) ??
+        atlasData.searchEntries.find((entry) => entry.searchText.includes(query));
+
+      if (match) {
+        jumpToViewport(match.center, match.zoom);
+        if (searchFeedback) searchFeedback.textContent = `Centered on ${match.label}`;
+      } else if (searchFeedback) {
+        searchFeedback.textContent = `No loaded corridor matched "${roadSearchInput.value.trim()}".`;
+      }
+    });
+  }
+
+}
+
+void bootstrap();

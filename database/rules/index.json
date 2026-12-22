@@ -38,9 +38,9 @@
   },
   "summary": {
     "totalStatesAndUTs": 36,
-    "verifiedStateWideOrCityWide": 7,
+    "verifiedStateWideOrCityWide": 6,
     "partialVerifiedCorridorsOnly": 7,
-    "notKnownStateOrder": 22
+    "notKnownStateOrder": 23
   },
   "jurisdictions": [
     {
@@ -178,7 +178,7 @@
         "SH_OTHER": 50,
         "MDR": 50,
         "OTHER": 40,
-        "URBAN": 60
+        "URBAN": null
       },
       "specialCorridors": null,
       "sources": [
@@ -300,27 +300,27 @@
       "type": "state",
       "file": "states/gujarat.json",
       "vehicleClass": "LMV_M1",
-      "verified": true,
-      "status": "verified",
-      "morthDefaultApplies": false,
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
       "limits": {
-        "EXPRESSWAY": 100,
-        "NH_4_PLUS_LANE": 80,
-        "NH_OTHER": 80,
-        "SH_4_LANE": 80,
-        "SH_OTHER": 80,
-        "MDR": 70,
-        "OTHER": 65,
-        "URBAN": 50
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
       },
       "specialCorridors": null,
       "sources": [
         {
-          "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12",
+          "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12 (primary PDF unconfirmed)",
           "notificationNumber": "PT/2019/11/MVD/102014/165/KH",
           "date": "2019-09-12",
           "url": null,
-          "status": "notification number, date, and full M1 table verified in multiple searches of PT/2019/11/MVD/102014/165/KH (Section 112(2) MV Act)"
+          "status": "not verified from primary .gov.in gazette PDF; secondary summaries conflict on M1 columns (100/80/70/65/60/50 vs 120/100/80/70/65/50), so marked verified=false and status=not_known per accuracy rule"
         }
       ]
     },

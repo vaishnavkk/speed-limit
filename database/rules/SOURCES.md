@@ -20,18 +20,17 @@ This directory contains an open, verified catalog of official Indian road speed 
 ## 2. States & Union Territories Summary
 
 - **Total Jurisdictions:** 36 (28 States + 8 Union Territories)
-- **Verified State/UT-Wide (or Stretch-Specific Gazette):** 7
+- **Verified State/UT-Wide (or Stretch-Specific Gazette):** 6
 - **Partially Verified (Specific Expressways / Cities Only):** 7
-- **State Order Not Known (`not_known`):** 22
+- **State Order Not Known (`not_known`):** 23
 
 ### A. Verified State / UT Notifications (`verified: true`)
 
 | Jurisdiction | Status | Notification / Gazette | Date | M1 Limits (km/h) | Source / Link |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Assam** | `verified` | TMV.47/2021/Vol.-IV/136 | 2022-06-02 | NH_4_PLUS_LANE=100, NH_OTHER=80, SH_4_LANE=100, SH_OTHER=80, MDR=80, OTHER=80, URBAN=60 | verified from regulatory compliance reproductions (Simpliance / TeamLease RegTech) under Section 112(2) MV Act and Rule 95 Assam MV Rules, 2003 |
-| **Chandigarh** | `verified` | No. 2/3/57-H-III(7)-2021/4375; No. 2/3/57-H-III(7)-2022 | 2021-04-20, 2022-08-01 | NH_4_PLUS_LANE=60, NH_OTHER=50, SH_4_LANE=60, SH_OTHER=50, MDR=50, OTHER=40, URBAN=60 | [Link](https://egazette.chd.gov.in); [Link](https://egazette.chd.gov.in) |
+| **Chandigarh** | `verified` | No. 2/3/57-H-III(7)-2021/4375; No. 2/3/57-H-III(7)-2022 | 2021-04-20, 2022-08-01 | NH_4_PLUS_LANE=60, NH_OTHER=50, SH_4_LANE=60, SH_OTHER=50, MDR=50, OTHER=40 (Urban: 60 dual-carriageway divided / 50 single-carriageway / 40 sector / 25 school-hospital) | [Link](https://egazette.chd.gov.in); [Link](https://egazette.chd.gov.in) |
 | **Delhi** | `verified_stretch_specific` | F. No. 20/4/2003/HP-II/1324 | 2021-06-08 | Corridors: 70 / 60 / 50; Flyover loops: 40; Minor/residential/service: 30 | [Link](https://traffic.delhipolice.gov.in/) |
-| **Gujarat** | `verified` | PT/2019/11/MVD/102014/165/KH | 2019-09-12 | EXPRESSWAY=100, NH_4_PLUS_LANE=80, NH_OTHER=80, SH_4_LANE=80, SH_OTHER=80, MDR=70, OTHER=65, URBAN=50 | notification number, date, and full M1 table verified in multiple searches of PT/2019/11/MVD/102014/165/KH (Section 112(2) MV Act) |
 | **Kerala** | `verified` | G.O.(P) No.15/2023/Tran (S.R.O. 707/2023); G.O.(P) No.9/2024/Trans (S.R.O. 448/2024) | 2023-06-23, 2024-04-17 | NH_4_PLUS_LANE=100, NH_OTHER=90, SH_4_LANE=90, SH_OTHER=80, MDR=80, OTHER=70, URBAN=50 | [Link](https://www.scribd.com/document/736032199/Speed-Limit); [Link](https://www.scribd.com/document/943356401/1577) |
 | **Odisha** | `verified` | STA Odisha Notification dated 20-11-2021 (Rule 173(1)(a) Odisha MV Rules, 1993) | 2021-11-20 | NH_4_PLUS_LANE=100, NH_OTHER=60, SH_4_LANE=100, SH_OTHER=60, URBAN=50 | [Link](https://odishatransport.gov.in/) |
 | **Sikkim** | `verified` | Gazette No. 494 (S.G.P.G. - 494/Com.2/Gazette/200 Nos) | 2016-12-09 | NH_4_PLUS_LANE=50, NH_OTHER=50, SH_4_LANE=40, SH_OTHER=40, MDR=30, OTHER=30, URBAN=15 | [Link](https://www.sikkim.gov.in/) |
@@ -50,7 +49,7 @@ This directory contains an open, verified catalog of official Indian road speed 
 
 ### C. Jurisdictions with Unconfirmed State-Wide Order (`status: "not_known"`, `verified: false`)
 
-For the following 22 States and Union Territories, no state-wide M1 speed limit notification was verified from a primary official/gazette source during this research. `verified` is set to `false`, `status` is `not_known`, and `limits` fields are `null` (`morthDefaultApplies: true` indicates MoRTH S.O. 1522(E) is the statutory national ceiling unless modified by local orders/signage under Sections 112(2) and 116 of the MV Act, 1988):
+For the following 23 States and Union Territories, no state-wide M1 speed limit notification was verified from a primary official/gazette source during this research. `verified` is set to `false`, `status` is `not_known`, and `limits` fields are `null` (`morthDefaultApplies: true` indicates MoRTH S.O. 1522(E) is the statutory national ceiling unless modified by local orders/signage under Sections 112(2) and 116 of the MV Act, 1988):
 
 | Jurisdiction | Type | File | Status | MoRTH Ceiling Applies? |
 | :--- | :--- | :--- | :--- | :--- |
@@ -61,6 +60,7 @@ For the following 22 States and Union Territories, no state-wide M1 speed limit 
 | Chhattisgarh | state | `states/chhattisgarh.json` | `not_known` | Yes (`india_morth.json`) |
 | Dadra and Nagar Haveli and Daman and Diu | union_territory | `states/dadra_and_nagar_haveli_and_daman_and_diu.json` | `not_known` | Yes (`india_morth.json`) |
 | Goa | state | `states/goa.json` | `not_known` | Yes (`india_morth.json`) |
+| Gujarat | state | `states/gujarat.json` | `not_known` (PT/2019/11/MVD/102014/165/KH primary PDF unconfirmed) | Yes (`india_morth.json`) |
 | Himachal Pradesh | state | `states/himachal_pradesh.json` | `not_known` | Yes (`india_morth.json`) |
 | Jammu and Kashmir | union_territory | `states/jammu_and_kashmir.json` | `not_known` | Yes (`india_morth.json`) |
 | Jharkhand | state | `states/jharkhand.json` | `not_known` | Yes (`india_morth.json`) |

@@ -30,7 +30,13 @@
     "SH_OTHER": 50,
     "MDR": 50,
     "OTHER": 40,
-    "URBAN": 60
+    "URBAN": null
+  },
+  "urbanLimitsByDivided": {
+    "divided_dual_carriageway_kmh": 60,
+    "undivided_single_carriageway_kmh": 50,
+    "sector_roads_kmh": 40,
+    "schools_hospitals_kmh": 25
   },
   "rawNotificationCategories": {
     "Dual Carriageway Roads (with dividers/central medians, e.g., Madhya Marg, Dakshin Marg)": 60,
@@ -41,6 +47,7 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "UT Chandigarh classifies urban roads by carriageway design: 60 km/h (dual carriageway with divider), 50 km/h (single carriageway), 40 km/h (sector roads), and 25 km/h outside schools/hospitals."
+    "UT Chandigarh classifies urban roads by carriageway design: 60 km/h (dual carriageway with divider), 50 km/h (single carriageway), 40 km/h (sector roads), and 25 km/h outside schools/hospitals.",
+    "URBAN is set to null in flat limits so consumers check `divided`: 60 km/h applies ONLY to dual-carriageway divided roads (divided=true); single-carriageway undivided city roads are 50 km/h (divided=false) and internal sector roads are 40 km/h."
   ]
 }

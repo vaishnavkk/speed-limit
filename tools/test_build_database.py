@@ -177,11 +177,20 @@ class BuildDatabaseTest(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            idx = bd.OsmUrbanPolygonIndex.from_overpass_json(p, buffer_deg=0.0)
+            idx = bd.OsmUrbanPolygonIndex.from_overpass_json(p, buffer_m=0.0)
             parts = idx.split_coords([[20.22, 85.82], [20.22, 85.90]])
             self.assertEqual(len(parts), 2)
             self.assertEqual(parts[0][1], True)
             self.assertIsNone(parts[1][1])
+
+            # Metric 200 m buffer in EPSG:7755: ~150 m east (~0.00144 deg lon at 20.22N) is inside; ~300 m east stays outside
+            idx_buf = bd.OsmUrbanPolygonIndex.from_overpass_json(p, buffer_m=200.0)
+            near_parts = idx_buf.split_coords([[20.21, 85.8514], [20.24, 85.8514]])
+            self.assertEqual(len(near_parts), 1)
+            self.assertEqual(near_parts[0][1], True)
+            far_parts = idx_buf.split_coords([[20.21, 85.8535], [20.24, 85.8535]])
+            self.assertEqual(len(far_parts), 1)
+            self.assertIsNone(far_parts[0][1])
 
     def test_fetch_overpass_mirror_fallback_and_retry(self):
         session = _FakeSession(

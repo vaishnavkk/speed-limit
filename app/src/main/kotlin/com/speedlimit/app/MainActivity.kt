@@ -74,6 +74,7 @@ private fun SpeedLimitScreen() {
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
     var accepted by remember { mutableStateOf(prefs.getBoolean(KEY_DISCLAIMER_ACCEPTED, false)) }
     var hasLocationPermission by remember { mutableStateOf(hasFineLocation(context)) }
+    val permissions = remember { requiredPermissions() }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -84,7 +85,7 @@ private fun SpeedLimitScreen() {
     LaunchedEffect(accepted, hasLocationPermission) {
         if (accepted) {
             if (!hasLocationPermission) {
-                permissionLauncher.launch(requiredPermissions())
+                permissionLauncher.launch(permissions)
             } else {
                 ContextCompat.startForegroundService(
                     context,
@@ -95,7 +96,45 @@ private fun SpeedLimitScreen() {
     }
 
     val hudState by SpeedLimitState.state.collectAsState()
+    val onRequestPermission = remember(permissionLauncher, permissions) {
+        { permissionLauncher.launch(permissions) }
+    }
+    val onShareLog = remember(context) { { shareLastLog(context) } }
+    val onAcceptDisclaimer = remember(prefs) {
+        {
+            prefs.edit().putBoolean(KEY_DISCLAIMER_ACCEPTED, true).apply()
+            accepted = true
+        }
+    }
+
+    SpeedLimitContent(
+        hudState = hudState,
+        accepted = accepted,
+        hasLocationPermission = hasLocationPermission,
+        onShareLog = onShareLog,
+        onRequestPermission = onRequestPermission,
+        onAcceptDisclaimer = onAcceptDisclaimer,
+    )
+}
+
+@Composable
+private fun SpeedLimitContent(
+    hudState: HudState,
+    accepted: Boolean,
+    hasLocationPermission: Boolean,
+    onShareLog: () -> Unit,
+    onRequestPermission: () -> Unit,
+    onAcceptDisclaimer: () -> Unit,
+) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val onOpenMenu = remember { { menuExpanded = true } }
+    val onDismissMenu = remember { { menuExpanded = false } }
+    val onShareMenuClick = remember(onShareLog) {
+        {
+            menuExpanded = false
+            onShareLog()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -108,7 +147,7 @@ private fun SpeedLimitScreen() {
                 .align(Alignment.TopStart)
                 .padding(8.dp),
         ) {
-            IconButton(onClick = { menuExpanded = true }) {
+            IconButton(onClick = onOpenMenu) {
                 Text(
                     text = "⋮",
                     color = Color(0xFF777777),
@@ -117,14 +156,11 @@ private fun SpeedLimitScreen() {
             }
             DropdownMenu(
                 expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
+                onDismissRequest = onDismissMenu,
             ) {
                 DropdownMenuItem(
                     text = { Text("Share last log") },
-                    onClick = {
-                        menuExpanded = false
-                        shareLastLog(context)
-                    },
+                    onClick = onShareMenuClick,
                 )
             }
         }
@@ -140,8 +176,7 @@ private fun SpeedLimitScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            val res = hudState.resolution
-            val known = if (hudState.loaded && res is Resolution.Known) res else null
+            val known = (hudState.resolution as? Resolution.Known)?.takeIf { hudState.loaded }
             val mainText = known?.limitKmh?.toString() ?: "—"
             val subText = when {
                 !hudState.loaded -> "Loading…"
@@ -171,7 +206,7 @@ private fun SpeedLimitScreen() {
 
             if (accepted && !hasLocationPermission) {
                 Spacer(modifier = Modifier.height(20.dp))
-                Button(onClick = { permissionLauncher.launch(requiredPermissions()) }) {
+                Button(onClick = onRequestPermission) {
                     Text("Grant Location Permission")
                 }
             }
@@ -195,12 +230,7 @@ private fun SpeedLimitScreen() {
                 )
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        prefs.edit().putBoolean(KEY_DISCLAIMER_ACCEPTED, true).apply()
-                        accepted = true
-                    },
-                ) {
+                TextButton(onClick = onAcceptDisclaimer) {
                     Text("Accept")
                 }
             },

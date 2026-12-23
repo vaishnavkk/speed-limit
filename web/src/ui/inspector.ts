@@ -1,17 +1,5 @@
-import type { RoadProperties } from '../types/atlas';
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function isFiniteNum(val: unknown): val is number {
-  return typeof val === 'number' && Number.isFinite(val);
-}
+import type { RoadProperties } from '../types/atlas.ts';
+import { escapeHtml, isFiniteNumber } from '../utils/format.ts';
 
 function formatBoolLabel(val: boolean | null | undefined, trueLabel: string, falseLabel: string): string {
   if (val === true) return trueLabel;
@@ -59,7 +47,7 @@ export function renderHoverCard(el: HTMLElement, props: RoadProperties | null): 
   }
 
   const title = escapeHtml([props.ref, props.name].filter(Boolean).join(' · ') || 'Unnamed road segment');
-  const isKnown = props.speed_status === 'known' && isFiniteNum(props.speed_limit_kmh);
+  const isKnown = props.speed_status === 'known' && isFiniteNumber(props.speed_limit_kmh);
   const signHtml = isKnown
     ? `<span class="hover-sign is-known">${props.speed_limit_kmh}</span>`
     : `<span class="hover-sign is-not-known">?</span>`;
@@ -92,7 +80,7 @@ export function renderInspector(
   }
 
   clearBtn.hidden = false;
-  const isKnown = props.speed_status === 'known' && isFiniteNum(props.speed_limit_kmh);
+  const isKnown = props.speed_status === 'known' && isFiniteNumber(props.speed_limit_kmh);
   const title = [props.ref, props.name].filter(Boolean).join(' — ') || 'Unnamed Road Segment';
   const subtitle = `${props.state} · ${formatRoadType(props.road_type)}`;
 
@@ -111,10 +99,10 @@ export function renderInspector(
       : `<span class="status-badge is-unverified">Known Limit</span>`
     : `<span class="status-badge is-not-known">Not known</span>`;
 
-  const lanesText = isFiniteNum(props.total_lanes) ? `${props.total_lanes} lanes (total)` : 'Not recorded';
+  const lanesText = isFiniteNumber(props.total_lanes) ? `${props.total_lanes} lanes (total)` : 'Not recorded';
   const dividedText = formatBoolLabel(props.divided, 'Divided carriageway', 'Undivided carriageway');
   const urbanText = formatBoolLabel(props.in_urban, 'Urban (Municipal / Corp)', 'Non-urban / Rural');
-  const lengthText = isFiniteNum(props.length_km) ? `${props.length_km.toFixed(2)} km` : '—';
+  const lengthText = isFiniteNumber(props.length_km) ? `${props.length_km.toFixed(2)} km` : '—';
 
   const reasonHtml = props.reason
     ? `<div class="reason-box">
@@ -164,9 +152,9 @@ export function renderInspector(
         <dt>Segment Length</dt>
         <dd>${escapeHtml(lengthText)}</dd>
         <dt>OSM Maxspeed Tag</dt>
-        <dd>${escapeHtml(isFiniteNum(props.maxspeed_osm) ? `${props.maxspeed_osm} km/h` : 'Not tagged')}</dd>
+        <dd>${escapeHtml(isFiniteNumber(props.maxspeed_osm) ? `${props.maxspeed_osm} km/h` : 'Not tagged')}</dd>
         <dt>Posted Sign Override</dt>
-        <dd>${escapeHtml(isFiniteNum(props.posted_limit_kmh) ? `${props.posted_limit_kmh} km/h` : 'None')}</dd>
+        <dd>${escapeHtml(isFiniteNumber(props.posted_limit_kmh) ? `${props.posted_limit_kmh} km/h` : 'None')}</dd>
         <dt>OSM Way ID</dt>
         <dd class="mono">${escapeHtml(props.osm_way_id != null ? String(props.osm_way_id) : '—')}</dd>
         <dt>Segment ID</dt>

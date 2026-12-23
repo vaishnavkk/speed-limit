@@ -1,21 +1,13 @@
-import type { DatabaseSummary, RulesIndex } from '../types/atlas';
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+import type { DatabaseSummary, RulesIndex } from '../types/atlas.ts';
+import { escapeHtml, isFiniteNumber } from '../utils/format.ts';
 
 function formatNum(n: number | undefined | null): string {
-  if (typeof n !== 'number' || !Number.isFinite(n)) return '—';
+  if (!isFiniteNumber(n)) return '—';
   return n.toLocaleString('en-IN');
 }
 
 function formatKm(n: number | undefined | null): string {
-  if (typeof n !== 'number' || !Number.isFinite(n)) return '—';
+  if (!isFiniteNumber(n)) return '—';
   return `${n.toLocaleString('en-IN', { maximumFractionDigits: 1 })} km`;
 }
 
@@ -187,7 +179,7 @@ function formatLimitsSummary(limits: Record<string, number | null> | undefined):
   return entries.map(([k, v]) => `${k}: ${v}`).join(', ');
 }
 
-function renderRulesPanel(rules: RulesIndex | null): string {
+export function renderRulesPanel(rules: RulesIndex | null): string {
   if (!rules) {
     return `<p>Official rules index (<code>rules_index.json</code>) is not loaded yet.</p>`;
   }
@@ -329,7 +321,8 @@ export async function initStatsDialog(
     if (res.ok) {
       schemaText = await res.text();
     }
-  } catch {
+  } catch (err) {
+    console.warn('[atlas] Failed to load SCHEMA.md:', err);
     schemaText = null;
   }
 

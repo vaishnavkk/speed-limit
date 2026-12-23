@@ -3,10 +3,10 @@ import json
 import shutil
 from pathlib import Path
 
+import numpy as np
 from pyproj import Transformer
-from shapely import STRtree, make_valid, prepare, unary_union
+from shapely import STRtree, make_valid, prepare, transform as shapely_transform, unary_union
 from shapely.geometry import LineString, Point, shape
-from shapely.ops import transform
 
 UTM_43N = "EPSG:32643"
 WGS84 = "EPSG:4326"
@@ -48,6 +48,11 @@ def _extract_lines(geom):
     return []
 
 
+def _project_geom(geom, transformer):
+    """Reproject a Shapely geometry cleanly via Shapely 2.x vectorized coordseq transform."""
+    return shapely_transform(geom, lambda coords: np.column_stack(transformer.transform(coords[:, 0], coords[:, 1])))
+
+
 def load_urban_polygons_utm(geojson_path, to_utm=None):
     """Load municipal_corporation and municipality polygons from GeoJSON, projected to EPSG:32643."""
     if to_utm is None:
@@ -59,7 +64,7 @@ def load_urban_polygons_utm(geojson_path, to_utm=None):
         if props.get("local_auth") not in KEPT_LOCAL_AUTH:
             continue
         geom = shape(feat["geometry"])
-        proj = transform(to_utm.transform, geom)
+        proj = _project_geom(geom, to_utm)
         if not proj.is_valid:
             proj = make_valid(proj)
         if not proj.is_empty:
@@ -125,7 +130,7 @@ class UrbanBoundaryIndex:
         parts = self.split_line_utm(line_utm)
         out = []
         for idx, (part_utm, in_urban) in enumerate(parts):
-            wgs_line = transform(self.to_wgs.transform, part_utm)
+            wgs_line = _project_geom(part_utm, self.to_wgs)
             out_coords = [[round(lat, 6), round(lon, 6)] for lon, lat in wgs_line.coords]
             if len(out_coords) < 2:
                 continue

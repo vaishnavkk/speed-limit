@@ -12,8 +12,10 @@ import sys
 import time
 from typing import Any
 
+import numpy as np
+from pyproj import Transformer
 import requests
-from shapely import STRtree, make_valid, prepare
+from shapely import STRtree, make_valid, prepare, transform as shapely_transform
 from shapely.geometry import LineString, Polygon
 from shapely.ops import linemerge, polygonize
 
@@ -36,7 +38,6 @@ from classify import (  # noqa: E402
 )
 
 REPO_ROOT = TOOLS_DIR.parent
-DEFAULT_EXTERNAL_ROOT = Path(r"D:\Antigravity\speed-limit")
 
 OVERPASS_MIRRORS = [
     "https://overpass.openstreetmap.fr/api/interpreter",
@@ -48,7 +49,10 @@ OVERPASS_MIRRORS = [
 USER_AGENT = "india-speed-limit-db/1.0 (https://github.com/open-india-speed-limits)"
 EARTH_RADIUS_KM = 6371.0088
 MAX_FILE_BYTES = 40 * 1024 * 1024
-URBAN_BUFFER_DEG = 0.0018  # ~200m buffer in WGS84 degrees
+INDIA_METRIC_CRS = "EPSG:7755"  # WGS 84 / India NSF LCC (metric CRS across all of India)
+WGS84_CRS = "EPSG:4326"
+URBAN_BUFFER_METRES = 200.0
+MIN_URBAN_PART_METRES = 1.0
 NE_REF_RE = re.compile(r"^(NE)[\s-]*(\d+[A-Z]?)$")
 
 # Complete mapping of all 36 Indian States and Union Territories (ISO 3166-2 -> (name, rule_slug))
@@ -93,16 +97,10 @@ INDIAN_STATES: dict[str, tuple[str, str]] = {
 
 
 def resolve_existing_path(rel_path: str, explicit: Path | None = None) -> Path:
-    """Resolve a data/rules path from explicit arg, local repo, or main shared workspace."""
+    """Resolve a data/rules path from explicit arg or repository root."""
     if explicit is not None:
         return Path(explicit)
-    local = REPO_ROOT / rel_path
-    if local.exists():
-        return local
-    fallback = DEFAULT_EXTERNAL_ROOT / rel_path
-    if fallback.exists():
-        return fallback
-    return local
+    return REPO_ROOT / rel_path
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -310,19 +308,33 @@ def _is_urban_boundary_element(tags: dict[str, str]) -> bool:
     return False
 
 
-class OsmUrbanPolygonIndex:
-    """Spatial index over cached OSM municipal/city/town polygons in WGS84."""
+def _project_geom(geom: Any, transformer: Transformer) -> Any:
+    """Reproject a Shapely geometry via Shapely 2.x vectorized coordinate transform."""
+    return shapely_transform(geom, lambda coords: np.column_stack(transformer.transform(coords[:, 0], coords[:, 1])))
 
-    def __init__(self, polygons: list[Polygon], buffer_deg: float = URBAN_BUFFER_DEG):
-        self.buffered = [p.buffer(buffer_deg) for p in polygons if not p.is_empty]
+
+class OsmUrbanPolygonIndex:
+    """Spatial index over cached OSM municipal/city/town polygons projected to EPSG:7755 (metres)."""
+
+    def __init__(self, polygons_metric: list[Polygon], buffer_m: float = URBAN_BUFFER_METRES):
+        self.to_metric = Transformer.from_crs(WGS84_CRS, INDIA_METRIC_CRS, always_xy=True)
+        self.to_wgs = Transformer.from_crs(INDIA_METRIC_CRS, WGS84_CRS, always_xy=True)
+        self.buffered = [p.buffer(buffer_m) for p in polygons_metric if not p.is_empty]
         for b in self.buffered:
             prepare(b)
         self.tree = STRtree(self.buffered) if self.buffered else None
 
     @classmethod
-    def from_overpass_json(cls, path: Path | None, buffer_deg: float = URBAN_BUFFER_DEG) -> OsmUrbanPolygonIndex:
+    def from_overpass_json(
+        cls,
+        path: Path | None,
+        buffer_m: float = URBAN_BUFFER_METRES,
+        buffer_deg: float | None = None,
+    ) -> OsmUrbanPolygonIndex:
+        effective_buffer_m = 0.0 if buffer_deg == 0.0 else buffer_m
         if path is None or not Path(path).exists():
-            return cls([], buffer_deg=buffer_deg)
+            return cls([], buffer_m=effective_buffer_m)
+        to_metric = Transformer.from_crs(WGS84_CRS, INDIA_METRIC_CRS, always_xy=True)
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         polygons: list[Polygon] = []
         for el in data.get("elements", []):
@@ -337,7 +349,7 @@ class OsmUrbanPolygonIndex:
                     if pts[0] != pts[-1]:
                         pts.append(pts[0])
                     if len(pts) >= 4:
-                        poly = Polygon(pts)
+                        poly = _project_geom(Polygon(pts), to_metric)
                         if not poly.is_valid:
                             poly = make_valid(poly)
                         if poly.geom_type == "Polygon" and not poly.is_empty:
@@ -348,35 +360,38 @@ class OsmUrbanPolygonIndex:
                 outer_lines = []
                 for m in el.get("members", []):
                     if m.get("type") == "way" and m.get("role", "outer") in ("outer", "") and len(m.get("geometry") or []) >= 2:
-                        outer_lines.append(LineString([(p["lon"], p["lat"]) for p in m["geometry"]]))
+                        outer_lines.append(_project_geom(LineString([(p["lon"], p["lat"]) for p in m["geometry"]]), to_metric))
                 if outer_lines:
                     for poly in polygonize(outer_lines):
                         if not poly.is_valid:
                             poly = make_valid(poly)
                         if poly.geom_type == "Polygon" and not poly.is_empty:
                             polygons.append(poly)
-        return cls(polygons, buffer_deg=buffer_deg)
+        return cls(polygons, buffer_m=effective_buffer_m)
 
     def split_coords(self, coords: list[list[float]]) -> list[tuple[list[list[float]], bool | None]]:
-        """Split [[lat, lon], ...] into urban (True) parts and unmapped-outside (None) parts."""
+        """Split [[lat, lon], ...] in metric CRS into urban (True) and unmapped-outside (None) parts."""
         if not coords or len(coords) < 2:
             return []
         if self.tree is None:
             return [(coords, None)]
-        line = LineString([(lon, lat) for lat, lon in coords])
-        hits = self.tree.query(line, predicate="intersects")
+        line_metric = _project_geom(LineString([(lon, lat) for lat, lon in coords]), self.to_metric)
+        hits = self.tree.query(line_metric, predicate="intersects")
         if len(hits) == 0:
             return [(coords, None)]
 
         inside_parts: list[tuple[float, list[list[float]], bool | None]] = []
-        outside_geom = line
+        outside_geom = line_metric
         for idx in hits:
             poly = self.buffered[idx]
-            inter = line.intersection(poly)
+            inter = line_metric.intersection(poly)
             if not inter.is_empty:
                 for sub in _extract_linestrings(inter):
-                    pos = line.project(sub.interpolate(0.5, normalized=True))
-                    inside_parts.append((pos, [[lat, lon] for lon, lat in sub.coords], True))
+                    if sub.length < MIN_URBAN_PART_METRES:
+                        continue
+                    pos = line_metric.project(sub.interpolate(0.5, normalized=True))
+                    sub_wgs = _project_geom(sub, self.to_wgs)
+                    inside_parts.append((pos, [[round(lat, 6), round(lon, 6)] for lon, lat in sub_wgs.coords], True))
                 outside_geom = outside_geom.difference(poly)
 
         if not inside_parts:
@@ -384,8 +399,11 @@ class OsmUrbanPolygonIndex:
 
         pieces = list(inside_parts)
         for sub in _extract_linestrings(outside_geom):
-            pos = line.project(sub.interpolate(0.5, normalized=True))
-            pieces.append((pos, [[lat, lon] for lon, lat in sub.coords], None))
+            if sub.length < MIN_URBAN_PART_METRES:
+                continue
+            pos = line_metric.project(sub.interpolate(0.5, normalized=True))
+            sub_wgs = _project_geom(sub, self.to_wgs)
+            pieces.append((pos, [[round(lat, 6), round(lon, 6)] for lon, lat in sub_wgs.coords], None))
         pieces.sort(key=lambda item: item[0])
         return [(c, flag) for _, c, flag in pieces if len(c) >= 2]
 
@@ -406,12 +424,6 @@ def _extract_linestrings(geom: Any) -> list[LineString]:
 def load_rules_catalog(rules_dir: Path | None = None) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """Load verified national baseline and per-state rule files from database/rules/."""
     rdir = rules_dir or resolve_existing_path("database/rules")
-    if not rdir.exists():
-        worktrees_root = REPO_ROOT.parent
-        for candidate in worktrees_root.glob("swarm-rules-researcher-*/database/rules"):
-            if candidate.exists():
-                rdir = candidate
-                break
 
     morth_path = rdir / "india_morth.json"
     morth = json.loads(morth_path.read_text(encoding="utf-8")) if morth_path.exists() else {}

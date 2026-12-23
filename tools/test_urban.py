@@ -66,6 +66,33 @@ class UrbanFlagTest(unittest.TestCase):
         self.assertEqual(parts[0]["posted"], 100)
         self.assertEqual(parts[1]["posted"], 100)
 
+    def test_bowtie_polygon_repaired_before_buffering(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from urban_flag import load_urban_polygons_utm
+
+        with tempfile.TemporaryDirectory() as d:
+            gj_path = Path(d) / "lsg.geojson"
+            gj_path.write_text(
+                json.dumps({
+                    "type": "FeatureCollection",
+                    "features": [{
+                        "type": "Feature",
+                        "properties": {"local_auth": "municipality", "name": "TestBowtie"},
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [[[76.3, 10.0], [76.31, 10.01], [76.31, 10.0], [76.3, 10.01], [76.3, 10.0]]],
+                        },
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            polys = load_urban_polygons_utm(gj_path)
+            self.assertEqual(len(polys), 1)
+            self.assertTrue(polys[0].is_valid)
+            self.assertGreater(polys[0].area, 1000.0)
+
 
 if __name__ == "__main__":
     unittest.main()

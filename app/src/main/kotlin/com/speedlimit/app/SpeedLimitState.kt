@@ -6,6 +6,7 @@ import com.speedlimit.core.RoadClass
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 data class HudState(
     val loaded: Boolean = false,
@@ -20,18 +21,20 @@ object SpeedLimitState {
     val state: StateFlow<HudState> = _state.asStateFlow()
 
     fun update(loaded: Boolean, resolution: Resolution) {
-        _state.value = HudState(loaded = loaded, resolution = resolution)
+        _state.update { HudState(loaded = loaded, resolution = resolution) }
     }
 
     fun update(loaded: Boolean, details: MatchDetails) {
         val rc = details.roadClass ?: (details.displayed as? Resolution.Known)?.roadClass
-        _state.value = HudState(
-            loaded = loaded,
-            resolution = details.displayed,
-            classLimitKmh = details.classLimitKmh,
-            osmMaxspeed = details.matchedSegment?.maxspeed,
-            roadClass = rc,
-        )
+        _state.update {
+            HudState(
+                loaded = loaded,
+                resolution = details.displayed,
+                classLimitKmh = details.classLimitKmh,
+                osmMaxspeed = details.matchedSegment?.maxspeed,
+                roadClass = rc,
+            )
+        }
     }
 
     fun roadClassLabel(roadClass: RoadClass): String = when (roadClass) {

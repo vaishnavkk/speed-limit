@@ -40,9 +40,9 @@ database/
 │   ├── SOURCES.md                   # Official gazette & government source citations
 │   └── states/<slug>.json           # 36 per-State / UT rule files (LMV_M1)
 └── roads/
-    ├── india_major_roads.geojson    # 29,842 features (22.44 MB) — India-wide Expressways & NH
+    ├── india_major_roads.geojson    # 29,847 features (22.44 MB) — India-wide Expressways & NH
     ├── kerala_roads.geojson         # 7,084 features (8.94 MB) — Full Kerala NH/SH + urban splits
-    ├── india_roads.jsonl            # 35,986 segments (27.70 MB) — Combined [lat, lon] JSONL
+    ├── india_roads.jsonl            # 35,991 segments (27.70 MB) — Combined [lat, lon] JSONL
     └── india_roads_summary.json     # Aggregate coverage & breakdown metrics
 ```
 
@@ -50,27 +50,27 @@ database/
 
 | Metric | Segments | Length (km) | Share (by km) |
 |---|---:|---:|---:|
-| **Total Mapped Network** | **35,986** | **196,168.97** | **100.00%** |
-| **Known Speed Limit (`known`)** | 7,227 | 37,185.74 | 18.96% |
-| **Not Known (`not_known`)** | 28,759 | 158,983.23 | 81.04% |
+| **Total Mapped Network** | **35,991** | **196,173.70** | **100.00%** |
+| **Known Speed Limit (`known`)** | 7,232 | 37,198.51 | 18.96% |
+| **Not Known (`not_known`)** | 28,759 | 158,975.18 | 81.04% |
 
 #### Breakdown by Road Type
 
 | Road Type | Segments | Total (km) | Known (km) | Not Known (km) |
 |---|---:|---:|---:|---:|
-| `EXPRESSWAY` | 2,728 | 14,978.73 | 11,603.60 | 3,375.13 |
-| `NH` | 28,264 | 173,665.06 | 23,176.16 | 150,488.90 |
+| `EXPRESSWAY` | 2,733 | 14,979.61 | 11,604.05 | 3,375.56 |
+| `NH` | 28,264 | 173,668.83 | 23,188.49 | 150,480.35 |
 | `SH` | 3,468 | 4,065.58 | 2,405.97 | 1,659.61 |
-| `UNKNOWN` | 1,526 | 3,459.60 | 0.00 | 3,459.60 |
+| `UNKNOWN` | 1,526 | 3,459.67 | 0.00 | 3,459.67 |
 
 #### Breakdown by Legal `rule_basis`
 
 | Rule Basis | Segments | Length (km) |
 |---|---:|---:|
-| `morth_national_default` | 4,407 | 30,430.56 |
-| `state_gazette` | 1,811 | 2,595.76 |
-| `corridor_order` | 1,009 | 4,159.42 |
-| `not_known` | 28,759 | 158,983.23 |
+| `morth_national_default` | 4,405 | 30,442.18 |
+| `state_gazette` | 1,812 | 2,596.53 |
+| `corridor_order` | 1,015 | 4,159.80 |
+| `not_known` | 28,759 | 158,975.18 |
 
 ### Official Rules Index (`database/rules/index.json`)
 
@@ -124,4 +124,7 @@ python -m unittest discover -s tools -v
 
 # Kotlin core engine unit tests
 ./gradlew :core:test
+
+# Web TypeScript unit tests
+cd web && npm test
 ```

@@ -4,14 +4,27 @@ import './styles/atlas.css';
 import * as maplibregl from 'maplibre-gl';
 import type { FilterSpecification, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { loadAtlasData, type SearchEntry } from './data/loader.ts';
+import { createAtlasBaseStyle } from './map/basemaps.ts';
+import { ensureSpeedShield, registerSpeedShields } from './map/shields.ts';
+import { INDIA_VIEWPORT, STATE_VIEWPORTS } from './map/states.ts';
+import type { FilterState, RoadProperties } from './types/atlas.ts';
+import { renderHoverCard, renderInspector } from './ui/inspector.ts';
+import { toRoadProperties } from './utils/format.ts';
 
 maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
-import { loadAtlasData, type SearchEntry } from './data/loader';
-import { createAtlasBaseStyle } from './map/basemaps';
-import { ensureSpeedShield, registerSpeedShields } from './map/shields';
-import { INDIA_VIEWPORT, STATE_VIEWPORTS } from './map/states';
-import type { FilterState, RoadProperties } from './types/atlas';
-import { renderHoverCard, renderInspector } from './ui/inspector';
+
+type RoadClassFilter = 'EXPRESSWAY' | 'NH' | 'SH' | 'OTHER';
+const SPEED_STATUS_FILTERS = new Set<FilterState['speedStatus']>(['all', 'known', 'not_known']);
+const ROAD_CLASS_FILTERS = new Set<RoadClassFilter>(['EXPRESSWAY', 'NH', 'SH', 'OTHER']);
+
+function isSpeedStatusFilter(value: string): value is FilterState['speedStatus'] {
+  return (SPEED_STATUS_FILTERS as Set<string>).has(value);
+}
+
+function isRoadClassFilter(value: string): value is RoadClassFilter {
+  return (ROAD_CLASS_FILTERS as Set<string>).has(value);
+}
 
 const SOURCE_IDS = ['india-major', 'kerala-detail'] as const;
 type SourceId = (typeof SOURCE_IDS)[number];
@@ -619,8 +632,8 @@ async function bootstrap(): Promise<void> {
 
   for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="speed-status"]')) {
     radio.addEventListener('change', () => {
-      if (radio.checked) {
-        filterState.speedStatus = radio.value as FilterState['speedStatus'];
+      if (radio.checked && isSpeedStatusFilter(radio.value)) {
+        filterState.speedStatus = radio.value;
         applyFilters();
       }
     });
@@ -628,9 +641,9 @@ async function bootstrap(): Promise<void> {
 
   for (const checkbox of document.querySelectorAll<HTMLInputElement>('input[name="road-type"]')) {
     checkbox.addEventListener('change', () => {
-      const val = checkbox.value as 'EXPRESSWAY' | 'NH' | 'SH' | 'OTHER';
-      if (checkbox.checked) filterState.roadTypes.add(val);
-      else filterState.roadTypes.delete(val);
+      if (!isRoadClassFilter(checkbox.value)) return;
+      if (checkbox.checked) filterState.roadTypes.add(checkbox.value);
+      else filterState.roadTypes.delete(checkbox.value);
       applyFilters();
     });
   }
@@ -692,14 +705,14 @@ async function bootstrap(): Promise<void> {
       return;
     }
     const source = feat.source as SourceId;
-    setHovered({ source, id: feat.id }, feat.properties as unknown as RoadProperties);
+    setHovered({ source, id: feat.id }, toRoadProperties((feat.properties ?? {}) as Record<string, unknown>, String(feat.id)));
   };
 
   const handleClick = (e: MapLayerMouseEvent) => {
     const feat = e.features?.[0];
     if (!feat || feat.id === undefined) return;
     const source = feat.source as SourceId;
-    setSelected({ source, id: feat.id }, feat.properties as unknown as RoadProperties);
+    setSelected({ source, id: feat.id }, toRoadProperties((feat.properties ?? {}) as Record<string, unknown>, String(feat.id)));
   };
 
   for (const layerId of interactiveLayers) {

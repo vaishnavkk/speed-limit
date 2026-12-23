@@ -3,12 +3,11 @@ import type {
   RoadFeature,
   RoadFeatureCollection,
   RoadProperties,
-  RoadType,
   RulesIndex,
-  SpeedStatus,
   StateRuleEntry,
   StateSummaryRow,
-} from '../types/atlas';
+} from '../types/atlas.ts';
+import { toRoadProperties } from '../utils/format.ts';
 
 export interface SearchEntry {
   label: string;
@@ -29,20 +28,6 @@ export interface LoadedAtlasData {
   loadedSources: string[];
 }
 
-function normalizeRoadType(raw: unknown): RoadType {
-  const value = String(raw ?? '').trim().toUpperCase();
-  if (value === 'EXPRESSWAY' || value === 'MOTORWAY') return 'EXPRESSWAY';
-  if (value === 'NH' || value === 'NATIONAL_HIGHWAY') return 'NH';
-  if (value === 'SH' || value === 'STATE_HIGHWAY') return 'SH';
-  if (value === 'MDR') return 'MDR';
-  if (value === 'OTHER') return 'OTHER';
-  return 'UNKNOWN';
-}
-
-function parseOptionalNumber(raw: unknown): number | null {
-  return typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
-}
-
 function computeLineMidpoint(geometry: GeoJSON.LineString | GeoJSON.MultiLineString): [number, number] {
   if (geometry.type === 'LineString' && geometry.coordinates.length > 0) {
     const mid = geometry.coordinates[Math.floor(geometry.coordinates.length / 2)];
@@ -56,49 +41,6 @@ function computeLineMidpoint(geometry: GeoJSON.LineString | GeoJSON.MultiLineStr
     }
   }
   return [79.0, 21.8];
-}
-
-function normalizeProperties(raw: Record<string, unknown>, fallbackId: string): RoadProperties {
-  const rawLimit = raw.speed_limit_kmh ?? raw.speed_limit ?? raw.limit_kmh ?? null;
-  const parsedLimit =
-    typeof rawLimit === 'number' && Number.isFinite(rawLimit) && rawLimit > 0
-      ? Math.round(rawLimit)
-      : null;
-
-  const rawStatus = String(raw.speed_status ?? '').trim().toLowerCase();
-  const speedStatus: SpeedStatus =
-    rawStatus === 'known' && parsedLimit !== null
-      ? 'known'
-      : rawStatus === 'not_known'
-        ? 'not_known'
-        : parsedLimit !== null
-          ? 'known'
-          : 'not_known';
-
-  return {
-    id: String(raw.id ?? fallbackId),
-    osm_way_id: (raw.osm_way_id ?? raw.way_id ?? null) as string | number | null,
-    part: typeof raw.part === 'number' ? raw.part : 0,
-    state: String(raw.state ?? 'Unknown'),
-    state_code: raw.state_code ? String(raw.state_code) : null,
-    ref: raw.ref ? String(raw.ref) : null,
-    name: raw.name ? String(raw.name) : null,
-    highway: raw.highway ? String(raw.highway) : null,
-    road_type: normalizeRoadType(raw.road_type ?? raw.type),
-    total_lanes: parseOptionalNumber(raw.total_lanes ?? raw.lanes),
-    divided: typeof raw.divided === 'boolean' ? raw.divided : null,
-    in_urban: typeof raw.in_urban === 'boolean' ? raw.in_urban : null,
-    maxspeed_osm: parseOptionalNumber(raw.maxspeed_osm ?? raw.maxspeed),
-    posted_limit_kmh: parseOptionalNumber(raw.posted_limit_kmh ?? raw.posted),
-    speed_limit_kmh: speedStatus === 'known' ? parsedLimit : null,
-    speed_status: speedStatus,
-    road_class: raw.road_class ? String(raw.road_class) : null,
-    rule_basis: raw.rule_basis ? String(raw.rule_basis) : null,
-    reason: raw.reason ? String(raw.reason) : null,
-    source_rule: raw.source_rule ? String(raw.source_rule) : null,
-    verified: Boolean(raw.verified),
-    length_km: parseOptionalNumber(raw.length_km),
-  };
 }
 
 function normalizeCollection(
@@ -129,7 +71,7 @@ function normalizeCollection(
       continue;
     }
 
-    const props = normalizeProperties(feat.properties ?? {}, `${prefix}-${i}`);
+    const props: RoadProperties = toRoadProperties(feat.properties ?? {}, `${prefix}-${i}`);
     if (excludeWayIds && props.osm_way_id !== null && excludeWayIds.has(String(props.osm_way_id))) {
       continue;
     }
@@ -150,12 +92,13 @@ async function fetchJsonSafe(url: string): Promise<unknown | null> {
     const res = await fetch(url);
     if (!res.ok) return null;
     return await res.json();
-  } catch {
+  } catch (err) {
+    console.warn(`[atlas] Failed to load ${url}:`, err);
     return null;
   }
 }
 
-function normalizeRulesIndex(raw: unknown): RulesIndex | null {
+export function normalizeRulesIndex(raw: unknown): RulesIndex | null {
   if (!raw || typeof raw !== 'object') return null;
   const data = raw as Record<string, unknown>;
 
@@ -202,7 +145,7 @@ function normalizeRulesIndex(raw: unknown): RulesIndex | null {
   return null;
 }
 
-function normalizeSummary(raw: unknown): DatabaseSummary | null {
+export function normalizeSummary(raw: unknown): DatabaseSummary | null {
   if (!raw || typeof raw !== 'object') return null;
   const data = raw as Record<string, unknown>;
 

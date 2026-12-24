@@ -5,21 +5,23 @@
   "vehicleClass": "LMV_M1",
   "verified": true,
   "status": "verified",
+  "sourceTrust": "official_gov",
   "morthDefaultApplies": false,
+  "tolerancePercent": 5,
   "sources": [
     {
-      "title": "Chandigarh Administration Transport Department Notification No. 2/3/57-H-III(7)-2021/4375 dated 2021-04-20",
+      "title": "Chandigarh Administration Transport Department Notification No. 2/3/57-H-III(7)-2021/4375 dated 2021-04-20 (published 2021-04-21)",
       "notificationNumber": "No. 2/3/57-H-III(7)-2021/4375",
       "date": "2021-04-20",
-      "url": "https://egazette.chd.gov.in",
-      "status": "verified via Chandigarh e-Gazette / chd.gov.in references"
+      "url": "https://egazette.chd.gov.in/OPENFILE.aspx?ID=725+&etype=Notice",
+      "status": "verified directly from Chandigarh Administration Gazette No. 48 (2021-04-21, pp. 246-247) PDF on egazette.chd.gov.in"
     },
     {
       "title": "Chandigarh Administration Transport Department School/Hospital Zone Amendment (August 2022)",
       "notificationNumber": "No. 2/3/57-H-III(7)-2022",
-      "date": "2022-08-01",
-      "url": "https://egazette.chd.gov.in",
-      "status": "verified via ecourtsindia.com / news summaries (25 km/h near schools, colleges, hospitals)"
+      "date": "2022-08-22",
+      "url": null,
+      "status": "reported via ecourtsindia.com and press summaries (25 km/h near schools, higher educational institutions, hospitals); direct egazette.chd.gov.in OPENFILE ID not resolved"
     }
   ],
   "limits": {

@@ -3,24 +3,54 @@
   "slug": "jharkhand",
   "type": "state",
   "vehicleClass": "LMV_M1",
-  "verified": false,
-  "status": "not_known",
-  "morthDefaultApplies": true,
-  "sources": [],
+  "verified": true,
+  "status": "verified",
+  "sourceTrust": "official_gov",
+  "morthDefaultApplies": false,
+  "tolerancePercent": 5,
+  "sources": [
+    {
+      "title": "Transport Department, Government of Jharkhand Notification No. PEE-31/2021-Sa.Su.-24 dated 2022-01-21 (Jharkhand Gazette Extraordinary No. 18 dated 2022-01-28, amending Gazette No. 1171 dated 2018-12-26/28 & Gazette No. 626 dated 2019-08-02)",
+      "notificationNumber": "PEE-31/2021-Sa.Su.-24",
+      "date": "2022-01-21",
+      "url": "https://transport.jharkhand.gov.in/pdf/Speed%20Limit%20of%20Vehicles%20moving%20around%20Municipal%20Corp,%20SH%20&%20NH.pdf",
+      "status": "verified directly from official Jharkhand Gazette Extraordinary PDF hosted on transport.jharkhand.gov.in under Section 112(2) MV Act, 1988"
+    }
+  ],
   "limits": {
     "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "NH_4_PLUS_LANE": 85,
+    "NH_OTHER": 85,
+    "SH_4_LANE": 80,
+    "SH_OTHER": 80,
+    "MDR": 70,
+    "OTHER": 70,
+    "URBAN": 70
+  },
+  "rawNotificationCategories": {
+    "1(c) Motor Car - Near School/Hospital": 25,
+    "1(c) Motor Car - Within Corporation/Municipality limits": 70,
+    "1(c) Motor Car - National Highway": 85,
+    "1(c) Motor Car - State Highway": 80,
+    "1(c) Motor Car - All other Places": 70,
+    "1(d) LMV other than transport vehicle - Near School/Hospital": 25,
+    "1(d) LMV other than transport vehicle - Within Corporation/Municipality limits": 70,
+    "1(d) LMV other than transport vehicle - National Highway": 85,
+    "1(d) LMV other than transport vehicle - State Highway (Median)": 80,
+    "1(d) LMV other than transport vehicle - State Highway (without Median)": 60,
+    "1(d) LMV other than transport vehicle - All other Places": 60,
+    "1(e) LMV and transport vehicle (M1) - Near School/Hospital": 25,
+    "1(e) LMV and transport vehicle (M1) - Within Corporation/Municipality limits": 70,
+    "1(e) LMV and transport vehicle (M1) - National Highway": 65,
+    "1(e) LMV and transport vehicle (M1) - State Highway": 70,
+    "1(e) LMV and transport vehicle (M1) - All other Places": 70
   },
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "No state-wide M1 speed limit gazette notification verified from primary official/gazette sources during research; status is not_known.",
-    "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless modified by state/district notifications under Section 112(2) MV Act and physical signage under Section 116."
+    "Flat limits reflect row 1(c) Motor Car from Jharkhand Gazette Extraordinary No. 18 (2022-01-28): 85 km/h on NH, 80 km/h on SH, 70 km/h within Corporation/Municipality limits and all other places.",
+    "Near Schools and Hospitals, maximum speed limit is 25 km/h across all motor car / LMV classes.",
+    "Note separate rows in the gazette: 1(d) LMV other than transport vehicle has 60 km/h on undivided State Highways (without median) and all other places; 1(e) transport M1 has 65 km/h on NH and 70 km/h on SH/Municipal/Other.",
+    "5% enforcement tolerance applies under the gazette note (no cognizance under Section 183 MV Act, 1988 within 5% of maximum specified speed)."
   ]
 }

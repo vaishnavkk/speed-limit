@@ -5,14 +5,16 @@
   "vehicleClass": "LMV_M1",
   "verified": true,
   "status": "verified_stretch_specific",
+  "sourceTrust": "official_gov",
   "morthDefaultApplies": false,
+  "tolerancePercent": 5,
   "sources": [
     {
       "title": "Delhi Police / GNCTD Gazette Notification F. No. 20/4/2003/HP-II/1324 dated 2021-06-08",
       "notificationNumber": "F. No. 20/4/2003/HP-II/1324",
       "date": "2021-06-08",
-      "url": "https://traffic.delhipolice.gov.in/",
-      "status": "verified directly via delhipolice.gov.in; published in Delhi Gazette Extraordinary Part IV"
+      "url": "https://traffic.delhipolice.gov.in/sites/default/files/uploads/2021/speed_limit.pdf",
+      "status": "verified directly via Delhi Gazette Extraordinary Part IV (No. 154) PDF hosted on traffic.delhipolice.gov.in"
     }
   ],
   "limits": {

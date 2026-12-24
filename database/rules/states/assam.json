@@ -3,29 +3,30 @@
   "slug": "assam",
   "type": "state",
   "vehicleClass": "LMV_M1",
-  "verified": true,
-  "status": "verified",
-  "morthDefaultApplies": false,
+  "verified": false,
+  "status": "not_known",
+  "sourceTrust": "unverified_secondary",
+  "morthDefaultApplies": true,
   "sources": [
     {
       "title": "Transport Department, Government of Assam Notification No. TMV.47/2021/Vol.-IV/136 dated 2022-06-02",
       "notificationNumber": "TMV.47/2021/Vol.-IV/136",
       "date": "2022-06-02",
       "url": null,
-      "status": "verified from regulatory compliance reproductions (Simpliance / TeamLease RegTech) under Section 112(2) MV Act and Rule 95 Assam MV Rules, 2003"
+      "status": "unverified_secondary_only: reproduced on Simpliance / TeamLease RegTech under Section 112(2) MV Act and Rule 95 Assam MV Rules, 2003, but no primary .gov.in/.nic.in or eGazette URL found on transport.assam.gov.in or assam.gov.in"
     }
   ],
   "limits": {
     "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": 100,
-    "NH_OTHER": 80,
-    "SH_4_LANE": 100,
-    "SH_OTHER": 80,
-    "MDR": 80,
-    "OTHER": 80,
-    "URBAN": 60
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
   },
-  "rawNotificationCategories": {
+  "reportedSecondaryLimits": {
     "4-Lane Divided Carriageway (Non-Transport M1)": 100,
     "4-Lane Divided Carriageway (Transport M1)": 80,
     "Other Roads (Non-Transport M1)": 80,
@@ -35,7 +36,7 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Non-transport M1 passenger cars: 100 km/h on 4-lane divided carriageways, 80 km/h on other roads, 60 km/h within municipal limits.",
-    "Transport M1 vehicles (cabs/taxis) have lower limits of 80 km/h (4-lane divided) and 70 km/h (other roads)."
+    "Checked transport.assam.gov.in/document/notification (pages 0-4), transport.assam.gov.in/document/circulars-notifications, and assam.gov.in/egazette.assam.gov.in; only the speed-governor SOP is hosted, and no primary .gov.in/.nic.in URL was found for Notification No. TMV.47/2021/Vol.-IV/136 (2022-06-02).",
+    "Per strict primary-source policy, verified is set to false and status to not_known until an official govt/gazette URL is confirmed; MoRTH S.O. 1522(E) national baseline applies in the interim subject to physical signage under Section 116 MV Act."
   ]
 }

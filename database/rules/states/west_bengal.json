@@ -5,14 +5,22 @@
   "vehicleClass": "LMV_M1",
   "verified": false,
   "status": "partial_verified",
+  "sourceTrust": "partial_official_gov",
   "morthDefaultApplies": true,
   "sources": [
     {
-      "title": "Kolkata Traffic Police & West Bengal Traffic Police Corridor Speed Notifications",
-      "notificationNumber": "WB / Kolkata Traffic Police Notifications",
+      "title": "Barrackpore Police Commissionerate Speed Limit Notification (Commissioner's Order No. 917 dated 2019-03-06)",
+      "notificationNumber": "Commissioner's Order No. 917 (under Transport Dept Notification No. 2827(A)-WT/3M-80/2002 dated 2011-09-01)",
+      "date": "2019-03-06",
+      "url": "https://www.wbtrafficpolice.com/userfiles/file/BKP-PC-917-124.pdf",
+      "status": "verified directly from official PDF on wbtrafficpolice.com: stretch-specific limits on Belghoria Expressway (50-80 km/h), Jessore Road (30-50 km/h), Dumdum Road, etc."
+    },
+    {
+      "title": "West Bengal Traffic Police Commissionerate Notifications Portal",
+      "notificationNumber": "WB Traffic Police Notifications",
       "date": null,
-      "url": "https://wbtrafficpolice.com/",
-      "status": "stretch-specific city limits (60/50/40/30 km/h) reported on wbtrafficpolice.com; no uniform state-wide M1 gazette table verified"
+      "url": "https://www.wbtrafficpolice.com/notification.php",
+      "status": "official portal hosting Commissionerate speed-limit orders; no uniform state-wide M1 gazette table found"
     }
   ],
   "limits": {

@@ -5,6 +5,7 @@
   "vehicleClass": "LMV_M1",
   "verified": true,
   "status": "verified",
+  "sourceTrust": "official_gov",
   "legalBasis": "Proviso to Section 112(1) of the Motor Vehicles Act, 1988",
   "tolerancePercent": 5,
   "sources": [
@@ -12,9 +13,17 @@
       "title": "MoRTH Notification S.O. 1522(E) dated 2018-04-06 (superseding S.O. 1997(E) dated 2014-08-05)",
       "notificationNumber": "S.O. 1522(E)",
       "date": "2018-04-06",
-      "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1539260",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1539335",
       "officialPortal": "https://egazette.gov.in",
-      "status": "verified via PIB Press Release PRID 1539260 and MoRTH Gazette S.O. 1522(E) summaries"
+      "status": "verified directly via PIB Delhi Press Release PRID 1539335 (2018-07-19) reproducing the full S.O. 1522(E) speed limit table"
+    },
+    {
+      "title": "Rajya Sabha Unstarred Question No. 418 (MoRTH Answer & Annexure-I reproducing S.O. 1522(E) dated 2018-04-06)",
+      "notificationNumber": "RS UQ 418 / S.O. 1522(E)",
+      "date": "2026-07-22",
+      "url": "https://sansad.in/getFile/annex/271/AU418_BJUyqC.pdf?source=pqars",
+      "officialPortal": "https://sansad.in",
+      "status": "verified directly on sansad.in Parliament reply PDF attaching S.O. 1522(E) table as Annexure-I"
     },
     {
       "title": "MoRTH Notification G.S.R. 290(E) dated 2015-04-15 (Speed Limiting Devices / Governors for Transport Vehicles)",

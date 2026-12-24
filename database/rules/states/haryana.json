@@ -5,6 +5,7 @@
   "vehicleClass": "LMV_M1",
   "verified": false,
   "status": "partial_verified",
+  "sourceTrust": "unverified_secondary",
   "morthDefaultApplies": true,
   "sources": [
     {
@@ -12,7 +13,7 @@
       "notificationNumber": "Gurugram RTA/GMDA Speed Order",
       "date": null,
       "url": null,
-      "status": "verified for Gurugram municipal/sector roads (60/50/40/30/20 km/h by ROW width, 30 km/h underpasses); state-wide Haryana gazette table not verified"
+      "status": "reported via press briefings (Times Now / Economic Times / HT: 60/50/40/30/20 km/h by ROW width, 30 km/h underpasses); no primary .gov.in PDF found on haryanatransport.gov.in or gmda.gov.in, and state-wide Haryana gazette table is not_known"
     }
   ],
   "limits": {

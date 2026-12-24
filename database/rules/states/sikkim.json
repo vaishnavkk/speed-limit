@@ -5,14 +5,15 @@
   "vehicleClass": "LMV_M1",
   "verified": true,
   "status": "verified",
+  "sourceTrust": "official_gov",
   "morthDefaultApplies": false,
   "sources": [
     {
       "title": "Transport Department, Government of Sikkim Gazette Notification No. 494 dated 2016-12-09",
       "notificationNumber": "Gazette No. 494 (S.G.P.G. - 494/Com.2/Gazette/200 Nos)",
       "date": "2016-12-09",
-      "url": "https://www.sikkim.gov.in/",
-      "status": "verified directly from sikkim.gov.in gazette notification under Section 112(2) MV Act"
+      "url": "https://www.sikkim.gov.in/uploads/Gazette/494_20240926.pdf",
+      "status": "verified directly from scanned Gazette No. 494 PDF hosted on sikkim.gov.in under Section 112(2) MV Act"
     }
   ],
   "limits": {

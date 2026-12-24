@@ -5,14 +5,15 @@
   "vehicleClass": "LMV_M1",
   "verified": true,
   "status": "verified",
+  "sourceTrust": "official_gov",
   "morthDefaultApplies": false,
   "sources": [
     {
       "title": "State Transport Authority (STA), Odisha Notification on Maximum Speed Limit on NH and SH dated 2021-11-20",
       "notificationNumber": "STA Odisha Notification dated 20-11-2021 (Rule 173(1)(a) Odisha MV Rules, 1993)",
       "date": "2021-11-20",
-      "url": "https://odishatransport.gov.in/",
-      "status": "verified directly on odishatransport.gov.in official notification PDF"
+      "url": "https://odishatransport.gov.in/Application/uploadDocuments/LinkDoc/LinkDoc20220228_152429.pdf",
+      "status": "verified directly from official STA Odisha notification PDF hosted on odishatransport.gov.in"
     }
   ],
   "limits": {

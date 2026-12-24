@@ -5,21 +5,22 @@
   "vehicleClass": "LMV_M1",
   "verified": false,
   "status": "partial_verified",
+  "sourceTrust": "partial_official_gov",
   "morthDefaultApplies": true,
   "sources": [
     {
-      "title": "UPEIDA Expressway Speed Limit Guidelines & Winter Fog Orders (Agra-Lucknow, Purvanchal, Bundelkhand)",
-      "notificationNumber": "UPEIDA Expressway Orders",
-      "date": "2024-11-15",
-      "url": null,
-      "status": "verified via news/official UPEIDA seasonal reports: 120 km/h normal; 80 km/h day / 60 km/h night during winter fog (Nov 15 - Feb 15)"
+      "title": "YEIDA Yamuna Expressway Speed Limit Specifications",
+      "notificationNumber": "YEIDA Salient Technical Features",
+      "date": null,
+      "url": "https://yamunaexpresswayauthority.com/About-Us/Infrastructure/yamuna-expressway/salient-features",
+      "status": "verified directly on official YEIDA portal: Speed Limit for LMV 100 km/h, HMV 60 km/h (seasonal winter fog reduction to 75 km/h reported via press/authority advisories)"
     },
     {
-      "title": "YEIDA Yamuna Expressway Speed Limit Orders",
-      "notificationNumber": "YEIDA Yamuna Expressway Order",
-      "date": "2024-12-15",
-      "url": null,
-      "status": "verified: 100 km/h normal for M1 cars; reduced to 75 km/h during winter fog season"
+      "title": "UPEIDA Agra-Lucknow Expressway Specifications & Seasonal Fog Advisories",
+      "notificationNumber": "UPEIDA Agra-Lucknow Expressway",
+      "date": null,
+      "url": "https://upeida.up.gov.in/en/article/agra-lucknow-expressway",
+      "status": "official UPEIDA .up.gov.in portal states 120 km/h design speed; seasonal winter fog limits (80 km/h day / 60 km/h night, Nov 15 - Feb 15) reported in press advisories"
     }
   ],
   "limits": {

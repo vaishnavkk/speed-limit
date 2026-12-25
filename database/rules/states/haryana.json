@@ -38,5 +38,18 @@
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Gurugram urban ROW-based limits are reported; state-wide Haryana Transport Dept order for NH/SH/MDR is not_known."
-  ]
+  ],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
 }

@@ -23,5 +23,18 @@
     "District Collectors/RTAs (e.g., Jaipur) notify stretch-wise highway/urban caps under Section 112(2) MV Act; no verified state-wide M1 gazette table located.",
     "No state-wide M1 speed limit gazette notification verified from primary official/gazette sources during research; status is not_known.",
     "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless modified by state/district notifications under Section 112(2) MV Act and physical signage under Section 116."
-  ]
+  ],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
 }

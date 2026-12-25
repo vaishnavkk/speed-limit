@@ -37,6 +37,20 @@
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Mountain state notification supersedes general national speeds due to hilly terrain.",
-    "URBAN mapped to Category D (15 km/h in bazaars/congested urban nodes); non-congested local roads under Category C are 30 km/h."
-  ]
+    "URBAN mapped to Category D (15 km/h in bazaars/congested urban nodes); non-congested local roads under Category C are 30 km/h.",
+    "Sikkim Gazette No. 494 (2016-12-09) covers Two-Wheelers together with Light Motor Vehicles (Pvt.): 50 km/h NH, 40 km/h SH, 30 km/h other roads, 15 km/h Category D (bazaars/schools/hospitals/congested)."
+  ],
+  "twoWheelerStatus": "verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 50,
+    "NH_OTHER": 50,
+    "SH_4_LANE": 40,
+    "SH_OTHER": 40,
+    "MDR": 30,
+    "OTHER": 30,
+    "URBAN": 15
+  },
+  "schoolZoneLimitKmh": 15,
+  "schoolZoneNote": "Category D: 15 km/h in bazaars, schools, hospitals, mandir crossings, cantonments, check-posts, and congested/damaged roads (Sikkim Gazette No. 494, dated 2016-12-09, sikkim.gov.in)."
 }

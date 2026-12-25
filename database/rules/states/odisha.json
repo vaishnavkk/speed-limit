@@ -36,6 +36,20 @@
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Limits apply to non-transport M1 cars/jeeps (<=8 seats + driver); transport M1 cabs are capped at 80 km/h on 4-lane+ divided carriageways.",
-    "URBAN=50 applies specifically to stretches of NH & SH passing through Municipal / NAC areas; non-NH/SH rural MDR/OTHER roads are not covered by this order (null)."
-  ]
+    "URBAN=50 applies specifically to stretches of NH & SH passing through Municipal / NAC areas; non-NH/SH rural MDR/OTHER roads are not covered by this order (null).",
+    "Two-wheeler (Motor Cycle) limits from STA Odisha Notification dated 2021-11-20 (odishatransport.gov.in): 60 km/h on 4-lane+ divided NH/SH, 50 km/h on other NH/SH, 40 km/h on NH/SH stretches passing through Municipal/NAC areas."
+  ],
+  "twoWheelerStatus": "verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 60,
+    "NH_OTHER": 50,
+    "SH_4_LANE": 60,
+    "SH_OTHER": 50,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": 40
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
 }

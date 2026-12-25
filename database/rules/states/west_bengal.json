@@ -42,6 +42,20 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Kolkata enforces stretch-specific municipal notifications (60/50/40/30 km/h); state-wide West Bengal Transport Dept table is not_known."
-  ]
+    "Kolkata enforces stretch-specific municipal notifications (60/50/40/30 km/h); state-wide West Bengal Transport Dept table is not_known.",
+    "Barrackpore Police Commissionerate Order No. 917 (2019-03-06, wbtrafficpolice.com) specifies stretch-specific two-wheeler and school-stretch limits (e.g. 40 km/h near Kendriya Vidyalaya on Belghoria Expressway); no state-wide 2W or school-zone gazette table found."
+  ],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
 }

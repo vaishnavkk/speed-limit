@@ -51,6 +51,20 @@
     "Flat limits reflect row 1(c) Motor Car from Jharkhand Gazette Extraordinary No. 18 (2022-01-28): 85 km/h on NH, 80 km/h on SH, 70 km/h within Corporation/Municipality limits and all other places.",
     "Near Schools and Hospitals, maximum speed limit is 25 km/h across all motor car / LMV classes.",
     "Note separate rows in the gazette: 1(d) LMV other than transport vehicle has 60 km/h on undivided State Highways (without median) and all other places; 1(e) transport M1 has 65 km/h on NH and 70 km/h on SH/Municipal/Other.",
-    "5% enforcement tolerance applies under the gazette note (no cognizance under Section 183 MV Act, 1988 within 5% of maximum specified speed)."
-  ]
+    "5% enforcement tolerance applies under the gazette note (no cognizance under Section 183 MV Act, 1988 within 5% of maximum specified speed).",
+    "Two-wheeler (Motor Cycle / Scooter) row from Jharkhand Gazette Extraordinary No. 18 (2022-01-28): 80 km/h on NH, 60 km/h on SH (plain/rolling terrain; 40 km/h in hilly terrain), 60 km/h within Corporation/Municipality limits and all other places, 25 km/h near schools/hospitals."
+  ],
+  "twoWheelerStatus": "verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 80,
+    "NH_OTHER": 80,
+    "SH_4_LANE": 60,
+    "SH_OTHER": 60,
+    "MDR": 60,
+    "OTHER": 60,
+    "URBAN": 60
+  },
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h near schools and hospitals across motor car, LMV, and motorcycle/scooter classes (Jharkhand Gazette Extraordinary No. 18, dated 2022-01-28, transport.jharkhand.gov.in)."
 }

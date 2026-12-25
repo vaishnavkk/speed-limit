@@ -63,6 +63,20 @@
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Delhi speed limits are stretch-specific (70/60/50 km/h on designated corridors/arterials, 40 km/h on flyover loops/curves, 30 km/h on minor/residential/service roads).",
-    "Commercial taxis/cabs under M1 have parity with private cars; 5% tolerance applies under the notification."
-  ]
+    "Commercial taxis/cabs under M1 have parity with private cars; 5% tolerance applies under the notification.",
+    "Two-wheeler limits under Delhi Gazette Notification F. No. 20/4/2003/HP-II/1324 (2021-06-08) are stretch-specific: 60 km/h on designated high-speed corridors/arterials (where cars are 70/60 km/h), 50 km/h on designated 50 km/h arterials, 40 km/h on flyover loops/curves, and 30 km/h on minor/residential/market/service roads."
+  ],
+  "twoWheelerStatus": "verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": 30,
+    "URBAN": 50
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
 }

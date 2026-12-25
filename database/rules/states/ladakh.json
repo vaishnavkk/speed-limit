@@ -36,6 +36,20 @@
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Leh District Administration (leh.nic.in) notified a uniform 30 km/h speed limit for all motor vehicles within Leh town municipal limits.",
-    "No UT-wide M1 speed limit gazette notification for highways verified; MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies on highways unless modified by district notifications under Section 112(2) MV Act and physical signage under Section 116."
-  ]
+    "No UT-wide M1 speed limit gazette notification for highways verified; MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies on highways unless modified by district notifications under Section 112(2) MV Act and physical signage under Section 116.",
+    "Leh District Administration (leh.nic.in, 2022-03-31) uniform 30 km/h limit within Leh town municipal limits applies to all types of motor vehicles including two-wheelers; UT-wide highway 2W limits not verified."
+  ],
+  "twoWheelerStatus": "partial_verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
 }

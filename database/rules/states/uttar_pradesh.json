@@ -47,6 +47,20 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Expressway corridor speed limits and seasonal winter reductions are verified; state-wide SH/MDR/municipal rules are not_known (MoRTH S.O. 1522(E) ceiling applies subject to local signage)."
-  ]
+    "Expressway corridor speed limits and seasonal winter reductions are verified; state-wide SH/MDR/municipal rules are not_known (MoRTH S.O. 1522(E) ceiling applies subject to local signage).",
+    "Two-wheelers are generally prohibited on major access-controlled UP expressways (Yamuna, Agra-Lucknow, Purvanchal, Bundelkhand, Gorakhpur Link); state-wide 2W limits on other roads are not_known."
+  ],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
 }

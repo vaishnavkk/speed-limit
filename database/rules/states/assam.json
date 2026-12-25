@@ -38,5 +38,23 @@
   "notes": [
     "Checked transport.assam.gov.in/document/notification (pages 0-4), transport.assam.gov.in/document/circulars-notifications, and assam.gov.in/egazette.assam.gov.in; only the speed-governor SOP is hosted, and no primary .gov.in/.nic.in URL was found for Notification No. TMV.47/2021/Vol.-IV/136 (2022-06-02).",
     "Per strict primary-source policy, verified is set to false and status to not_known until an official govt/gazette URL is confirmed; MoRTH S.O. 1522(E) national baseline applies in the interim subject to physical signage under Section 116 MV Act."
-  ]
+  ],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+  "reportedSecondaryTwoWheelerLimits": {
+    "4-Lane Divided Carriageway (Motor Cycle)": 80,
+    "Other Roads (Motor Cycle)": 60,
+    "Roads within Municipal Limits (Motor Cycle)": 50
+  }
 }

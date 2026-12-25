@@ -53,7 +53,21 @@
     "M1 category: motor vehicles used for carriage of passengers comprising not more than 8 seats in addition to driver's seat.",
     "5% enforcement tolerance: no cognizance under Section 183 of MV Act, 1988 if detected speed is within 5% of maximum limit.",
     "Under Section 112(2) of MV Act, 1988, State Governments and local authorities can notify lower limits; physical road signs under Section 116 override general ceilings.",
-    "Legal note: Madras High Court quashed S.O. 1522(E) in September 2021 directing reversion to S.O. 1997(E) (2014: 100 km/h ceiling); Central Government filed an appeal in the Supreme Court in February 2022."
+    "Legal note: Madras High Court quashed S.O. 1522(E) in September 2021 directing reversion to S.O. 1997(E) (2014: 100 km/h ceiling); Central Government filed an appeal in the Supreme Court in February 2022.",
+    "Two-wheeler (Motor Cycle) limits under S.O. 1522(E) (2018-04-06): 80 km/h* on access-controlled expressways (*if permitted to ply on expressway), 80 km/h on 4-lane+ divided carriageways, 60 km/h within municipal limits and on other roads. Under CMVR Rule 138, when carrying a child below 4 years on a motorcycle, speed must not exceed 40 km/h."
   ],
-  "osmMaxspeedPolicy": "conflict_unknown"
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "twoWheelerStatus": "verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": 80,
+    "NH_4_PLUS_LANE": 80,
+    "NH_OTHER": 60,
+    "SH_4_LANE": 80,
+    "SH_OTHER": 60,
+    "MDR": 60,
+    "OTHER": 60,
+    "URBAN": 60
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No national statutory school-zone speed limit is specified in MoRTH S.O. 1522(E) (2018-04-06); state/local orders and posted signs under Section 116 MV Act govern school zones."
 }

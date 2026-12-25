@@ -50,6 +50,20 @@
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "UT Chandigarh classifies urban roads by carriageway design: 60 km/h (dual carriageway with divider), 50 km/h (single carriageway), 40 km/h (sector roads), and 25 km/h outside schools/hospitals.",
-    "URBAN is set to null in flat limits so consumers check `divided`: 60 km/h applies ONLY to dual-carriageway divided roads (divided=true); single-carriageway undivided city roads are 50 km/h (divided=false) and internal sector roads are 40 km/h."
-  ]
+    "URBAN is set to null in flat limits so consumers check `divided`: 60 km/h applies ONLY to dual-carriageway divided roads (divided=true); single-carriageway undivided city roads are 50 km/h (divided=false) and internal sector roads are 40 km/h.",
+    "Two-wheeler limits (45 km/h dual carriageway, 40 km/h single carriageway and sector roads) are reported under Notification No. 2/3/57-H-III(7)-2021/4375 (2021-04-20); URBAN is null so consumers check carriageway design."
+  ],
+  "twoWheelerStatus": "partial_verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": 45,
+    "NH_OTHER": 40,
+    "SH_4_LANE": 45,
+    "SH_OTHER": 40,
+    "MDR": 40,
+    "OTHER": 40,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h near schools, higher educational institutions, and hospitals (reported under Chandigarh Notification No. 2/3/57-H-III(7)-2022 dated 2022-08-22 via secondary summaries; direct egazette.chd.gov.in PDF ID not resolved)."
 }

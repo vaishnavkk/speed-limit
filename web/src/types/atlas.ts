@@ -51,9 +51,11 @@ export interface StateRuleEntry {
   type?: string;
   verified: boolean;
   status?: string;
+  sourceTrust?: string | null;
   morthDefaultApplies?: boolean;
   vehicleClass?: string;
   limits?: Record<string, number | null>;
+  urbanLimitsByDivided?: Record<string, number>;
   specialCorridors?: Record<string, unknown> | unknown[] | null;
   sources?: RuleSourceItem[];
   notes?: string;
@@ -77,6 +79,7 @@ export interface StateSummaryRow {
   state: string;
   state_code?: string;
   verified_rules?: boolean;
+  geojson_file?: string;
   segments: number;
   total_km: number;
   known_segments: number;
@@ -99,6 +102,7 @@ export interface DatabaseSummary {
   generated_at?: string;
   vehicle_class?: string;
   totals: DatabaseTotals;
+  state_files?: Record<string, string>;
   by_state: StateSummaryRow[];
   by_road_type?: Record<string, { segments: number; total_km: number; known_km?: number; not_known_km?: number }>;
   by_rule_basis?: Record<string, { segments: number; total_km: number }>;

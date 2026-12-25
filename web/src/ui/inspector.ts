@@ -1,4 +1,4 @@
-import type { RoadProperties } from '../types/atlas.ts';
+import type { RoadProperties, RuleSourceItem, StateRuleEntry } from '../types/atlas.ts';
 import { escapeHtml, isFiniteNumber } from '../utils/format.ts';
 
 function formatBoolLabel(val: boolean | null | undefined, trueLabel: string, falseLabel: string): string {
@@ -7,7 +7,7 @@ function formatBoolLabel(val: boolean | null | undefined, trueLabel: string, fal
   return 'Not recorded';
 }
 
-function formatRoadType(roadType: string): string {
+export function formatRoadType(roadType: string): string {
   switch (roadType) {
     case 'EXPRESSWAY':
       return 'Expressway';
@@ -18,7 +18,7 @@ function formatRoadType(roadType: string): string {
     case 'MDR':
       return 'Major District Road (MDR)';
     case 'OTHER':
-      return 'Other Road';
+      return 'Other / UT Road';
     default:
       return 'Unknown';
   }
@@ -37,6 +37,34 @@ function formatRuleBasis(basis: string | null): string {
     default:
       return basis ? basis : '—';
   }
+}
+
+export function renderJurisdictionAuditBadge(entry: StateRuleEntry | null | undefined): string {
+  if (!entry) return '';
+  if (entry.verified || entry.status === 'verified' || entry.status === 'verified_stretch_specific') {
+    const label = entry.status === 'verified_stretch_specific' ? 'Verified (Stretch)' : 'Verified Gazette';
+    return `<span class="status-badge is-known">${escapeHtml(label)}</span>`;
+  }
+  if (entry.status === 'partial_verified') {
+    return '<span class="status-badge is-unverified">Partial (Corridors)</span>';
+  }
+  return '<span class="status-badge is-not-known">Not known</span>';
+}
+
+function renderCitationLinks(
+  sources: RuleSourceItem[] | undefined,
+  maxItems = 3
+): string {
+  if (!sources || sources.length === 0) return '';
+  const items = sources.slice(0, maxItems).map((src) => {
+    const meta = [src.notificationNumber, src.date].filter(Boolean).join(' · ');
+    const linkTarget = src.url ?? src.officialPortal ?? null;
+    const titleHtml = linkTarget
+      ? `<a href="${escapeHtml(linkTarget)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.title)}</a>`
+      : `<span>${escapeHtml(src.title)}</span>`;
+    return `<li>${titleHtml}${meta ? ` <span class="mono">(${escapeHtml(meta)})</span>` : ''}</li>`;
+  });
+  return `<ul class="inspector-citations">${items.join('')}</ul>`;
 }
 
 export function renderHoverCard(el: HTMLElement, props: RoadProperties | null): void {
@@ -66,14 +94,16 @@ export function renderHoverCard(el: HTMLElement, props: RoadProperties | null): 
 export function renderInspector(
   container: HTMLElement,
   clearBtn: HTMLButtonElement,
-  props: RoadProperties | null
+  props: RoadProperties | null,
+  stateRule?: StateRuleEntry | null,
+  nationalBaseline?: StateRuleEntry | null
 ): void {
   if (!props) {
     clearBtn.hidden = true;
     container.innerHTML = `
       <div class="inspector-empty">
         <p>Click any road segment on the map to inspect its speed limit, highway classification, lane count, urban/rural status, and official source rule.</p>
-        <p class="hint-note">Zoom in to z11+ to see all local segments and roads marked <strong>Not known</strong>.</p>
+        <p class="hint-note">Zoom in to z8+ for lazy-loaded State Highways / UT roads, and z11+ for all local segments marked <strong>Not known</strong>.</p>
       </div>
     `;
     return;
@@ -116,12 +146,26 @@ export function renderInspector(
          </div>`
       : '';
 
+  const relevantSources =
+    props.rule_basis === 'morth_national_default'
+      ? nationalBaseline?.sources
+      : stateRule?.sources;
+  const auditBadge =
+    props.rule_basis === 'morth_national_default'
+      ? renderJurisdictionAuditBadge(nationalBaseline)
+      : renderJurisdictionAuditBadge(stateRule);
+  const citationsHtml = renderCitationLinks(relevantSources);
+
   const sourceHtml =
-    props.source_rule || props.rule_basis
+    props.source_rule || props.rule_basis || citationsHtml || auditBadge
       ? `<div class="source-box">
-           <strong>Rule Basis &amp; Source</strong>
+           <div class="source-box-head">
+             <strong>Rule Basis &amp; Official Citations</strong>
+             ${auditBadge}
+           </div>
            ${props.rule_basis ? `<div>${escapeHtml(formatRuleBasis(props.rule_basis))}</div>` : ''}
-           ${props.source_rule ? `<div>${escapeHtml(props.source_rule)}</div>` : ''}
+           ${props.source_rule ? `<div class="source-rule-text">${escapeHtml(props.source_rule)}</div>` : ''}
+           ${citationsHtml}
          </div>`
       : '';
 

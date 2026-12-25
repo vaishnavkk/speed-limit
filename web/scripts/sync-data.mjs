@@ -6,6 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(webDir, '..');
 const targetDir = path.join(webDir, 'public', 'data');
+const targetStatesDir = path.join(targetDir, 'states');
 
 const customDbDir = process.env.DATABASE_DIR
   ? path.resolve(process.env.DATABASE_DIR)
@@ -19,16 +20,13 @@ const customRoadsDir = process.env.ROADS_DIR
   ? path.resolve(process.env.ROADS_DIR)
   : path.join(customDbDir, 'roads');
 
+const customStatesDir = path.join(customRoadsDir, 'states');
+
 const mappings = [
   {
     src: path.join(customRoadsDir, 'india_major_roads.geojson'),
     dest: path.join(targetDir, 'india_major_roads.geojson'),
     label: 'India major roads GeoJSON',
-  },
-  {
-    src: path.join(customRoadsDir, 'kerala_roads.geojson'),
-    dest: path.join(targetDir, 'kerala_roads.geojson'),
-    label: 'Kerala roads GeoJSON',
   },
   {
     src: path.join(customRulesDir, 'index.json'),
@@ -53,6 +51,7 @@ const mappings = [
 ];
 
 fs.mkdirSync(targetDir, { recursive: true });
+fs.mkdirSync(targetStatesDir, { recursive: true });
 
 let copiedCount = 0;
 for (const { src, dest, label } of mappings) {
@@ -66,6 +65,34 @@ for (const { src, dest, label } of mappings) {
   } else {
     console.log(`[sync-data] Pending: ${src} not yet present`);
   }
+}
+
+if (fs.existsSync(customStatesDir)) {
+  const stateFiles = fs
+    .readdirSync(customStatesDir)
+    .filter((name) => name.endsWith('.geojson'))
+    .sort();
+  const expectedSet = new Set(stateFiles);
+
+  for (const existing of fs.readdirSync(targetStatesDir)) {
+    if (existing.endsWith('.geojson') && !expectedSet.has(existing)) {
+      fs.unlinkSync(path.join(targetStatesDir, existing));
+    }
+  }
+
+  let stateBytes = 0;
+  for (const file of stateFiles) {
+    const src = path.join(customStatesDir, file);
+    const dest = path.join(targetStatesDir, file);
+    fs.copyFileSync(src, dest);
+    stateBytes += fs.statSync(dest).size;
+    copiedCount++;
+  }
+
+  const totalMb = (stateBytes / (1024 * 1024)).toFixed(2);
+  console.log(`[sync-data] Copied ${stateFiles.length} state/UT GeoJSON files (${totalMb} MB) into public/data/states/`);
+} else {
+  console.log(`[sync-data] Pending: ${customStatesDir} not yet present`);
 }
 
 console.log(`[sync-data] Done (${copiedCount} files synced from ${customDbDir}).`);

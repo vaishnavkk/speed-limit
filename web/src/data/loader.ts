@@ -3,10 +3,12 @@ import type {
   RoadFeature,
   RoadFeatureCollection,
   RoadProperties,
+  RoadType,
   RulesIndex,
   StateRuleEntry,
   StateSummaryRow,
 } from '../types/atlas.ts';
+import { findStateCodeByName } from '../map/states.ts';
 import { toRoadProperties } from '../utils/format.ts';
 
 export interface SearchEntry {
@@ -15,17 +17,29 @@ export interface SearchEntry {
   center: [number, number];
   zoom: number;
   state: string;
+  stateCode: string | null;
+  roadType: RoadType;
   featureId: string;
 }
 
 export interface LoadedAtlasData {
   indiaMajor: RoadFeatureCollection;
-  keralaDetail: RoadFeatureCollection;
   rulesIndex: RulesIndex | null;
   summary: DatabaseSummary | null;
   uniqueLimits: number[];
   searchEntries: SearchEntry[];
   loadedSources: string[];
+}
+
+export interface StateDetailLoadResult {
+  stateCode: string;
+  collection: RoadFeatureCollection;
+  uniqueLimits: number[];
+  searchEntries: SearchEntry[];
+}
+
+export function getStateGeoJsonUrl(stateCode: string): string {
+  return `./data/states/${stateCode.trim().toUpperCase()}.geojson`;
 }
 
 function computeLineMidpoint(geometry: GeoJSON.LineString | GeoJSON.MultiLineString): [number, number] {
@@ -43,7 +57,7 @@ function computeLineMidpoint(geometry: GeoJSON.LineString | GeoJSON.MultiLineStr
   return [79.0, 21.8];
 }
 
-function normalizeCollection(
+export function normalizeCollection(
   rawGeojson: unknown,
   prefix: string,
   excludeWayIds?: Set<string>
@@ -111,9 +125,11 @@ export function normalizeRulesIndex(raw: unknown): RulesIndex | null {
   if (rawList) {
     const states = rawList.map((item) => {
       const entry = item as StateRuleEntry;
+      const stateName = entry.jurisdiction ?? entry.state ?? 'Unknown';
       return {
         ...entry,
-        state: entry.jurisdiction ?? entry.state ?? 'Unknown',
+        state: stateName,
+        state_code: entry.state_code ?? findStateCodeByName(stateName) ?? undefined,
       };
     });
     return {
@@ -129,11 +145,15 @@ export function normalizeRulesIndex(raw: unknown): RulesIndex | null {
 
   if (data.states && typeof data.states === 'object') {
     const entries = Object.entries(data.states as Record<string, StateRuleEntry>).map(
-      ([slug, entry]) => ({
-        ...entry,
-        slug: entry.slug ?? slug,
-        state: entry.jurisdiction ?? entry.state ?? slug,
-      })
+      ([slug, entry]) => {
+        const stateName = entry.jurisdiction ?? entry.state ?? slug;
+        return {
+          ...entry,
+          slug: entry.slug ?? slug,
+          state: stateName,
+          state_code: entry.state_code ?? findStateCodeByName(stateName) ?? undefined,
+        };
+      }
     );
     return {
       vehicleClass: typeof data.vehicleClass === 'string' ? data.vehicleClass : 'LMV_M1',
@@ -167,6 +187,10 @@ export function normalizeSummary(raw: unknown): DatabaseSummary | null {
   return {
     generated_at: typeof data.generated_at === 'string' ? data.generated_at : undefined,
     vehicle_class: typeof data.vehicle_class === 'string' ? data.vehicle_class : 'LMV_M1',
+    state_files:
+      data.state_files && typeof data.state_files === 'object'
+        ? (data.state_files as Record<string, string>)
+        : undefined,
     totals: {
       segments: Number(totalsObj.segments ?? totalsObj.total_segments ?? 0),
       total_km: Number(totalsObj.total_km ?? 0),
@@ -185,11 +209,7 @@ export function normalizeSummary(raw: unknown): DatabaseSummary | null {
   };
 }
 
-function buildFallbackSummary(
-  indiaMajor: RoadFeatureCollection,
-  keralaDetail: RoadFeatureCollection
-): DatabaseSummary {
-  const all = [...indiaMajor.features, ...keralaDetail.features];
+function buildFallbackSummary(indiaMajor: RoadFeatureCollection): DatabaseSummary {
   const byStateMap = new Map<string, StateSummaryRow>();
 
   let totalKm = 0;
@@ -198,7 +218,7 @@ function buildFallbackSummary(
   let notKnownSegments = 0;
   let notKnownKm = 0;
 
-  for (const feat of all) {
+  for (const feat of indiaMajor.features) {
     const p = feat.properties;
     const km = p.length_km ?? 0;
     totalKm += km;
@@ -237,7 +257,7 @@ function buildFallbackSummary(
 
   return {
     totals: {
-      segments: all.length,
+      segments: indiaMajor.features.length,
       total_km: Number(totalKm.toFixed(2)),
       known_segments: knownSegments,
       known_km: Number(knownKm.toFixed(2)),
@@ -248,87 +268,167 @@ function buildFallbackSummary(
   };
 }
 
-function buildSearchIndex(
-  indiaMajor: RoadFeatureCollection,
-  keralaDetail: RoadFeatureCollection
+export function extractUniqueLimits(features: RoadFeature[]): number[] {
+  const limitSet = new Set<number>();
+  for (const feat of features) {
+    if (feat.properties.speed_limit_kmh !== null) {
+      limitSet.add(feat.properties.speed_limit_kmh);
+    }
+  }
+  return Array.from(limitSet).sort((a, b) => a - b);
+}
+
+export function normalizeSearchText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[-–—/(),.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function buildSearchEntries(
+  features: RoadFeature[],
+  seenKeys = new Set<string>(),
+  maxNewEntries = 2500
 ): SearchEntry[] {
-  const seen = new Set<string>();
   const entries: SearchEntry[] = [];
 
-  const pushEntries = (features: RoadFeature[], limit: number) => {
-    for (const feat of features) {
+  const pushEntries = (subset: RoadFeature[], limit: number) => {
+    for (const feat of subset) {
+      if (entries.length >= limit) break;
       const p = feat.properties;
       const title = [p.ref, p.name].filter(Boolean).join(' — ');
       if (!title) continue;
       const dedupKey = `${p.state}::${title.toLowerCase()}`;
-      if (seen.has(dedupKey)) continue;
-      seen.add(dedupKey);
+      if (seenKeys.has(dedupKey)) continue;
+      seenKeys.add(dedupKey);
 
       entries.push({
         label: `${title} (${p.state})`,
-        searchText: `${title} ${p.state} ${p.road_type}`.toLowerCase(),
+        searchText: normalizeSearchText(`${title} ${p.state} ${p.state_code ?? ''} ${p.road_type}`),
         center: computeLineMidpoint(feat.geometry),
         zoom: p.road_type === 'EXPRESSWAY' || p.road_type === 'NH' ? 10.5 : 12.0,
         state: p.state,
+        stateCode: p.state_code ?? findStateCodeByName(p.state),
+        roadType: p.road_type,
         featureId: p.id,
       });
-      if (entries.length >= limit) break;
     }
   };
 
-  // Prioritize known segments and Kerala detail alongside national corridors
-  const all = [...keralaDetail.features, ...indiaMajor.features];
   pushEntries(
-    all.filter((f) => f.properties.speed_status === 'known'),
-    600
+    features.filter((f) => f.properties.speed_status === 'known'),
+    Math.min(600, maxNewEntries)
   );
-  pushEntries(all, 2500);
+  pushEntries(features, maxNewEntries);
 
   return entries;
 }
 
+export function findSearchMatch(entries: SearchEntry[], rawQuery: string): SearchEntry | undefined {
+  const exact = rawQuery.trim().toLowerCase();
+  const normalized = normalizeSearchText(rawQuery);
+  if (!normalized) return undefined;
+
+  const exactMatch = entries.find((e) => e.label.toLowerCase() === exact);
+  if (exactMatch) return exactMatch;
+
+  const substringMatch = entries.find((e) => e.searchText.includes(normalized));
+  if (substringMatch) return substringMatch;
+
+  const tokens = normalized.split(' ').filter(Boolean);
+  if (tokens.length > 1) {
+    return entries.find((e) => tokens.every((tok) => e.searchText.includes(tok)));
+  }
+  return undefined;
+}
+
+export function findStateRuleForSegment(
+  rulesIndex: RulesIndex | null,
+  stateName: string,
+  stateCode?: string | null
+): StateRuleEntry | null {
+  if (!rulesIndex) return null;
+  const normCode = stateCode?.trim().toUpperCase();
+  const normName = stateName.trim().toLowerCase();
+
+  return (
+    rulesIndex.states.find(
+      (entry) =>
+        (normCode && entry.state_code?.toUpperCase() === normCode) ||
+        entry.state.toLowerCase() === normName
+    ) ?? null
+  );
+}
+
+export function createStateDetailLoader(
+  fetcher: (url: string) => Promise<unknown | null> = fetchJsonSafe
+) {
+  const cache = new Map<string, StateDetailLoadResult>();
+  const inFlight = new Map<string, Promise<StateDetailLoadResult | null>>();
+
+  const loadState = async (rawStateCode: string): Promise<StateDetailLoadResult | null> => {
+    const stateCode = rawStateCode.trim().toUpperCase();
+    if (!stateCode) return null;
+
+    const cached = cache.get(stateCode);
+    if (cached) return cached;
+
+    const pending = inFlight.get(stateCode);
+    if (pending) return pending;
+
+    const task = (async (): Promise<StateDetailLoadResult | null> => {
+      const raw = await fetcher(getStateGeoJsonUrl(stateCode));
+      if (!raw) return null;
+      const collection = normalizeCollection(raw, stateCode.toLowerCase());
+      const result: StateDetailLoadResult = {
+        stateCode,
+        collection,
+        uniqueLimits: extractUniqueLimits(collection.features),
+        searchEntries: buildSearchEntries(collection.features, new Set<string>(), 500),
+      };
+      cache.set(stateCode, result);
+      return result;
+    })();
+
+    inFlight.set(stateCode, task);
+    try {
+      return await task;
+    } finally {
+      inFlight.delete(stateCode);
+    }
+  };
+
+  return {
+    loadState,
+    hasState: (code: string) => cache.has(code.trim().toUpperCase()),
+    getCachedState: (code: string) => cache.get(code.trim().toUpperCase()) ?? null,
+    getLoadedStateCodes: () => Array.from(cache.keys()),
+  };
+}
+
 export async function loadAtlasData(): Promise<LoadedAtlasData> {
-  const [rawIndia, rawKerala, rawRules, rawSummary] = await Promise.all([
+  const [rawIndia, rawRules, rawSummary] = await Promise.all([
     fetchJsonSafe('./data/india_major_roads.geojson'),
-    fetchJsonSafe('./data/kerala_roads.geojson'),
     fetchJsonSafe('./data/rules_index.json'),
     fetchJsonSafe('./data/summary.json'),
   ]);
 
   const loadedSources: string[] = [];
   if (rawIndia) loadedSources.push('india_major_roads.geojson');
-  if (rawKerala) loadedSources.push('kerala_roads.geojson');
   if (rawRules) loadedSources.push('rules_index.json');
   if (rawSummary) loadedSources.push('summary.json');
 
-  const keralaDetail = normalizeCollection(rawKerala, 'kl');
-  const keralaWayIds = new Set<string>();
-  for (const feat of keralaDetail.features) {
-    if (feat.properties.osm_way_id !== null) {
-      keralaWayIds.add(String(feat.properties.osm_way_id));
-    }
-  }
-
-  // Exclude Kerala ways already present in kerala_roads.geojson to prevent double-rendering
-  const indiaMajor = normalizeCollection(rawIndia, 'in', keralaWayIds);
-
-  const limitSet = new Set<number>();
-  for (const feat of [...indiaMajor.features, ...keralaDetail.features]) {
-    if (feat.properties.speed_limit_kmh !== null) {
-      limitSet.add(feat.properties.speed_limit_kmh);
-    }
-  }
-
+  const indiaMajor = normalizeCollection(rawIndia, 'in');
   const rulesIndex = normalizeRulesIndex(rawRules);
-  const summary = normalizeSummary(rawSummary) ?? buildFallbackSummary(indiaMajor, keralaDetail);
-  const searchEntries = buildSearchIndex(indiaMajor, keralaDetail);
+  const summary = normalizeSummary(rawSummary) ?? buildFallbackSummary(indiaMajor);
+  const searchEntries = buildSearchEntries(indiaMajor.features);
 
   return {
     indiaMajor,
-    keralaDetail,
     rulesIndex,
     summary,
-    uniqueLimits: Array.from(limitSet).sort((a, b) => a - b),
+    uniqueLimits: extractUniqueLimits(indiaMajor.features),
     searchEntries,
     loadedSources,
   };

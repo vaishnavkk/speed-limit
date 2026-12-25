@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>India Road Speed Limit Atlas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23fff' stroke='%23c81e1e' stroke-width='7'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%231e242b'%3E80%3C/text%3E%3C/svg%3E">
   <meta name="description" content="Classic interactive road-atlas map of verified Indian road speed limits (LMV/M1) and unknown-limit segments.">
 </head>
 <body>
@@ -36,26 +37,45 @@
           <h2 id="nav-heading" class="section-heading">Jump to State or Road</h2>
           <search>
             <form id="jump-form" class="jump-form">
-              <label for="state-select" class="field-label">State / Region</label>
+              <label for="state-select" class="field-label">State / Union Territory (36)</label>
               <select id="state-select" name="state" class="atlas-select">
                 <option value="india">India Overview (z4.5)</option>
-                <option value="Kerala">Kerala (Full NH/SH Detail)</option>
-                <option value="Chandigarh">Chandigarh</option>
-                <option value="Delhi">Delhi NCR</option>
-                <option value="Tamil Nadu">Tamil Nadu</option>
-                <option value="Karnataka">Karnataka</option>
-                <option value="Maharashtra">Maharashtra</option>
-                <option value="Telangana">Telangana</option>
-                <option value="Andhra Pradesh">Andhra Pradesh</option>
-                <option value="Gujarat">Gujarat</option>
-                <option value="Uttar Pradesh">Uttar Pradesh</option>
-                <option value="Rajasthan">Rajasthan</option>
-                <option value="West Bengal">West Bengal</option>
-                <option value="Haryana">Haryana</option>
-                <option value="Punjab">Punjab</option>
-                <option value="Odisha">Odisha</option>
-                <option value="Assam">Assam</option>
-                <option value="Goa">Goa</option>
+                <option value="IN-AN">Andaman and Nicobar Islands (IN-AN)</option>
+                <option value="IN-AP">Andhra Pradesh (IN-AP)</option>
+                <option value="IN-AR">Arunachal Pradesh (IN-AR)</option>
+                <option value="IN-AS">Assam (IN-AS)</option>
+                <option value="IN-BR">Bihar (IN-BR)</option>
+                <option value="IN-CH">Chandigarh (IN-CH)</option>
+                <option value="IN-CG">Chhattisgarh (IN-CG)</option>
+                <option value="IN-DH">Dadra and Nagar Haveli and Daman and Diu (IN-DH)</option>
+                <option value="IN-DL">Delhi (IN-DL)</option>
+                <option value="IN-GA">Goa (IN-GA)</option>
+                <option value="IN-GJ">Gujarat (IN-GJ)</option>
+                <option value="IN-HR">Haryana (IN-HR)</option>
+                <option value="IN-HP">Himachal Pradesh (IN-HP)</option>
+                <option value="IN-JK">Jammu and Kashmir (IN-JK)</option>
+                <option value="IN-JH">Jharkhand (IN-JH)</option>
+                <option value="IN-KA">Karnataka (IN-KA)</option>
+                <option value="IN-KL">Kerala (IN-KL)</option>
+                <option value="IN-LA">Ladakh (IN-LA)</option>
+                <option value="IN-LD">Lakshadweep (IN-LD)</option>
+                <option value="IN-MP">Madhya Pradesh (IN-MP)</option>
+                <option value="IN-MH">Maharashtra (IN-MH)</option>
+                <option value="IN-MN">Manipur (IN-MN)</option>
+                <option value="IN-ML">Meghalaya (IN-ML)</option>
+                <option value="IN-MZ">Mizoram (IN-MZ)</option>
+                <option value="IN-NL">Nagaland (IN-NL)</option>
+                <option value="IN-OD">Odisha (IN-OD)</option>
+                <option value="IN-PY">Puducherry (IN-PY)</option>
+                <option value="IN-PB">Punjab (IN-PB)</option>
+                <option value="IN-RJ">Rajasthan (IN-RJ)</option>
+                <option value="IN-SK">Sikkim (IN-SK)</option>
+                <option value="IN-TN">Tamil Nadu (IN-TN)</option>
+                <option value="IN-TS">Telangana (IN-TS)</option>
+                <option value="IN-TR">Tripura (IN-TR)</option>
+                <option value="IN-UK">Uttarakhand (IN-UK)</option>
+                <option value="IN-UP">Uttar Pradesh (IN-UP)</option>
+                <option value="IN-WB">West Bengal (IN-WB)</option>
               </select>
 
               <label for="road-search" class="field-label">Find Road Ref or Name</label>
@@ -65,7 +85,7 @@
                   type="search"
                   name="q"
                   list="road-suggestions"
-                  placeholder="e.g. NH 66, SH 1, Expressway"
+                  placeholder="e.g. NH 66, Samruddhi, SH 1, Kavaratti"
                   autocomplete="off"
                   autocorrect="off"
                   autocapitalize="none"
@@ -122,7 +142,7 @@
               <label class="check-option">
                 <input type="checkbox" name="road-type" value="OTHER" checked>
                 <span class="swatch swatch-other" aria-hidden="true"></span>
-                <span>MDR / Other</span>
+                <span>Other / UT Roads</span>
               </label>
             </div>
           </fieldset>
@@ -162,7 +182,7 @@
             </li>
             <li class="legend-item">
               <span class="legend-line legend-line-sh" aria-hidden="true"></span>
-              <span>State Highway (z8+ visible)</span>
+              <span>State Highway / UT Other (z8+ lazy-loaded)</span>
             </li>
             <li class="legend-item">
               <span class="legend-line legend-line-unknown" aria-hidden="true"></span>

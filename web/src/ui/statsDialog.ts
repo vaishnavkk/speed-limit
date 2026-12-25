@@ -1,4 +1,4 @@
-import type { DatabaseSummary, RulesIndex } from '../types/atlas.ts';
+import type { DatabaseSummary, RulesIndex, StateRuleEntry } from '../types/atlas.ts';
 import { escapeHtml, isFiniteNumber } from '../utils/format.ts';
 
 function formatNum(n: number | undefined | null): string {
@@ -8,7 +8,7 @@ function formatNum(n: number | undefined | null): string {
 
 function formatKm(n: number | undefined | null): string {
   if (!isFiniteNumber(n)) return '—';
-  return `${n.toLocaleString('en-IN', { maximumFractionDigits: 1 })} km`;
+  return `${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })} km`;
 }
 
 function renderSummaryPanel(summary: DatabaseSummary | null): string {
@@ -17,6 +17,12 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
   }
 
   const t = summary.totals;
+  const knownPctText = isFiniteNumber(t.known_pct_km)
+    ? `${t.known_pct_km.toFixed(2)}% of km`
+    : t.total_km > 0
+      ? `${((t.known_km / t.total_km) * 100).toFixed(2)}% of km`
+      : '—';
+
   const rows = (summary.by_state ?? [])
     .map(
       (r) => `
@@ -89,10 +95,12 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
       <div class="kpi-card">
         <div class="kpi-label">Known Speed Limits</div>
         <div class="kpi-value">${formatNum(t.known_segments)}</div>
+        <div class="kpi-sub">${escapeHtml(formatKm(t.known_km))} (${escapeHtml(knownPctText)})</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Marked "Not known"</div>
         <div class="kpi-value">${formatNum(t.not_known_segments)}</div>
+        <div class="kpi-sub">${escapeHtml(formatKm(t.not_known_km))}</div>
       </div>
     </div>
 
@@ -154,10 +162,10 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
 
     <div class="table-scroll">
       <table class="atlas-table">
-        <caption>Coverage Breakdown by State / Region</caption>
+        <caption>Coverage Breakdown by State / Union Territory (${(summary.by_state ?? []).length})</caption>
         <thead>
           <tr>
-            <th scope="col">State</th>
+            <th scope="col">State / UT</th>
             <th scope="col">Segments</th>
             <th scope="col">Total Length</th>
             <th scope="col">Known</th>
@@ -179,25 +187,80 @@ function formatLimitsSummary(limits: Record<string, number | null> | undefined):
   return entries.map(([k, v]) => `${k}: ${v}`).join(', ');
 }
 
+function formatSourcesCell(entry: StateRuleEntry): string {
+  const sources = entry.sources ?? [];
+  if (sources.length === 0) {
+    return escapeHtml(
+      entry.morthDefaultApplies
+        ? 'State order unverified (MoRTH S.O. 1522(E) national baseline applies on verified physical facts)'
+        : 'State order unverified'
+    );
+  }
+
+  const items = sources.map((src) => {
+    const href = src.url ?? src.officialPortal ?? null;
+    const metaParts = [src.notificationNumber, src.date].filter(Boolean).join(' · ');
+    const titleHtml = href
+      ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.title)}</a>`
+      : `<span>${escapeHtml(src.title)}</span>`;
+    return `<li>${titleHtml}${metaParts ? ` <span class="mono">(${escapeHtml(metaParts)})</span>` : ''}</li>`;
+  });
+
+  return `<ul class="source-links-list">${items.join('')}</ul>`;
+}
+
+function formatStatusBadge(entry: StateRuleEntry): string {
+  if (entry.status === 'verified_stretch_specific') {
+    return '<span class="status-badge is-known">Verified (Stretch)</span>';
+  }
+  if (entry.verified || entry.status === 'verified') {
+    return '<span class="status-badge is-known">Verified</span>';
+  }
+  if (entry.status === 'partial_verified') {
+    return '<span class="status-badge is-unverified">Partial (Corridors)</span>';
+  }
+  return '<span class="status-badge is-not-known">Not known</span>';
+}
+
 export function renderRulesPanel(rules: RulesIndex | null): string {
   if (!rules) {
     return `<p>Official rules index (<code>rules_index.json</code>) is not loaded yet.</p>`;
   }
 
+  const states = rules.states ?? [];
+  const totalCount = rules.summary?.totalStatesAndUTs ?? states.length;
+  const verifiedCount =
+    rules.summary?.verifiedStateWideOrCityWide ??
+    states.filter((s) => s.verified || s.status === 'verified' || s.status === 'verified_stretch_specific').length;
+  const partialCount =
+    rules.summary?.partialVerifiedCorridorsOnly ??
+    states.filter((s) => !s.verified && s.status === 'partial_verified').length;
+  const notKnownCount =
+    rules.summary?.notKnownStateOrder ??
+    Math.max(0, totalCount - verifiedCount - partialCount);
+
+  const summaryBarHtml = `
+    <div class="rules-summary-bar">
+      <span class="status-badge is-known">${formatNum(verifiedCount)} Verified</span>
+      <span class="status-badge is-unverified">${formatNum(partialCount)} Partial (Corridors)</span>
+      <span class="status-badge is-not-known">${formatNum(notKnownCount)} Not known</span>
+      <span class="rules-total-label">Total: ${formatNum(totalCount)} States &amp; Union Territories</span>
+    </div>
+  `;
+
   const baseline = rules.nationalBaseline;
   const baselineHtml = baseline
     ? `<div class="source-box" style="margin-block-end: 1rem;">
-         <strong>${escapeHtml(baseline.jurisdiction ?? baseline.state ?? 'MoRTH National Baseline')}</strong>
+         <div class="source-box-head">
+           <strong>${escapeHtml(baseline.jurisdiction ?? baseline.state ?? 'MoRTH National Baseline')}</strong>
+           <span class="status-badge is-known">Verified Baseline</span>
+         </div>
          <div class="mono" style="margin: 0.25rem 0;">${escapeHtml(formatLimitsSummary(baseline.limits))}</div>
-         ${
-           baseline.sources?.[0]?.url
-             ? `<a href="${escapeHtml(baseline.sources[0].url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(baseline.sources[0].title)}</a>`
-             : ''
-         }
+         ${formatSourcesCell(baseline)}
        </div>`
     : '';
 
-  const rows = (rules.states ?? [])
+  const rows = states
     .map((entry) => {
       const limitsText = formatLimitsSummary(entry.limits);
       let corridorNote = '';
@@ -209,36 +272,21 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
           corridorNote = ` (+ ${corridorNames.length} verified corridor${corridorNames.length > 1 ? 's' : ''}: ${corridorNames.join('; ')})`;
         }
       }
-      const firstSource = entry.sources?.[0];
-      const sourceCell = firstSource?.url
-        ? `<a href="${escapeHtml(firstSource.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(firstSource.title)}</a>`
-        : escapeHtml(
-            firstSource?.title ??
-              (entry.morthDefaultApplies
-                ? 'State order unverified (MoRTH national baseline applies)'
-                : 'State order unverified')
-          );
-
-      let statusBadge = '<span class="status-badge is-not-known">Not known</span>';
-      if (entry.verified) {
-        statusBadge = '<span class="status-badge is-known">Verified</span>';
-      } else if (entry.status === 'partial_verified') {
-        statusBadge = '<span class="status-badge is-unverified">Partial (Corridors)</span>';
-      }
 
       return `
         <tr>
-          <th scope="row">${escapeHtml(entry.state)}</th>
-          <td>${statusBadge}</td>
+          <th scope="row">${escapeHtml(entry.state)}${entry.state_code ? ` <span class="mono">(${escapeHtml(entry.state_code)})</span>` : ''}</th>
+          <td>${formatStatusBadge(entry)}</td>
           <td class="mono">${escapeHtml(limitsText + corridorNote)}</td>
-          <td>${sourceCell}</td>
+          <td>${formatSourcesCell(entry)}</td>
         </tr>
       `;
     })
     .join('');
 
   return `
-    <p>LMV / M1 passenger vehicle legal limits sourced strictly from official MoRTH and State Transport Gazette notifications. States without a verified state notification are explicitly marked <strong>Not known</strong>.</p>
+    <p>LMV / M1 passenger vehicle legal limits sourced strictly from audited <code>.gov.in</code>, <code>.nic.in</code>, and official State/UT Transport Gazette notifications. States without a verified state notification are explicitly marked <strong>Not known</strong>.</p>
+    ${summaryBarHtml}
     ${baselineHtml}
     <div class="table-scroll">
       <table class="atlas-table">
@@ -248,7 +296,7 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
             <th scope="col">State / UT</th>
             <th scope="col">Verification</th>
             <th scope="col">Limits (km/h)</th>
-            <th scope="col">Primary Notification</th>
+            <th scope="col">Audited Notifications &amp; Gazette Citations</th>
           </tr>
         </thead>
         <tbody>
@@ -265,23 +313,31 @@ function renderSchemaPanel(schemaMarkdown: string | null): string {
     : `<p>See <code>database/SCHEMA.md</code> in the repository for the complete GeoJSON and JSONL field specification.</p>`;
 
   return `
-    <p>All dataset artifacts are static files bundled under <code>data/</code> for direct inspection or download:</p>
+    <p>All dataset artifacts are static files synced under <code>data/</code> (and lazy-loaded per State/UT from <code>data/states/&lt;ISO&gt;.geojson</code>):</p>
     <ul class="raw-links-list">
       <li class="raw-link-card">
-        <span><strong>India Major Roads GeoJSON</strong> (Expressways &amp; NH corridors)</span>
+        <span><strong>India Major Roads GeoJSON</strong> (All-India Expressways &amp; NH)</span>
         <a href="./data/india_major_roads.geojson" target="_blank" rel="noopener">Open JSON</a>
       </li>
       <li class="raw-link-card">
-        <span><strong>Kerala Full NH/SH GeoJSON</strong> (Urban-flagged Kerala corridors)</span>
-        <a href="./data/kerala_roads.geojson" target="_blank" rel="noopener">Open JSON</a>
+        <span><strong>Per-State / UT GeoJSONs</strong> (36 files: <code>data/states/IN-*.geojson</code>, e.g. Kerala, Maharashtra, Lakshadweep)</span>
+        <span>
+          <a href="./data/states/IN-KL.geojson" target="_blank" rel="noopener">IN-KL</a> ·
+          <a href="./data/states/IN-MH.geojson" target="_blank" rel="noopener">IN-MH</a> ·
+          <a href="./data/states/IN-LD.geojson" target="_blank" rel="noopener">IN-LD</a>
+        </span>
       </li>
       <li class="raw-link-card">
-        <span><strong>Official Rules Index</strong> (State M1/LMV gazette catalog)</span>
+        <span><strong>Official Rules Index</strong> (All 36 States/UTs M1/LMV gazette catalog)</span>
         <a href="./data/rules_index.json" target="_blank" rel="noopener">Open JSON</a>
       </li>
       <li class="raw-link-card">
-        <span><strong>Coverage Summary</strong> (Segments &amp; km by state)</span>
+        <span><strong>Coverage Summary</strong> (Segments &amp; km across 36 States/UTs)</span>
         <a href="./data/summary.json" target="_blank" rel="noopener">Open JSON</a>
+      </li>
+      <li class="raw-link-card">
+        <span><strong>Audited Gazette Sources</strong> (Official citations markdown)</span>
+        <a href="./data/SOURCES.md" target="_blank" rel="noopener">Open MD</a>
       </li>
     </ul>
     <h3>Schema Specification</h3>

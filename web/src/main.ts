@@ -745,7 +745,10 @@ async function bootstrap(): Promise<void> {
 
   const map = new maplibregl.Map({
     container: mapContainer,
-    style: createAtlasBaseStyle(),
+    style: createAtlasBaseStyle({
+      countryUrl: new URL('./data/india_boundary_soi.geojson', window.location.href).href,
+      statesUrl: new URL('./data/india_states_soi.geojson', window.location.href).href,
+    }),
     center: INDIA_VIEWPORT.center,
     zoom: INDIA_VIEWPORT.zoom,
     minZoom: 3.5,

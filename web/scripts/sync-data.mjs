@@ -20,6 +20,10 @@ const customRoadsDir = process.env.ROADS_DIR
   ? path.resolve(process.env.ROADS_DIR)
   : path.join(customDbDir, 'roads');
 
+const customBoundariesDir = process.env.BOUNDARIES_DIR
+  ? path.resolve(process.env.BOUNDARIES_DIR)
+  : path.join(customDbDir, 'boundaries');
+
 const customStatesDir = path.join(customRoadsDir, 'states');
 
 const mappings = [
@@ -27,6 +31,16 @@ const mappings = [
     src: path.join(customRoadsDir, 'india_major_roads.geojson'),
     dest: path.join(targetDir, 'india_major_roads.geojson'),
     label: 'India major roads GeoJSON',
+  },
+  {
+    src: path.join(customBoundariesDir, 'india_boundary_soi.geojson'),
+    dest: path.join(targetDir, 'india_boundary_soi.geojson'),
+    label: 'Survey of India external boundary GeoJSON',
+  },
+  {
+    src: path.join(customBoundariesDir, 'india_states_soi.geojson'),
+    dest: path.join(targetDir, 'india_states_soi.geojson'),
+    label: 'Survey of India 36 State/UT boundaries GeoJSON',
   },
   {
     src: path.join(customRulesDir, 'index.json'),

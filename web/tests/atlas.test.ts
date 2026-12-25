@@ -14,6 +14,7 @@ import {
   normalizeSchoolZones,
   normalizeSummary,
 } from '../src/data/loader.ts';
+import { createAtlasBaseStyle } from '../src/map/basemaps.ts';
 import {
   ALL_STATES,
   findIntersectingStates,
@@ -564,4 +565,35 @@ test('renderRulesPanel and normalizeSummary include Bike (2W) and School Zone me
   assert.equal(html.includes('School Zone'), true);
   assert.equal(html.includes('EXPRESSWAY: prohibited'), true);
   assert.equal(html.includes('25 km/h'), true);
+});
+
+test('Survey of India official boundary style and GeoJSONs cover all 36 States/UTs', () => {
+  const style = createAtlasBaseStyle();
+  assert.ok(style.sources['india-soi-country']);
+  assert.ok(style.sources['india-soi-states']);
+  const externalBorder = style.layers.find((l) => l.id === 'india-soi-external-border');
+  assert.ok(externalBorder);
+  assert.equal(externalBorder.type, 'line');
+  assert.equal('line-dasharray' in (externalBorder.paint ?? {}), false);
+
+  const osmLayer = style.layers.find((l) => l.id === 'basemap-osm');
+  assert.ok(osmLayer);
+  const opacity = (osmLayer as { paint?: { 'raster-opacity'?: unknown } }).paint?.['raster-opacity'];
+  assert.ok(Array.isArray(opacity), 'OSM raster opacity should fade out at overview zoom');
+
+  const soiPath = path.resolve(import.meta.dirname, '..', '..', 'database', 'boundaries', 'india_boundary_soi.geojson');
+  const statesPath = path.resolve(import.meta.dirname, '..', '..', 'database', 'boundaries', 'india_states_soi.geojson');
+  const states = JSON.parse(fs.readFileSync(statesPath, 'utf8')) as {
+    features: { properties: { name: string } }[];
+  };
+  const names = new Set(states.features.map((f) => f.properties.name));
+  assert.equal(names.size, 36);
+  assert.equal(names.has('Jammu and Kashmir'), true);
+  assert.equal(names.has('Ladakh'), true);
+  assert.equal(names.has('Arunachal Pradesh'), true);
+
+  const soi = JSON.parse(fs.readFileSync(soiPath, 'utf8')) as {
+    features: { geometry: { type: string; coordinates: unknown } }[];
+  };
+  assert.equal(soi.features.length, 1);
 });

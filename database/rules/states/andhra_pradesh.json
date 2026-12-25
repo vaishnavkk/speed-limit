@@ -6,7 +6,16 @@
   "verified": false,
   "status": "not_known",
   "morthDefaultApplies": true,
-  "sources": [],
+  "sourceTrust": "unverified",
+  "sources": [
+    {
+      "title": "Transport Department, Government of Andhra Pradesh — Acts & Rules: Table of Maximum Speed Limit at a Glance (reproduces Central S.O. 425(E) dated 1989-06-09)",
+      "notificationNumber": "Central S.O. 425(E) (superseded)",
+      "date": "1989-06-09",
+      "url": "https://www.aptransport.org/html/pdf/the_table_of_maximum_speed_limit_at_a_glance.pdf",
+      "status": "checked directly on aptransport.org (HTTP 200): reproduces only superseded 1989 Central notification ('LMV other than transport vehicle: No limit'); no state-wide AP Sec 112(2) M1 table hosted"
+    }
+  ],
   "limits": {
     "EXPRESSWAY": null,
     "NH_4_PLUS_LANE": null,
@@ -20,8 +29,7 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Follows MoRTH S.O. 1522(E) national ceilings on major NH corridors (NH-16, NH-44) subject to local RTA/police commissioner notifications (e.g., Visakhapatnam) and signage.",
-    "No state-wide M1 speed limit gazette notification verified from primary official/gazette sources during research; status is not_known.",
+    "Checked https://www.aptransport.org/html/actsrules.html and https://www.aptransport.org/html/pdf/the_table_of_maximum_speed_limit_at_a_glance.pdf (HTTP 200) plus site:ap.gov.in and site:appolice.gov.in on 2026-12-24: aptransport.org hosts only the superseded 1989 Central S.O. 425(E) table and no current state-wide M1 speed-limit gazette notification.",
     "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless modified by state/district notifications under Section 112(2) MV Act and physical signage under Section 116."
   ]
 }

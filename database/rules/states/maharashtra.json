@@ -3,41 +3,61 @@
   "slug": "maharashtra",
   "type": "state",
   "vehicleClass": "LMV_M1",
-  "verified": false,
-  "status": "partial_verified",
-  "morthDefaultApplies": true,
+  "verified": true,
+  "status": "verified",
+  "morthDefaultApplies": false,
+  "sourceTrust": "official_gov",
   "sources": [
     {
-      "title": "ADGP (Traffic), Maharashtra Notification for Samruddhi Mahamarg dated 2022-10-04",
-      "notificationNumber": "ADGP (Traffic) Samruddhi Mahamarg Order",
+      "title": "ADGP (Traffic), Maharashtra State-wide Speed Limit Notification dated 2019-10-25 (effective 2019-11-18)",
+      "notificationNumber": "No. O.W.No. ADGP(T)/45/Planning/3105/2019",
+      "date": "2019-10-25",
+      "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/03/20250310220555652.pdf",
+      "gazetteRtiUrl": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/09/20250910754336053.pdf",
+      "portalPage": "https://highwaypolice.maharashtra.gov.in/documents/",
+      "status": "verified directly in official Maharashtra Highway Traffic Police PDF (s3waas.gov.in) and Maharashtra Government Gazette Part I Konkan Division Supplement (14-20 Nov 2019, pp. 7-8) attached to 2025 RTI reply"
+    },
+    {
+      "title": "ADGP (Traffic), Maharashtra Notification for Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg dated 2022-10-04",
+      "notificationNumber": "No. ADGP(T)/45/Planning/3307/2022",
       "date": "2022-10-04",
-      "url": "https://www.maharashtra.gov.in/",
-      "status": "verified for Samruddhi Mahamarg (Nagpur-Mumbai Expressway): 120 km/h plain, 100 km/h ghats/tunnels"
+      "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/08/202508211827577484.pdf",
+      "portalPage": "https://highwaypolice.maharashtra.gov.in/notification/",
+      "status": "verified directly in Maharashtra Government Gazette Part IV-A (13-19 Oct 2022, pp. 1-4) PDF hosted on highwaypolice.maharashtra.gov.in / s3waas.gov.in: M1 120 km/h plain terrain, 100 km/h ghat/tunnel"
     },
     {
-      "title": "ADGP (Traffic), Maharashtra Revised Order for Mumbai-Pune Expressway (2024)",
-      "notificationNumber": "ADGP (Traffic) Mumbai-Pune Expressway Order",
-      "date": "2024-01-01",
-      "url": "https://www.maharashtra.gov.in/",
-      "status": "verified for Mumbai-Pune Expressway: 100 km/h plain, 60 km/h ghat section"
+      "title": "ADGP (Traffic), Maharashtra Notification for Atal Bihari Vajpayee Sewri-Nhava Sheva Atal Setu (MTHL) dated 2024-01-09",
+      "notificationNumber": "No. ADGP(T)/45/Planning/147/2024",
+      "date": "2024-01-09",
+      "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/08/20250821167771603.pdf",
+      "portalPage": "https://highwaypolice.maharashtra.gov.in/notification/",
+      "status": "verified directly in Maharashtra Government Gazette Part I Konkan Division Supplement (18-24 Jan 2024, pp. 41-43) PDF hosted on s3waas.gov.in: Car (M1) 100 km/h main bridge, 40 km/h ramps"
     },
     {
-      "title": "Mumbai Police / Traffic Department Notification for Atal Setu (MTHL) dated January 2024",
-      "notificationNumber": "Mumbai Police Atal Setu (MTHL) Order",
-      "date": "2024-01-12",
-      "url": "https://www.maharashtra.gov.in/",
-      "status": "verified for Atal Setu (MTHL): 100 km/h main carriageway, 40 km/h ramps/ascents/descents"
+      "title": "ADGP (Traffic), Maharashtra Revised Speed Limit Notification for Yashwantrao Chavan Expressway (Mumbai-Pune) Borghat Section dated 2024-04-19",
+      "notificationNumber": "O.W.No. ADGP(T)/45/Planning/1268/2024",
+      "date": "2024-04-19",
+      "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/03/202503101686519981.pdf",
+      "portalPage": "https://highwaypolice.maharashtra.gov.in/documents/",
+      "status": "verified directly in signed ADGP (Traffic) PDF hosted on highwaypolice.maharashtra.gov.in / s3waas.gov.in: M1 100 km/h plain terrain, 60 km/h Borghat ghat section (km 35.500 to km 52.000)"
     }
   ],
   "limits": {
-    "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "EXPRESSWAY": 100,
+    "NH_4_PLUS_LANE": 90,
+    "NH_OTHER": 70,
+    "SH_4_LANE": 90,
+    "SH_OTHER": 70,
+    "MDR": 60,
+    "OTHER": 60,
+    "URBAN": 60
+  },
+  "rawNotificationCategories": {
+    "Expressway with Access Control (Plane / Hilly Ghat)": "100 / 50",
+    "NH/SH having 4 (2+2) Lane and above with divided carriageway (Plane / Hilly Ghat)": "90 / 50",
+    "Expressway and 6 (3+3) lane with divided carriageway within Municipal Corporation Limit (Plane / Hilly Ghat)": "80 / 40",
+    "NH/SH having 2 lane and above without divided carriageway, 4 (2+2) lane with divided carriageway within Municipal Corporation Limit (Plane / Hilly Ghat)": "70 / 40",
+    "Municipal Limits / Other Road (Plane / Hilly Ghat)": "60 / 40"
   },
   "specialCorridors": {
     "Samruddhi Mahamarg (Nagpur-Mumbai Expressway)": {
@@ -56,6 +76,8 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Specific expressway and bridge notifications are verified, but a comprehensive state-wide M1 notification covering all NH/SH/MDR/municipal roads is not verified from primary gazette."
+    "State-wide ADGP (Traffic) Notification No. ADGP(T)/45/Planning/3105/2019 (2019-10-25, effective 2019-11-18) sets plane-terrain M1 limits lower than MoRTH S.O. 1522(E): Expressway 100, 4+ lane divided NH/SH 90, 2+ lane undivided NH/SH 70, Municipal/Other roads 60.",
+    "Inside Municipal Corporation limits, 6 (3+3) lane divided highways/expressways allow 80 km/h (plane) and 4 (2+2) lane divided NH/SH allow 70 km/h (plane); general Municipal Limits / Other Road is 60 km/h (plane).",
+    "Hilly (Ghat) terrain limits are lower (50 km/h on Expressways & 4+ lane divided NH/SH; 40 km/h on other categories); curves with radius <50 m are capped at 30 km/h and tunnels at 80 km/h (100 km/h in Samruddhi tunnels); 5% enforcement tolerance applies under Sec 183 MV Act."
   ]
 }

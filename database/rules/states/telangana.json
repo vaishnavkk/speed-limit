@@ -6,20 +6,14 @@
   "verified": false,
   "status": "partial_verified",
   "morthDefaultApplies": true,
+  "sourceTrust": "official_gov",
   "sources": [
     {
-      "title": "Hyderabad Outer Ring Road (Nehru ORR) Lane-Wise Speed Limit Revision (HMDA / Cyberabad & Rachakonda Traffic Police)",
-      "notificationNumber": "ORR Lane-Wise Speed Order",
-      "date": "2023-06-01",
-      "url": null,
-      "status": "verified: Lanes 1-2 max 120 km/h (min 80 km/h), Lanes 3-4 max 80 km/h (min 40 km/h); general state-wide SH/MDR order not verified"
-    },
-    {
-      "title": "Government of Telangana / Telangana Police GHMC Urban Speed Limits & PVNR Expressway Notification (Section 112(2) MV Act)",
-      "notificationNumber": "Telangana Transport, Roads & Buildings Dept / tspolice.gov.in",
+      "title": "Hyderabad Traffic Police / Telangana Police — Maximum Speed Limits in GHMC Area",
+      "notificationNumber": "Hyderabad Traffic Police Speed Limit Table",
       "date": null,
-      "url": "https://tspolice.gov.in/",
-      "status": "verified via tspolice.gov.in for GHMC municipal limits: 60 km/h divided roads, 50 km/h undivided roads, 30 km/h colony/residential roads; PVNR Expressway 80 km/h"
+      "url": "https://echallan.tspolice.gov.in/htp/speed.html",
+      "status": "verified directly on echallan.tspolice.gov.in (HTTP 200): GHMC municipal limits for Cars — 60 km/h (Roads with Divider), 50 km/h (Roads without Divider), 30 km/h (Colony Roads)"
     }
   ],
   "limits": {
@@ -33,15 +27,6 @@
     "URBAN": null
   },
   "specialCorridors": {
-    "Nehru Outer Ring Road (Hyderabad ORR)": {
-      "lanes_1_2_max_kmh": 120,
-      "lanes_1_2_min_kmh": 80,
-      "lanes_3_4_max_kmh": 80,
-      "lanes_3_4_min_kmh": 40
-    },
-    "PVNR Expressway (Hyderabad)": {
-      "limit_kmh": 80
-    },
     "GHMC Municipal Limits (Hyderabad)": {
       "divided_kmh": 60,
       "undivided_kmh": 50,
@@ -51,6 +36,7 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Hyderabad ORR, PVNR Expressway, and GHMC municipal limits (60 divided / 50 undivided / 30 colony) are verified; non-GHMC state-wide Telangana NH/SH/MDR notification is not_known."
+    "GHMC municipal car speed limits (60 divided / 50 undivided / 30 colony) are directly verified on https://echallan.tspolice.gov.in/htp/speed.html.",
+    "Checked hmda.gov.in/orr/, hmda.gov.in/gos-acts/, echallan.tspolice.gov.in/htp/corridors.html, cyberabadpolice.gov.in, and hyderabadpolice.gov.in on 2026-12-24: no primary .gov.in notification PDF/table was found confirming Nehru ORR (120/80 reported in press) or PVNR Expressway (80 vs 40-60 reported in press); non-GHMC state-wide Telangana NH/SH/MDR notification also remains not_known (MoRTH S.O. 1522(E) applies by default)."
   ]
 }

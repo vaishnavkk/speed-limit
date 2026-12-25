@@ -6,13 +6,14 @@
   "verified": false,
   "status": "not_known",
   "morthDefaultApplies": true,
+  "sourceTrust": "unverified",
   "sources": [
     {
-      "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12 (primary PDF unconfirmed)",
+      "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12 (primary .gov.in PDF unconfirmed)",
       "notificationNumber": "PT/2019/11/MVD/102014/165/KH",
       "date": "2019-09-12",
       "url": null,
-      "status": "not verified from primary .gov.in gazette PDF; secondary summaries conflict on M1 columns (100/80/70/65/60/50 vs 120/100/80/70/65/50), so marked verified=false and status=not_known per accuracy rule"
+      "status": "not verified from primary .gov.in gazette PDF; cot.gujarat.gov.in and egazette.gujarat.gov.in timed out on 2026-12-24, and secondary Scribd OCR copies conflict on Municipal/MDR/ODR/Village columns (70/65/60/50 vs 60/70/65/50)"
     }
   ],
   "limits": {
@@ -28,7 +29,8 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Marked not_known (verified=false) because the primary official .gov.in gazette PDF for PT/2019/11/MVD/102014/165/KH (2019-09-12) was not directly read and secondary summaries conflict on Expressway/4-lane divided/Municipal columns.",
+    "Checked site:cot.gujarat.gov.in, site:egazette.gujarat.gov.in, site:gujarat.gov.in, and direct fetches to https://cot.gujarat.gov.in/ and https://egazette.gujarat.gov.in/ (both timed out) on 2026-12-24.",
+    "Only secondary Scribd copies of PT/2019/11/MVD/102014/165/KH (2019-09-12) appeared in search results, and different Scribd OCR transcriptions contradict each other on Municipal, MDR, ODR, and Village columns; therefore kept verified=false and status=not_known.",
     "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless verified against primary Gujarat Gazette or local signage under Sections 112(2) and 116 MV Act."
   ]
 }

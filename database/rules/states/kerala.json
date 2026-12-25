@@ -1,17 +1,43 @@
 {
   "jurisdiction": "Kerala",
+  "slug": "kerala",
+  "type": "state",
   "vehicleClass": "LMV_M1",
   "verified": true,
+  "status": "verified",
+  "morthDefaultApplies": false,
+  "sourceTrust": "official_gov",
   "sources": [
-    { "title": "G.O.(P) No.15/2023/Tran, 23 June 2023 (S.R.O. 707/2023), M1 table", "url": "https://www.scribd.com/document/736032199/Speed-Limit",
-      "status": "read directly in digitally signed Kerala Gazette Extraordinary No. 2108 PDF; table, divided wording and proviso confirmed. Six-lane NH value superseded by the 2024 amendment (second source)." },
-    { "title": "G.O.(P) No.9/2024/Trans, 17 April 2024 (S.R.O. 448/2024): NH six-lane M1 refixed to 100", "url": "https://www.scribd.com/document/943356401/1577",
-      "status": "text read in Scribd copy via Gemini; matches news report; official gazette PDF not yet read" }
+    {
+      "title": "G.O.(P) No.15/2023/Tran, 23 June 2023 (S.R.O. 707/2023), M1 table",
+      "notificationNumber": "G.O.(P) No.15/2023/Tran (S.R.O. No. 707/2023)",
+      "date": "2023-06-23",
+      "url": "https://keralanews.gov.in/22163/Speed-limit-for-vehicles-in-kerala-revised.html",
+      "gazettePortal": "https://compose.kerala.gov.in/home",
+      "status": "read directly in digitally signed Kerala Gazette Extraordinary No. 2108 PDF and corroborated on official Govt of Kerala I&PRD portal (keralanews.gov.in/22163); table, divided wording and proviso confirmed. Six-lane NH value superseded by the 2024 amendment (S.R.O. 448/2024)."
+    },
+    {
+      "title": "G.O.(P) No.9/2024/Trans, 17 April 2024 (S.R.O. 448/2024): NH six-lane M1 refixed to 100",
+      "notificationNumber": "G.O.(P) No.9/2024/Trans (S.R.O. No. 448/2024)",
+      "date": "2024-04-17",
+      "url": "https://compose.kerala.gov.in/home",
+      "secondaryReference": "https://www.scribd.com/document/943356401/1577",
+      "status": "published in Kerala Gazette Extraordinary No. 1577 (2024-05-20) on Kerala eGazette portal (compose.kerala.gov.in); refixes 6-lane+ NH M1 limit from 110 to 100 km/h"
+    }
   ],
   "limits": {
-    "NH_4_PLUS_LANE": 100, "NH_OTHER": 90, "SH_4_LANE": 90,
-    "SH_OTHER": 80, "MDR": 80, "OTHER": 70, "URBAN": 50
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 90,
+    "SH_4_LANE": 90,
+    "SH_OTHER": 80,
+    "MDR": 80,
+    "OTHER": 70,
+    "URBAN": 50
   },
   "requireSignEvidence": ["NH_4_PLUS_LANE"],
-  "osmMaxspeedPolicy": "conflict_unknown"
+  "osmMaxspeedPolicy": "conflict_unknown",
+  "notes": [
+    "Official Govt of Kerala I&PRD portal (keralanews.gov.in/22163, HTTP 200) confirms the 2023 revision for <=9-seat passenger vehicles (4-lane NH 100, Other NH/MC Road/4-lane SH 90, Other SH/MDR 80, Other roads 70, City roads 50).",
+    "Kerala eGazette portal (compose.kerala.gov.in/home, HTTP 200) hosts Extraordinary Gazettes No. 2108 (2023-06-23) and No. 1577 (2024-05-20); gazette.kerala.gov.in timed out and mvd.kerala.gov.in/speed-limits-kerala-0 returned 404 on 2026-12-24."
+  ]
 }

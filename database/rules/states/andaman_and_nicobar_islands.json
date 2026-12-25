@@ -6,6 +6,7 @@
   "verified": false,
   "status": "not_known",
   "morthDefaultApplies": true,
+  "sourceTrust": "unverified",
   "sources": [],
   "limits": {
     "EXPRESSWAY": null,
@@ -20,7 +21,8 @@
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "No state-wide M1 speed limit gazette notification verified from primary official/gazette sources during research; status is not_known.",
-    "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless modified by state/district notifications under Section 112(2) MV Act and physical signage under Section 116."
+    "Checked site:andaman.gov.in, site:southandaman.nic.in, site:s3waas.gov.in, https://southandaman.nic.in/?s=speed+limit (HTTP 200), and police.andaman.gov.in (DNS failed) on 2026-12-24: no primary .gov.in or .nic.in speed-limit notification PDF was found.",
+    "Secondary local press (andamanchronicle.net) reports a 40 km/h LMV limit in Sri Vijaya Puram (Port Blair) municipal limits notified by DC South Andaman, but no official .gov.in/.nic.in order could be verified directly; status remains not_known.",
+    "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless modified by UT/district notifications under Section 112(2) MV Act and physical signage under Section 116."
   ]
 }

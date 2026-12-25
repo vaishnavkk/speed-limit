@@ -4,9 +4,18 @@
   "type": "state",
   "vehicleClass": "LMV_M1",
   "verified": false,
-  "status": "not_known",
+  "status": "partial_verified",
   "morthDefaultApplies": true,
-  "sources": [],
+  "sourceTrust": "official_gov",
+  "sources": [
+    {
+      "title": "Official Gazette Government of Goa, Series III No. 13 dated 2018-06-28: Stretch-wise Speed Limits on National Highways in Goa (NH-66, NH-366, NH-566, NH-748)",
+      "notificationNumber": "No. 1/Goa/NH-speed limits/2018-19/SO/1",
+      "date": "2018-06-28",
+      "url": "https://citizen.goapolice.gov.in/documents/10184/1881123/Gazette+Notification+for+Speed+Limits+on+National+Highways+in+Goa/df5a8fbf-b55b-404f-9fd1-480b7b78ae66",
+      "status": "verified directly in Official Gazette Government of Goa PDF (pp. 447-451) hosted on citizen.goapolice.gov.in (HTTP 200), issued by MoRTH CE-cum-RO Mumbai under Sec 31(2) of Control of National Highways (Land & Traffic) Act, 2002 on recommendations of Goa State Traffic Police & PWD Goa"
+    }
+  ],
   "limits": {
     "EXPRESSWAY": null,
     "NH_4_PLUS_LANE": null,
@@ -17,11 +26,26 @@
     "OTHER": null,
     "URBAN": null
   },
+  "specialCorridors": {
+    "NH-66 (Patradevi to Pollem Goa Border, 42 stretches)": {
+      "lmv_range_kmh": "30-70",
+      "notes": "Stretch-specific gazetted limits: 70 km/h on wider divided/open stretches; 30-60 km/h on bridges, ghats, and commercial/built-up zones"
+    },
+    "NH-366 (Cortalim to Mormugao Port, 3 stretches)": {
+      "lmv_range_kmh": "50-70"
+    },
+    "NH-566 (Dhavali Junction to Varunapuri Junction, 12 stretches)": {
+      "lmv_range_kmh": "30-100",
+      "four_lane_divided_kmh": 100
+    },
+    "NH-748 (Goa Border Anmod to Banastarim Bridge / Merces, 16 stretches)": {
+      "lmv_range_kmh": "30-70"
+    }
+  },
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "District Magistrates (North/South Goa) and PWD/Traffic Police notify localized limits (40-60 km/h) on specific municipal/highway stretches; no verified state-wide M1 table located.",
-    "No state-wide M1 speed limit gazette notification verified from primary official/gazette sources during research; status is not_known.",
-    "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless modified by state/district notifications under Section 112(2) MV Act and physical signage under Section 116."
+    "Official Goa Gazette Series III No. 13 (2018-06-28) sets stretch-by-stretch LMV speed limits on NH-66, NH-366, NH-566, and NH-748 enforceable where signboards are erected.",
+    "Checked site:goa.gov.in, site:goatransport.gov.in, and site:citizen.goapolice.gov.in on 2026-12-24: no uniform state-wide M1 table covering State Highways, MDRs, and urban roads was found, so state-wide status remains partial_verified (MoRTH S.O. 1522(E) applies by default where not overridden by stretch notifications)."
   ]
 }

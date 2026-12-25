@@ -4,22 +4,16 @@
   "type": "state",
   "vehicleClass": "LMV_M1",
   "verified": false,
-  "status": "partial_verified",
+  "status": "not_known",
   "morthDefaultApplies": false,
+  "sourceTrust": "unverified",
   "sources": [
     {
-      "title": "Greater Chennai Traffic Police (GCTP) Speed Limit Revision effective 2023-11-04",
-      "notificationNumber": "GCTP Order dated 2023-11-01",
-      "date": "2023-11-04",
-      "url": null,
-      "status": "verified for Chennai city limits: 60 km/h LMV/cars, 30 km/h residential/interior lanes"
-    },
-    {
-      "title": "Madras High Court Judgment (Sept 2021) & Tamil Nadu Transport Policy (2023)",
-      "notificationNumber": "Madras HC Sept 2021 / TN Govt 2023 Policy",
-      "date": "2021-09-01",
-      "url": null,
-      "status": "Madras HC quashed MoRTH S.O. 1522(E) (appealed to SC in Feb 2022); TN Govt announced in 2023 it retained conservative limits (not adopting 120 km/h), though no single state-wide gazette table was located"
+      "title": "Government of Tamil Nadu Home (Transport-VII) Department G.O. Ms. No. 758 dated 2022-10-19 (Compounding of Offences under MV Act Section 200)",
+      "notificationNumber": "G.O. Ms. No. 758, Home (Transport-VII)",
+      "date": "2022-10-19",
+      "url": "https://www.stationeryprinting.tn.gov.in/extraordinary/2022/491_Ex_II_2.pdf",
+      "status": "checked directly on stationeryprinting.tn.gov.in (HTTP 200): sets compounding fees only; contains no M1 speed-limit table"
     }
   ],
   "limits": {
@@ -32,15 +26,11 @@
     "OTHER": null,
     "URBAN": null
   },
-  "specialCorridors": {
-    "Greater Chennai Traffic Police City Limits": {
-      "lmv_city_kmh": 60,
-      "residential_interior_kmh": 30
-    }
-  },
   "requireSignEvidence": [],
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "morthDefaultApplies is set false because Madras HC quashed S.O. 1522(E) in 2021 and TN Govt explicitly rejected raising limits to 120 km/h in 2023; state-wide statutory table remains not_known pending verified TN gazette."
+    "morthDefaultApplies is set false because Madras High Court (Sept 2021) quashed MoRTH S.O. 1522(E) 120 km/h highway ceiling (appealed to Supreme Court in Feb 2022) and Tamil Nadu did not adopt 120 km/h.",
+    "Checked site:tn.gov.in, site:tnsta.gov.in, site:stationeryprinting.tn.gov.in, eservices.tnpolice.gov.in (expired SSL / empty landing), and chennaipolice.tn.gov.in (DNS failed) on 2026-12-24: no primary .gov.in / .nic.in M1 speed-limit notification PDF was accessible.",
+    "Secondary press (The Hindu / Indian Express) reports Greater Chennai Traffic Police (GCTP) revised Chennai limits effective 2023-11-04 to 60 km/h LMV and 30 km/h residential/interior roads, but because no official .gov.in GCTP order or Tamil Nadu state-wide gazette PDF could be directly verified, status is kept not_known."
   ]
 }

@@ -16,7 +16,7 @@ import numpy as np
 from pyproj import Transformer
 import requests
 from shapely import STRtree, make_valid, prepare, transform as shapely_transform
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import linemerge, polygonize
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -52,8 +52,21 @@ MAX_FILE_BYTES = 38 * 1024 * 1024
 INDIA_METRIC_CRS = "EPSG:7755"  # WGS 84 / India NSF LCC (metric CRS across all of India)
 WGS84_CRS = "EPSG:4326"
 URBAN_BUFFER_METRES = 200.0
+SCHOOL_ZONE_BUFFER_METRES = 100.0
 MIN_URBAN_PART_METRES = 1.0
+MAJOR_ROADS_MAX_BYTES = 35 * 1024 * 1024
 NE_REF_RE = re.compile(r"^(NE)[\s-]*(\d+[A-Z]?)$")
+
+
+def road_tier_for_type(road_type: str | None) -> str:
+    """Map road_type to simplified web map tier: expressway | nh | sh | small."""
+    if road_type == "EXPRESSWAY":
+        return "expressway"
+    if road_type == "NH":
+        return "nh"
+    if road_type == "SH":
+        return "sh"
+    return "small"
 
 # Complete mapping of all 36 Indian States and Union Territories (ISO 3166-2 -> (name, rule_slug))
 INDIAN_STATES: dict[str, tuple[str, str]] = {
@@ -666,6 +679,343 @@ def _apply_limit_checks(
     }
 
 
+class SchoolZoneIndex:
+    """Spatial index over school-zone Point/LineString features buffered in EPSG:7755."""
+
+    def __init__(self, geoms_metric: list[Any], names: list[str | None], buffer_m: float = SCHOOL_ZONE_BUFFER_METRES):
+        self.to_metric = Transformer.from_crs(WGS84_CRS, INDIA_METRIC_CRS, always_xy=True)
+        self.buffered: list[Any] = []
+        self.names: list[str | None] = []
+        for g, name in zip(geoms_metric, names):
+            if g.is_empty:
+                continue
+            b = g.buffer(buffer_m)
+            prepare(b)
+            self.buffered.append(b)
+            self.names.append(name)
+        self.tree = STRtree(self.buffered) if self.buffered else None
+
+    @classmethod
+    def from_geojson(cls, path: Path | None, buffer_m: float = SCHOOL_ZONE_BUFFER_METRES) -> SchoolZoneIndex:
+        if path is None or not Path(path).exists():
+            return cls([], [], buffer_m=buffer_m)
+        to_metric = Transformer.from_crs(WGS84_CRS, INDIA_METRIC_CRS, always_xy=True)
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        geoms: list[Any] = []
+        names: list[str | None] = []
+        for feat in data.get("features", []):
+            geom = feat.get("geometry") or {}
+            gtype = geom.get("type")
+            coords = geom.get("coordinates")
+            if not coords:
+                continue
+            if gtype == "Point" and len(coords) >= 2:
+                geoms.append(_project_geom(Point(float(coords[0]), float(coords[1])), to_metric))
+            elif gtype == "LineString" and len(coords) >= 2:
+                geoms.append(_project_geom(LineString([(float(c[0]), float(c[1])) for c in coords]), to_metric))
+            else:
+                continue
+            props = feat.get("properties") or {}
+            names.append(props.get("name") or None)
+        return cls(geoms, names, buffer_m=buffer_m)
+
+    def match_coords(self, coords: list[list[float]]) -> tuple[bool, str | None]:
+        """Return (is_near_school_zone, school_name) for a [[lat, lon], ...] polyline."""
+        if self.tree is None or not coords or len(coords) < 2:
+            return (False, None)
+        line_metric = _project_geom(LineString([(lon, lat) for lat, lon in coords]), self.to_metric)
+        hits = self.tree.query(line_metric, predicate="intersects")
+        if len(hits) == 0:
+            return (False, None)
+        for idx in hits:
+            nm = self.names[idx]
+            if nm:
+                return (True, nm)
+        return (True, None)
+
+
+def match_bike_special_corridor(
+    state_code: str,
+    tags: dict[str, str],
+    name: str | None,
+    ref: str | None,
+    divided: bool | None,
+    in_urban: bool | None = None,
+    urban_zone_names: set[str] | frozenset[str] | None = None,
+    rule_set: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """Match verified corridor-specific two-wheeler bans/limits from state rule files."""
+    hw = tags.get("highway")
+    name_l = (name or "").lower()
+    ref_l = (ref or "").lower()
+    special_corridors = (rule_set or {}).get("specialCorridors") or {}
+
+    if state_code == "IN-MH" and hw in ("motorway", "trunk") and divided is True:
+        if "samruddhi" in name_l or ("nagpur" in name_l and "mumbai" in name_l) or "me-2" in ref_l or "me 2" in ref_l:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited on Samruddhi Mahamarg (ADGP(T)/45/Planning/3307/2022)",
+                "bike_rule_basis": "state_corridor",
+            }
+        if ("mumbai - pune expressway" in name_l or "mumbai-pune expressway" in name_l or "yashwantrao" in name_l) and "missing link" not in name_l:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited on Mumbai-Pune Expressway (ADGP(T)/45/Planning/1268/2024)",
+                "bike_rule_basis": "state_corridor",
+            }
+        if "atal setu" in name_l or "mumbai trans harbour" in name_l or "mthl" in name_l:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited on Atal Setu / MTHL (ADGP(T)/45/Planning/147/2024)",
+                "bike_rule_basis": "state_corridor",
+            }
+
+    if state_code == "IN-KA" and hw in ("motorway", "trunk") and divided is True:
+        if ("mysuru" in name_l or "mysore" in name_l) and "expressway" in name_l and "service" not in name_l:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited on NH-275 Bengaluru-Mysuru main carriageway (PIB PRID 1945193)",
+                "bike_rule_basis": "state_corridor",
+            }
+
+    if state_code == "IN-TS" and in_urban is True:
+        ghmc_cfg = special_corridors.get("GHMC Municipal Limits (Hyderabad)")
+        zones_l = {z.lower() for z in (urban_zone_names or set())}
+        if ghmc_cfg and any(("hyderabad" in z or "ghmc" in z) for z in zones_l) and divided is not None:
+            tw_lim = ghmc_cfg.get("two_wheeler_divided_kmh") if divided else ghmc_cfg.get("two_wheeler_undivided_kmh")
+            if tw_lim is not None:
+                return {
+                    "bike_limit_kmh": int(tw_lim),
+                    "bike_status": "known",
+                    "bike_reason": "GHMC Hyderabad Traffic Police 2W limit (echallan.tspolice.gov.in)",
+                    "bike_rule_basis": "state_corridor",
+                }
+
+    if state_code == "IN-LA" and in_urban is True:
+        leh_cfg = special_corridors.get("Leh Municipal Limits")
+        zones_l = {z.lower() for z in (urban_zone_names or set())}
+        if leh_cfg and any("leh" in z for z in zones_l):
+            tw_lim = leh_cfg.get("all_motor_vehicles_kmh")
+            if tw_lim is not None:
+                return {
+                    "bike_limit_kmh": int(tw_lim),
+                    "bike_status": "known",
+                    "bike_reason": "Leh Municipal Limits uniform 30 km/h order for all motor vehicles (2022-03-31)",
+                    "bike_rule_basis": "state_corridor",
+                }
+
+    return None
+
+
+def _derive_bike_road_class(
+    road_type: str,
+    total_lanes: int | None,
+    divided: bool | None,
+    in_urban: bool | None,
+    rule_set: dict[str, Any] | None,
+    state_code: str,
+) -> tuple[str | None, str | None]:
+    """Derive road_class key for 2W lookup when M1 resolution returned None (e.g. partial_verified state)."""
+    if in_urban is True:
+        if state_code == "IN-KL" and road_type in ("NH", "SH", "EXPRESSWAY"):
+            return (None, "Kerala order does not specify whether NH/SH inside city limits uses 50 km/h 2W cap")
+        if (rule_set or {}).get("status") == "verified_stretch_specific" and road_type in ("NH", "SH", "EXPRESSWAY"):
+            return (None, "Delhi 2W limits on NH/SH are stretch-specific; no verified sign data")
+        if road_type == "EXPRESSWAY" and divided is True and state_code != "IN-MH":
+            return ("EXPRESSWAY", None)
+        urban_by_div = (rule_set or {}).get("urbanLimitsByDivided") or {}
+        if urban_by_div and divided is not None:
+            if divided and urban_by_div.get("divided_dual_carriageway_kmh") is not None:
+                return ("NH_4_PLUS_LANE" if road_type == "NH" else ("SH_4_LANE" if road_type == "SH" else "URBAN"), None)
+            if (not divided) and urban_by_div.get("undivided_single_carriageway_kmh") is not None:
+                return ("NH_OTHER" if road_type == "NH" else ("SH_OTHER" if road_type == "SH" else "URBAN"), None)
+        return ("URBAN", None)
+
+    if road_type == "EXPRESSWAY":
+        return ("EXPRESSWAY", None) if divided is True else (None, "road class could not be determined")
+    if road_type in ("NH", "SH"):
+        if total_lanes is None:
+            return (None, "lanes missing or unparseable")
+        if divided is None:
+            return (None, "road class could not be determined")
+        if total_lanes >= 4 and divided:
+            return ("NH_4_PLUS_LANE" if road_type == "NH" else "SH_4_LANE", None)
+        if total_lanes < 4:
+            return ("NH_OTHER" if road_type == "NH" else "SH_OTHER", None)
+        return (None, "road class could not be determined")
+    if road_type in ("MDR", "OTHER"):
+        return (road_type, None)
+    return (None, "road class could not be determined")
+
+
+def resolve_bike_segment(
+    road_type: str,
+    total_lanes: int | None,
+    divided: bool | None,
+    in_urban: bool | None,
+    resolved_road_class: str | None,
+    rule_set: dict[str, Any] | None,
+    state_code: str,
+    classify_reasons: list[str] | None = None,
+    morth_rule: dict[str, Any] | None = None,
+    tags: dict[str, str] | None = None,
+    name: str | None = None,
+    ref: str | None = None,
+    urban_zone_names: set[str] | frozenset[str] | None = None,
+) -> dict[str, Any]:
+    """Resolve Two-Wheeler (2W) legal speed limit strictly from verified orders or MoRTH default."""
+    classify_reasons = classify_reasons or []
+    tags = tags or {}
+
+    if road_type == "UNKNOWN":
+        return {
+            "bike_limit_kmh": None,
+            "bike_status": "not_known",
+            "bike_reason": classify_reasons[0] if classify_reasons else "road class could not be determined",
+            "bike_rule_basis": "not_known",
+        }
+
+    # 1) Verified corridor-specific bans / limits
+    corridor = match_bike_special_corridor(
+        state_code=state_code,
+        tags=tags,
+        name=name,
+        ref=ref,
+        divided=divided,
+        in_urban=in_urban,
+        urban_zone_names=urban_zone_names,
+        rule_set=rule_set,
+    )
+    if corridor is not None:
+        return corridor
+
+    # 2) Verified / partial_verified state twoWheelerLimits
+    tw_status = (rule_set or {}).get("twoWheelerStatus", "not_known")
+    tw_limits = (rule_set or {}).get("twoWheelerLimits") or {}
+    has_state_tw_values = any(v is not None for v in tw_limits.values())
+    morth_applies = bool((rule_set or {}).get("morthDefaultApplies", True))
+
+    road_class = resolved_road_class
+    class_err: str | None = None
+    if road_class is None:
+        road_class, class_err = _derive_bike_road_class(
+            road_type=road_type,
+            total_lanes=total_lanes,
+            divided=divided,
+            in_urban=in_urban,
+            rule_set=rule_set,
+            state_code=state_code,
+        )
+
+    if tw_status in ("verified", "partial_verified") and has_state_tw_values:
+        if road_class is None:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "not_known",
+                "bike_reason": class_err or "road class could not be determined",
+                "bike_rule_basis": "not_known",
+            }
+        # Ambiguity check when in_urban is None and state 2W urban limit differs from rural limit
+        if in_urban is None and road_class != "EXPRESSWAY" and state_code != "IN-CH":
+            cls_lim = tw_limits.get(road_class)
+            urb_lim = tw_limits.get("URBAN")
+            if cls_lim is not None and urb_lim is not None and cls_lim != urb_lim:
+                return {
+                    "bike_limit_kmh": None,
+                    "bike_status": "not_known",
+                    "bike_reason": "urban status unknown",
+                    "bike_rule_basis": "not_known",
+                }
+        state_val = tw_limits.get(road_class)
+        if state_val is not None:
+            return {
+                "bike_limit_kmh": int(state_val),
+                "bike_status": "known",
+                "bike_reason": None,
+                "bike_rule_basis": "state_gazette",
+            }
+        if not morth_applies:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "not_known",
+                "bike_reason": f"no verified state 2W limit defined for {road_class}",
+                "bike_rule_basis": "not_known",
+            }
+
+    # 3) MoRTH S.O. 1522(E) fallback ONLY when morthDefaultApplies == true and state 2W is not_known
+    if (
+        morth_applies
+        and tw_status == "not_known"
+        and morth_rule
+        and morth_rule.get("twoWheelerStatus") == "verified"
+    ):
+        m_tw_limits = morth_rule.get("twoWheelerLimits") or {}
+        if road_class is None:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "not_known",
+                "bike_reason": class_err or "road class could not be determined",
+                "bike_rule_basis": "not_known",
+            }
+        if in_urban is None and road_class != "EXPRESSWAY":
+            cls_lim = m_tw_limits.get(road_class)
+            urb_lim = m_tw_limits.get("URBAN")
+            if cls_lim is not None and urb_lim is not None and cls_lim != urb_lim:
+                return {
+                    "bike_limit_kmh": None,
+                    "bike_status": "not_known",
+                    "bike_reason": "urban status unknown",
+                    "bike_rule_basis": "not_known",
+                }
+        m_val = m_tw_limits.get(road_class)
+        if m_val is not None:
+            return {
+                "bike_limit_kmh": int(m_val),
+                "bike_status": "known",
+                "bike_reason": None,
+                "bike_rule_basis": "morth_default",
+            }
+
+    # 4) Explicit not_known (never guess!)
+    if not morth_applies:
+        if state_code == "IN-TN":
+            reason = "state-wide 2W speed-limit gazette not verified (Madras HC quashed MoRTH S.O. 1522(E))"
+        else:
+            reason = "no verified state 2W speed-limit notification"
+    elif tw_status == "partial_verified":
+        reason = "only specific corridors verified for 2W in this state"
+    else:
+        reason = "no verified 2W speed-limit notification"
+
+    return {
+        "bike_limit_kmh": None,
+        "bike_status": "not_known",
+        "bike_reason": reason,
+        "bike_rule_basis": "not_known",
+    }
+
+
+def _apply_school_zone_fields(
+    seg: dict[str, Any],
+    school_index: SchoolZoneIndex | None,
+    rule_set: dict[str, Any] | None,
+) -> None:
+    if school_index is None:
+        seg["school_zone"] = False
+        seg["school_name"] = None
+        seg["school_zone_limit_kmh"] = None
+        return
+    is_sz, school_name = school_index.match_coords(seg["coords"])
+    seg["school_zone"] = is_sz
+    seg["school_name"] = school_name if is_sz else None
+    sz_lim = (rule_set or {}).get("schoolZoneLimitKmh") if is_sz else None
+    seg["school_zone_limit_kmh"] = int(sz_lim) if sz_lim is not None else None
+
+
 def resolve_segment(
     road_type: str,
     total_lanes: int | None,
@@ -934,6 +1284,11 @@ def merge_contiguous_segments(segments: list[dict[str, Any]], tolerance: float =
             seg["source_rule"],
             seg["rule_basis"],
             seg["verified"],
+            seg.get("bike_limit_kmh"),
+            seg.get("bike_status"),
+            seg.get("bike_rule_basis"),
+            seg.get("school_zone"),
+            seg.get("school_zone_limit_kmh"),
         )
         groups[key].append(seg)
 
@@ -1014,6 +1369,7 @@ def to_geojson_feature(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]
         "name": seg["name"],
         "highway": seg["highway"],
         "road_type": seg["road_type"],
+        "road_tier": seg.get("road_tier") or road_tier_for_type(seg["road_type"]),
         "total_lanes": seg["total_lanes"],
         "divided": seg["divided"],
         "in_urban": seg["in_urban"],
@@ -1026,6 +1382,13 @@ def to_geojson_feature(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]
         "source_rule": seg["source_rule"],
         "rule_basis": seg["rule_basis"],
         "verified": seg["verified"],
+        "bike_limit_kmh": seg.get("bike_limit_kmh"),
+        "bike_status": seg.get("bike_status", "not_known"),
+        "bike_reason": seg.get("bike_reason"),
+        "bike_rule_basis": seg.get("bike_rule_basis", "not_known"),
+        "school_zone": bool(seg.get("school_zone", False)),
+        "school_name": seg.get("school_name"),
+        "school_zone_limit_kmh": seg.get("school_zone_limit_kmh"),
         "length_km": seg["length_km"],
     }
     return {
@@ -1051,6 +1414,7 @@ def to_jsonl_record(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]:
         "name": seg["name"],
         "highway": seg["highway"],
         "road_type": seg["road_type"],
+        "road_tier": seg.get("road_tier") or road_tier_for_type(seg["road_type"]),
         "total_lanes": seg["total_lanes"],
         "divided": seg["divided"],
         "in_urban": seg["in_urban"],
@@ -1063,6 +1427,13 @@ def to_jsonl_record(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]:
         "source_rule": seg["source_rule"],
         "rule_basis": seg["rule_basis"],
         "verified": seg["verified"],
+        "bike_limit_kmh": seg.get("bike_limit_kmh"),
+        "bike_status": seg.get("bike_status", "not_known"),
+        "bike_reason": seg.get("bike_reason"),
+        "bike_rule_basis": seg.get("bike_rule_basis", "not_known"),
+        "school_zone": bool(seg.get("school_zone", False)),
+        "school_name": seg.get("school_name"),
+        "school_zone_limit_kmh": seg.get("school_zone_limit_kmh"),
         "length_km": seg["length_km"],
         "coords": _validated_coords(seg["coords"], decimals=decimals, swap_xy=False),
     }
@@ -1074,6 +1445,7 @@ def load_kerala_segments(
     kerala_rule: dict[str, Any],
     posted_limits: dict[int, int] | None = None,
     morth_rule: dict[str, Any] | None = None,
+    school_index: SchoolZoneIndex | None = None,
 ) -> list[dict[str, Any]]:
     """Load urban-split Kerala NH/SH segments and resolve speed limits using verified Kerala rules."""
     way_meta: dict[int, dict[str, Any]] = {}
@@ -1120,27 +1492,43 @@ def load_kerala_segments(
             name=meta.get("name"),
             ref=seg.get("ref"),
         )
-        out.append(
-            {
-                "id": f"IN-KL-{wid}-{part}",
-                "osm_way_id": wid,
-                "part": part,
-                "state": "Kerala",
-                "state_code": "IN-KL",
-                "ref": normalize_ref(seg.get("ref")),
-                "name": meta.get("name"),
-                "highway": meta.get("highway"),
-                "road_type": road_type,
-                "total_lanes": seg.get("total_lanes"),
-                "divided": seg.get("divided"),
-                "in_urban": seg.get("in_urban"),
-                "maxspeed_osm": seg.get("maxspeed"),
-                "posted_limit_kmh": posted,
-                **resolved,
-                "length_km": round(coords_length_km(coords), 4),
-                "coords": coords,
-            }
+        bike_resolved = resolve_bike_segment(
+            road_type=road_type,
+            total_lanes=seg.get("total_lanes"),
+            divided=seg.get("divided"),
+            in_urban=seg.get("in_urban"),
+            resolved_road_class=resolved.get("road_class"),
+            rule_set=kerala_rule,
+            state_code="IN-KL",
+            classify_reasons=reasons,
+            morth_rule=morth_rule,
+            tags=tags,
+            name=meta.get("name"),
+            ref=seg.get("ref"),
         )
+        rec = {
+            "id": f"IN-KL-{wid}-{part}",
+            "osm_way_id": wid,
+            "part": part,
+            "state": "Kerala",
+            "state_code": "IN-KL",
+            "ref": normalize_ref(seg.get("ref")),
+            "name": meta.get("name"),
+            "highway": meta.get("highway"),
+            "road_type": road_type,
+            "road_tier": road_tier_for_type(road_type),
+            "total_lanes": seg.get("total_lanes"),
+            "divided": seg.get("divided"),
+            "in_urban": seg.get("in_urban"),
+            "maxspeed_osm": seg.get("maxspeed"),
+            "posted_limit_kmh": posted,
+            **resolved,
+            **bike_resolved,
+            "length_km": round(coords_length_km(coords), 4),
+            "coords": coords,
+        }
+        _apply_school_zone_fields(rec, school_index, kerala_rule)
+        out.append(rec)
     return out
 
 
@@ -1153,6 +1541,7 @@ def process_india_raw_state(
     posted_limits: dict[int, int],
     morth_rule: dict[str, Any] | None = None,
     urban_index: OsmUrbanPolygonIndex | None = None,
+    school_index: SchoolZoneIndex | None = None,
     exclude_way_ids: set[int] | None = None,
 ) -> list[dict[str, Any]]:
     """Classify and resolve Overpass ways for one state/UT."""
@@ -1198,27 +1587,44 @@ def process_india_raw_state(
                 ref=norm_ref,
                 urban_zone_names=zone_names,
             )
-            out.append(
-                {
-                    "id": f"{state_code}-{wid}-{part_idx}",
-                    "osm_way_id": wid,
-                    "part": part_idx,
-                    "state": state_name,
-                    "state_code": state_code,
-                    "ref": norm_ref,
-                    "name": name,
-                    "highway": tags.get("highway"),
-                    "road_type": c["type"],
-                    "total_lanes": c["total_lanes"],
-                    "divided": c["divided"],
-                    "in_urban": in_urban_flag,
-                    "maxspeed_osm": c["maxspeed"],
-                    "posted_limit_kmh": c.get("posted"),
-                    **resolved,
-                    "length_km": round(coords_length_km(part_coords), 4),
-                    "coords": part_coords,
-                }
+            bike_resolved = resolve_bike_segment(
+                road_type=c["type"],
+                total_lanes=c["total_lanes"],
+                divided=c["divided"],
+                in_urban=in_urban_flag,
+                resolved_road_class=resolved.get("road_class"),
+                rule_set=rule_set,
+                state_code=state_code,
+                classify_reasons=c.get("reasons"),
+                morth_rule=morth_rule,
+                tags=tags,
+                name=name,
+                ref=norm_ref,
+                urban_zone_names=zone_names,
             )
+            rec = {
+                "id": f"{state_code}-{wid}-{part_idx}",
+                "osm_way_id": wid,
+                "part": part_idx,
+                "state": state_name,
+                "state_code": state_code,
+                "ref": norm_ref,
+                "name": name,
+                "highway": tags.get("highway"),
+                "road_type": c["type"],
+                "road_tier": road_tier_for_type(c["type"]),
+                "total_lanes": c["total_lanes"],
+                "divided": c["divided"],
+                "in_urban": in_urban_flag,
+                "maxspeed_osm": c["maxspeed"],
+                "posted_limit_kmh": c.get("posted"),
+                **resolved,
+                **bike_resolved,
+                "length_km": round(coords_length_km(part_coords), 4),
+                "coords": part_coords,
+            }
+            _apply_school_zone_fields(rec, school_index, rule_set)
+            out.append(rec)
     return out
 
 
@@ -1226,16 +1632,31 @@ def compute_summary(
     segments: list[dict[str, Any]],
     state_rules: dict[str, dict[str, Any]],
     state_files: dict[str, str] | None = None,
+    school_zone_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Compute aggregate statistics by state, road_type, rule_basis, speed limit, and unknown reason."""
+    """Compute aggregate statistics by state, road_type, road_tier, rule_basis, 2W, and school zones."""
     total_km = 0.0
     known_km = 0.0
     not_known_km = 0.0
     known_cnt = 0
     not_known_cnt = 0
 
+    bike_known_cnt = 0
+    bike_known_km = 0.0
+    bike_prohibited_cnt = 0
+    bike_prohibited_km = 0.0
+    bike_unknown_cnt = 0
+    bike_unknown_km = 0.0
+
+    sz_tagged_cnt = 0
+    sz_tagged_km = 0.0
+    sz_verified_cnt = 0
+    sz_verified_km = 0.0
+
     by_road_type: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0, "known_km": 0.0, "not_known_km": 0.0})
+    by_road_tier: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0, "known_km": 0.0, "not_known_km": 0.0})
     by_rule_basis: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
+    bike_by_rule_basis: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_speed_limit: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_unknown_reason: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_state: dict[str, dict[str, Any]] = {}
@@ -1247,6 +1668,8 @@ def compute_summary(
             "state": name,
             "state_code": code,
             "verified_rules": bool(rule.get("verified", False)),
+            "two_wheeler_status": rule.get("twoWheelerStatus", "not_known"),
+            "school_zone_limit_kmh": rule.get("schoolZoneLimitKmh"),
             "geojson_file": resolved_state_files.get(code, f"states/{code}.geojson"),
             "segments": 0,
             "total_km": 0.0,
@@ -1254,6 +1677,10 @@ def compute_summary(
             "known_km": 0.0,
             "not_known_segments": 0,
             "not_known_km": 0.0,
+            "bike_known_km": 0.0,
+            "bike_prohibited_km": 0.0,
+            "bike_not_known_km": 0.0,
+            "school_zone_segments": 0,
             "by_road_type": defaultdict(lambda: {"segments": 0, "total_km": 0.0, "known_km": 0.0, "not_known_km": 0.0}),
         }
 
@@ -1261,7 +1688,11 @@ def compute_summary(
         km = float(seg["length_km"])
         is_known = seg["speed_status"] == "known"
         rtype = seg["road_type"]
+        rtier = seg.get("road_tier") or road_tier_for_type(rtype)
         basis = seg.get("rule_basis", "not_known")
+        b_status = seg.get("bike_status", "not_known")
+        b_basis = seg.get("bike_rule_basis", "not_known")
+        is_sz = bool(seg.get("school_zone", False))
         code = seg["state_code"]
 
         total_km += km
@@ -1277,6 +1708,26 @@ def compute_summary(
             by_unknown_reason[reason_key]["segments"] += 1
             by_unknown_reason[reason_key]["total_km"] += km
 
+        if b_status == "known":
+            bike_known_cnt += 1
+            bike_known_km += km
+        elif b_status == "prohibited":
+            bike_prohibited_cnt += 1
+            bike_prohibited_km += km
+        else:
+            bike_unknown_cnt += 1
+            bike_unknown_km += km
+
+        bike_by_rule_basis[b_basis]["segments"] += 1
+        bike_by_rule_basis[b_basis]["total_km"] += km
+
+        if is_sz:
+            sz_tagged_cnt += 1
+            sz_tagged_km += km
+            if seg.get("school_zone_limit_kmh") is not None:
+                sz_verified_cnt += 1
+                sz_verified_km += km
+
         by_rule_basis[basis]["segments"] += 1
         by_rule_basis[basis]["total_km"] += km
 
@@ -1288,6 +1739,11 @@ def compute_summary(
         rt["total_km"] += km
         rt["known_km" if is_known else "not_known_km"] += km
 
+        tier_acc = by_road_tier[rtier]
+        tier_acc["segments"] += 1
+        tier_acc["total_km"] += km
+        tier_acc["known_km" if is_known else "not_known_km"] += km
+
         st = by_state[code]
         st["segments"] += 1
         st["total_km"] += km
@@ -1297,6 +1753,14 @@ def compute_summary(
         else:
             st["not_known_segments"] += 1
             st["not_known_km"] += km
+        if b_status == "known":
+            st["bike_known_km"] += km
+        elif b_status == "prohibited":
+            st["bike_prohibited_km"] += km
+        else:
+            st["bike_not_known_km"] += km
+        if is_sz:
+            st["school_zone_segments"] += 1
         st_rt = st["by_road_type"][rtype]
         st_rt["segments"] += 1
         st_rt["total_km"] += km
@@ -1314,6 +1778,8 @@ def compute_summary(
             "state": st["state"],
             "state_code": st["state_code"],
             "verified_rules": st["verified_rules"],
+            "two_wheeler_status": st["two_wheeler_status"],
+            "school_zone_limit_kmh": st["school_zone_limit_kmh"],
             "geojson_file": st["geojson_file"],
             "segments": st["segments"],
             "total_km": round(st["total_km"], 2),
@@ -1321,9 +1787,14 @@ def compute_summary(
             "known_km": round(st["known_km"], 2),
             "not_known_segments": st["not_known_segments"],
             "not_known_km": round(st["not_known_km"], 2),
+            "bike_known_km": round(st["bike_known_km"], 2),
+            "bike_prohibited_km": round(st["bike_prohibited_km"], 2),
+            "bike_not_known_km": round(st["bike_not_known_km"], 2),
+            "school_zone_segments": st["school_zone_segments"],
             "by_road_type": _round_map(st["by_road_type"]),
         }
 
+    sz_meta = school_zone_meta or {}
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "vehicle_class": "LMV_M1",
@@ -1336,9 +1807,29 @@ def compute_summary(
             "not_known_km": round(not_known_km, 2),
             "known_pct_km": round((known_km / total_km * 100.0) if total_km > 0 else 0.0, 2),
         },
+        "bike_totals": {
+            "known_segments": bike_known_cnt,
+            "known_km": round(bike_known_km, 2),
+            "prohibited_segments": bike_prohibited_cnt,
+            "prohibited_km": round(bike_prohibited_km, 2),
+            "not_known_segments": bike_unknown_cnt,
+            "not_known_km": round(bike_unknown_km, 2),
+            "known_pct_km": round((bike_known_km / total_km * 100.0) if total_km > 0 else 0.0, 2),
+        },
+        "school_zone_totals": {
+            "tagged_segments": sz_tagged_cnt,
+            "tagged_km": round(sz_tagged_km, 2),
+            "with_verified_limit_segments": sz_verified_cnt,
+            "with_verified_limit_km": round(sz_verified_km, 2),
+            "school_zone_features": sz_meta.get("feature_count", 0),
+            "coverage_strategy": sz_meta.get("strategy", "none"),
+            "coverage_notes": sz_meta.get("coverage_notes", []),
+        },
         "state_files": resolved_state_files,
         "by_road_type": _round_map(by_road_type),
+        "by_road_tier": _round_map(by_road_tier),
         "by_rule_basis": _round_map(by_rule_basis),
+        "bike_by_rule_basis": _round_map(bike_by_rule_basis),
         "by_speed_limit": _round_map(by_speed_limit),
         "by_unknown_reason": dict(sorted(_round_map(by_unknown_reason).items(), key=lambda kv: kv[1]["total_km"], reverse=True)),
         "by_state": cleaned_states,
@@ -1390,6 +1881,8 @@ def build_database(
     india_raw_path: Path | None = None,
     india_sh_path: Path | None = None,
     urban_boundaries_path: Path | None = None,
+    school_zones_path: Path | None = None,
+    school_zones_meta_path: Path | None = None,
     rules_dir: Path | None = None,
     overrides_path: Path | None = None,
     posted_limits_path: Path | None = None,
@@ -1412,6 +1905,20 @@ def build_database(
     out_roads_dir.mkdir(parents=True, exist_ok=True)
     out_states_dir.mkdir(parents=True, exist_ok=True)
 
+    sz_geojson_file = Path(school_zones_path) if school_zones_path is not None else (out_roads_dir / "school_zones.geojson")
+    school_index = SchoolZoneIndex.from_geojson(sz_geojson_file if sz_geojson_file.exists() else None)
+    sz_meta: dict[str, Any] = {
+        "feature_count": len(school_index.buffered),
+        "strategy": "none",
+        "coverage_notes": [],
+    }
+    if school_zones_meta_path is not None and Path(school_zones_meta_path).exists():
+        raw_sz = json.loads(Path(school_zones_meta_path).read_text(encoding="utf-8"))
+        sz_meta["strategy"] = raw_sz.get("strategy", "osm")
+        sz_meta["coverage_notes"] = raw_sz.get("coverage_notes", [])
+    elif sz_geojson_file.exists():
+        sz_meta["strategy"] = "geojson"
+
     morth_rule, state_rules = load_rules_catalog(rules_dir)
     overrides = load_overrides(overrides_path if overrides_path is not None else DEFAULT_OVERRIDES)
     posted_limits = load_posted_limits(posted_limits_path if posted_limits_path is not None else DEFAULT_POSTED_LIMITS)
@@ -1427,6 +1934,7 @@ def build_database(
         state_rules.get("kerala", {}),
         posted_limits=posted_limits,
         morth_rule=morth_rule,
+        school_index=school_index,
     )
     kerala_way_ids = {seg["osm_way_id"] for seg in kerala_segments}
 
@@ -1460,6 +1968,7 @@ def build_database(
             posted_limits=posted_limits,
             morth_rule=morth_rule,
             urban_index=urban_index,
+            school_index=school_index,
             exclude_way_ids=exclude,
         )
         if state_code == "IN-KL":
@@ -1483,7 +1992,7 @@ def build_database(
     kerala_features = [to_geojson_feature(s, decimals=5) for s in kerala_all]
     kl_bytes = write_geojson(out_roads_dir / "kerala_roads.geojson", kerala_features)
 
-    # 4) Export compact national major roads (Expressways + NH across all India)
+    # 4) Export compact national major roads (Expressways + NH + major SH across all India, < 35 MB)
     kerala_major = merge_contiguous_segments(
         [s for s in kerala_all if s["road_type"] in ("EXPRESSWAY", "NH")],
         tolerance=0.0008,
@@ -1496,8 +2005,43 @@ def build_database(
         for s in state_segments[code]
         if s["road_type"] in ("EXPRESSWAY", "NH")
     ]
-    major_all = kerala_major + non_kerala_major
+    major_exp_nh = kerala_major + non_kerala_major
+
+    all_sh = [
+        s
+        for code in sorted(INDIAN_STATES)
+        for s in state_segments[code]
+        if s["road_type"] == "SH"
+    ]
+    # Try including SH with gentle simplification; keep strictly < 35 MB
+    major_all = major_exp_nh + all_sh
     major_features = [to_geojson_feature(s, decimals=5) for s in major_all]
+    major_payload_bytes = len(
+        json.dumps({"type": "FeatureCollection", "features": major_features}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    )
+    if major_payload_bytes >= MAJOR_ROADS_MAX_BYTES:
+        # Simplify SH gently and keep longest SH segments first until under 34 MB
+        sh_sorted = sorted(all_sh, key=lambda x: x["length_km"], reverse=True)
+        sh_simp = []
+        for s in sh_sorted:
+            sc = dict(s)
+            sc["coords"] = simplify_latlon_coords(s["coords"], tolerance=0.002, decimals=4)
+            sh_simp.append(sc)
+        exp_nh_features = [to_geojson_feature(s, decimals=5) for s in major_exp_nh]
+        exp_nh_bytes = len(
+            json.dumps({"type": "FeatureCollection", "features": exp_nh_features}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        )
+        budget = max(0, (34 * 1024 * 1024) - exp_nh_bytes)
+        kept_sh_features = []
+        used = 0
+        for s in sh_simp:
+            feat = to_geojson_feature(s, decimals=4)
+            fsize = len(json.dumps(feat, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")) + 1
+            if used + fsize > budget:
+                break
+            kept_sh_features.append(feat)
+            used += fsize
+        major_features = exp_nh_features + kept_sh_features
     in_bytes = write_geojson(out_roads_dir / "india_major_roads.geojson", major_features)
 
     # 5) Export JSONL (< 38 MB): include all segments if < 38 MB; otherwise Expressways+NH+Kerala in india_roads.jsonl + per-state JSONLs
@@ -1515,7 +2059,7 @@ def build_database(
         for state_code in sorted(INDIAN_STATES):
             write_jsonl(out_states_dir / f"{state_code}.jsonl", state_segments[state_code], decimals=5)
 
-    summary = compute_summary(all_segments, state_rules, state_files=state_files)
+    summary = compute_summary(all_segments, state_rules, state_files=state_files, school_zone_meta=sz_meta)
     summary["india_roads_jsonl_scope"] = jsonl_scope
     summary_path = out_roads_dir / "india_roads_summary.json"
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
@@ -1526,9 +2070,14 @@ def build_database(
         f"  india_major_roads.geojson: {len(major_features)} features ({in_bytes / (1024 * 1024):.2f} MB)\n"
         f"  states/*.geojson: {len(state_files)} files (largest: {max_state_bytes / (1024 * 1024):.2f} MB)\n"
         f"  india_roads.jsonl: {jsonl_scope} ({jsonl_bytes / (1024 * 1024):.2f} MB)\n"
-        f"  total_km: {summary['totals']['total_km']} km "
+        f"  M1 total_km: {summary['totals']['total_km']} km "
         f"(known: {summary['totals']['known_km']} km [{summary['totals']['known_pct_km']}%], "
-        f"not_known: {summary['totals']['not_known_km']} km)"
+        f"not_known: {summary['totals']['not_known_km']} km)\n"
+        f"  2W known: {summary['bike_totals']['known_km']} km [{summary['bike_totals']['known_pct_km']}%], "
+        f"prohibited: {summary['bike_totals']['prohibited_km']} km, "
+        f"not_known: {summary['bike_totals']['not_known_km']} km\n"
+        f"  school_zones tagged: {summary['school_zone_totals']['tagged_segments']} segments "
+        f"(verified limit: {summary['school_zone_totals']['with_verified_limit_segments']})"
     )
     return summary
 
@@ -1541,6 +2090,10 @@ def main():
     parser.add_argument("--india-raw", type=Path, default=None, help="Path to cached data/raw/india_major_roads.json")
     parser.add_argument("--india-sh", type=Path, default=None, help="Path to cached data/raw/india_state_highways.json")
     parser.add_argument("--urban-boundaries", type=Path, default=None, help="Path to cached data/raw/india_urban_boundaries.json")
+    parser.add_argument("--kerala-segments", type=Path, default=None, help="Path to cached data/build/segments.jsonl")
+    parser.add_argument("--kerala-raw", type=Path, default=None, help="Path to cached data/raw/kerala_nh_sh.json")
+    parser.add_argument("--school-zones", type=Path, default=None, help="Path to database/roads/school_zones.geojson")
+    parser.add_argument("--school-zones-meta", type=Path, default=None, help="Path to cached data/raw/india_school_zones.json")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory (default: database/roads)")
     args = parser.parse_args()
 
@@ -1555,9 +2108,13 @@ def main():
         fetch_india_urban_boundaries(urban_file, force=False)
 
     build_database(
+        kerala_segments_path=args.kerala_segments,
+        kerala_raw_path=args.kerala_raw,
         india_raw_path=india_raw,
         india_sh_path=india_sh,
         urban_boundaries_path=urban_file,
+        school_zones_path=args.school_zones,
+        school_zones_meta_path=args.school_zones_meta,
         rules_dir=args.rules_dir,
         out_dir=args.out_dir,
         fetch_missing=args.fetch,

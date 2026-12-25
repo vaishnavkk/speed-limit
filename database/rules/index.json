@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "vehicleClass": "LMV_M1",
   "vehicleClassDefinition": "M1 category: motor vehicles used for carriage of passengers comprising not more than 8 seats in addition to driver's seat (cars, SUVs, jeeps, taxis).",
   "generatedDate": "2026-12-25",
@@ -19,6 +19,19 @@
       "OTHER": 70,
       "URBAN": 70
     },
+    "twoWheelerStatus": "verified",
+    "twoWheelerLimits": {
+      "EXPRESSWAY": 80,
+      "NH_4_PLUS_LANE": 80,
+      "NH_OTHER": 60,
+      "SH_4_LANE": 80,
+      "SH_OTHER": 60,
+      "MDR": 60,
+      "OTHER": 60,
+      "URBAN": 60
+    },
+    "schoolZoneLimitKmh": null,
+    "schoolZoneNote": "No national statutory school-zone speed limit is specified in MoRTH S.O. 1522(E) (2018-04-06); state/local orders and posted signs under Section 116 MV Act govern school zones.",
     "sources": [
       {
         "title": "MoRTH Notification S.O. 1522(E) dated 2018-04-06 (superseding S.O. 1997(E) dated 2014-08-05)",
@@ -49,7 +62,13 @@
     "totalStatesAndUTs": 36,
     "verifiedStateWideOrCityWide": 7,
     "partialVerifiedCorridorsOnly": 9,
-    "notKnownStateOrder": 20
+    "notKnownStateOrder": 20,
+    "twoWheelerCounts": {
+      "verified": 5,
+      "partial_verified": 5,
+      "not_known": 26
+    },
+    "schoolZoneNumericCount": 4
   },
   "jurisdictions": [
     {
@@ -72,6 +91,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -95,6 +127,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": [
         {
@@ -126,6 +171,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -149,6 +207,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": [
         {
@@ -180,6 +251,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -203,12 +287,19 @@
         "OTHER": 40,
         "URBAN": null
       },
-      "urbanLimitsByDivided": {
-        "divided_dual_carriageway_kmh": 60,
-        "undivided_single_carriageway_kmh": 50,
-        "sector_roads_kmh": 40,
-        "schools_hospitals_kmh": 25
+      "twoWheelerStatus": "partial_verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 45,
+        "NH_OTHER": 40,
+        "SH_4_LANE": 45,
+        "SH_OTHER": 40,
+        "MDR": 40,
+        "OTHER": 40,
+        "URBAN": null
       },
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h near schools, higher educational institutions, and hospitals (reported under Chandigarh Notification No. 2/3/57-H-III(7)-2022 dated 2022-08-22 via secondary summaries; direct egazette.chd.gov.in PDF ID not resolved).",
       "specialCorridors": null,
       "sources": [
         {
@@ -247,6 +338,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -270,6 +374,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "Devka (Namo Path), Daman (Sandy Resort to Nani Daman Samudra Narayan Jetty)": {
           "lmv_kmh": 60
@@ -308,6 +425,19 @@
         "OTHER": 30,
         "URBAN": 50
       },
+      "twoWheelerStatus": "verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": 30,
+        "URBAN": 50
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": [
         {
@@ -339,6 +469,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs. (Goa Gazette Series III No. 13 dated 2018-06-28 mentions schools only as NH-66 stretch landmarks, not a statutory school-zone cap.)",
       "specialCorridors": {
         "NH-66 (Patradevi to Pollem Goa Border, 42 stretches)": {
           "lmv_range_kmh": "30-70",
@@ -385,6 +528,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": [
         {
@@ -416,6 +572,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "Gurugram Municipal / GMDA Roads": {
           "row_75m_plus_kmh": 60,
@@ -454,6 +623,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -477,6 +659,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -500,6 +695,19 @@
         "OTHER": 70,
         "URBAN": 70
       },
+      "twoWheelerStatus": "verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 80,
+        "SH_4_LANE": 60,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
+      },
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h near schools and hospitals across motor car, LMV, and motorcycle/scooter classes (Jharkhand Gazette Extraordinary No. 18, dated 2022-01-28, transport.jharkhand.gov.in).",
       "specialCorridors": null,
       "sources": [
         {
@@ -531,9 +739,24 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "partial_verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "Bengaluru-Mysuru Access-Controlled NH-275": {
-          "limit_kmh": 100
+          "limit_kmh": 100,
+          "two_wheeler_prohibited": true,
+          "two_wheeler_note": "2/3-wheelers prohibited from main access-controlled carriageway w.e.f. 2023-08-01 per MoRTH PIB PRID 1945193; toll-free service road / old Mysuru road available."
         }
       },
       "sources": [
@@ -565,6 +788,19 @@
         "OTHER": 70,
         "URBAN": 50
       },
+      "twoWheelerStatus": "verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 60,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 60,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 50
+      },
+      "schoolZoneLimitKmh": 30,
+      "schoolZoneNote": "Prior Kerala order G.O.(P) No.20/2014/Tran explicitly fixed 30 km/h near schools for all vehicles; G.O.(P) No.15/2023/Tran (S.R.O. 707/2023) superseded the 2014 schedule and governs via posted regulatory signs near schools/hospitals. School buses remain capped at 50 km/h (keralanews.gov.in/22163).",
       "specialCorridors": null,
       "sources": [
         {
@@ -605,6 +841,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "partial_verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "Leh Municipal Limits": {
           "all_motor_vehicles_kmh": 30
@@ -641,6 +890,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -664,6 +926,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -687,18 +962,34 @@
         "OTHER": 60,
         "URBAN": 60
       },
+      "twoWheelerStatus": "partial_verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "Samruddhi Mahamarg (Nagpur-Mumbai Expressway)": {
           "plain_kmh": 120,
-          "ghat_tunnel_kmh": 100
+          "ghat_tunnel_kmh": 100,
+          "two_wheeler_prohibited": true
         },
         "Mumbai-Pune Expressway (Yashwantrao Chavan Expressway)": {
           "plain_kmh": 100,
-          "ghat_kmh": 60
+          "ghat_kmh": 60,
+          "two_wheeler_prohibited": true
         },
         "Atal Setu (Mumbai Trans Harbour Link - MTHL)": {
           "main_kmh": 100,
-          "ramps_kmh": 40
+          "ramps_kmh": 40,
+          "two_wheeler_prohibited": true
         }
       },
       "sources": [
@@ -757,6 +1048,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -780,6 +1084,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": [
         {
@@ -811,6 +1128,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -834,6 +1164,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "Dimapur Police Jurisdiction (effective 2026-06-01)": {
           "dimapur_city_area_kmh": 30,
@@ -871,6 +1214,19 @@
         "OTHER": null,
         "URBAN": 50
       },
+      "twoWheelerStatus": "verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 60,
+        "NH_OTHER": 50,
+        "SH_4_LANE": 60,
+        "SH_OTHER": 50,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": 40
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": [
         {
@@ -902,6 +1258,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -925,6 +1294,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "Secondary press/NGO reports cite an April 2022 Punjab gazette notification fixing 25 km/h within 100 m of school gates, but no primary .gov.in/.nic.in PDF was resolved in checked sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -948,6 +1330,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -971,6 +1366,19 @@
         "OTHER": 30,
         "URBAN": 15
       },
+      "twoWheelerStatus": "verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": 50,
+        "NH_OTHER": 50,
+        "SH_4_LANE": 40,
+        "SH_OTHER": 40,
+        "MDR": 30,
+        "OTHER": 30,
+        "URBAN": 15
+      },
+      "schoolZoneLimitKmh": 15,
+      "schoolZoneNote": "Category D: 15 km/h in bazaars, schools, hospitals, mandir crossings, cantonments, check-posts, and congested/damaged roads (Sikkim Gazette No. 494, dated 2016-12-09, sikkim.gov.in).",
       "specialCorridors": null,
       "sources": [
         {
@@ -1002,6 +1410,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": [
         {
@@ -1033,11 +1454,27 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "partial_verified",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "GHMC Municipal Limits (Hyderabad)": {
           "divided_kmh": 60,
           "undivided_kmh": 50,
-          "colony_residential_kmh": 30
+          "colony_residential_kmh": 30,
+          "two_wheeler_divided_kmh": 50,
+          "two_wheeler_undivided_kmh": 40,
+          "two_wheeler_colony_residential_kmh": 30
         }
       },
       "sources": [
@@ -1070,6 +1507,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -1093,6 +1543,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "UPEIDA Expressways (Agra-Lucknow, Purvanchal, Bundelkhand, Gorakhpur Link)": {
           "normal_kmh": 120,
@@ -1141,6 +1604,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": null,
       "sources": []
     },
@@ -1164,6 +1640,19 @@
         "OTHER": null,
         "URBAN": null
       },
+      "twoWheelerStatus": "not_known",
+      "twoWheelerLimits": {
+        "EXPRESSWAY": null,
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
+      },
+      "schoolZoneLimitKmh": null,
+      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
       "specialCorridors": {
         "Kolkata Metropolitan Corridors": {
           "arterial_flyovers_kmh": "40-60",

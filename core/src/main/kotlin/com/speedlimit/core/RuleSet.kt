@@ -23,6 +23,8 @@ data class RuleSet(
     }
 
     companion object {
-        fun parse(text: String): RuleSet = Json.decodeFromString(serializer(), text)
+        private val json = Json { ignoreUnknownKeys = true }
+
+        fun parse(text: String): RuleSet = json.decodeFromString(serializer(), text)
     }
 }

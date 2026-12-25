@@ -12,7 +12,8 @@ Every file under `database/roads/` is strictly enforced to be `< 38 MB` (`39,845
 
 | File | Format | Contents | Size Target |
 |---|---|---|---|
-| `database/roads/india_major_roads.geojson` | GeoJSON `FeatureCollection` | India-wide Expressways (`motorway`) and National Highways (`NH`) for z4–z8 national overview and web visualization (coordinates simplified/rounded to 5 decimals). | `< 38 MB` |
+| `database/roads/india_major_roads.geojson` | GeoJSON `FeatureCollection` | India-wide Expressways (`motorway`), National Highways (`NH`), and State Highways (`SH`, gently simplified if needed to remain strictly `< 35 MB`) for national overview and web visualization. | `< 35 MB` |
+| `database/roads/school_zones.geojson` | GeoJSON `FeatureCollection` | OSM school zones (`hazard=school_zone`, `school_zone`, `maxspeed:school`, `traffic_sign=school`, plus representative urban `amenity=school` points) with official state `school_zone_limit_kmh` where verified. | `< 10 MB` |
 | `database/roads/states/<ISO>.geojson` | GeoJSON `FeatureCollection` | 36 per-state/UT files (`IN-AN` through `IN-WB`), each containing all Expressways, NH, SH, and UT main roads (`IN-LD`) for that jurisdiction (`5`-decimal `[lon, lat]` LineStrings, zero `NaN`s). | `< 38 MB` each |
 | `database/roads/kerala_roads.geojson` | GeoJSON `FeatureCollection` | Full Kerala NH/SH/Expressway detail including municipal/urban boundary splits (`in_urban`). | `< 38 MB` |
 | `database/roads/india_roads.jsonl` | JSON Lines (`.jsonl`) | Segment-level dataset (`[lat, lon]` `coords`). When all-India NH+SH+Kerala fits under `38 MB` (`india_roads_jsonl_scope: "all_india"`), contains all segments; otherwise (`"major_and_kerala_with_per_state_jsonl"`) contains Expressways + NH + full Kerala, with complete per-state segments in `database/roads/states/<ISO>.jsonl`. | `< 38 MB` |
@@ -36,6 +37,7 @@ Used as GeoJSON `feature.properties` (with `geometry` in RFC 7946 `[lon, lat]`) 
 | `name` | `string` | Yes | Road name from OSM (`name:en` or `name`), if tagged. |
 | `highway` | `string` | Yes | Raw OSM `highway` tag (`"motorway"`, `"trunk"`, `"primary"`, `"secondary"`, `"tertiary"`, etc.). |
 | `road_type` | `string` | No | One of `"EXPRESSWAY"`, `"NH"`, `"SH"`, `"MDR"`, `"OTHER"`, `"UNKNOWN"`. |
+| `road_tier` | `string` | No | Simplified web map tier: `"expressway"`, `"nh"`, `"sh"`, or `"small"`. |
 | `total_lanes` | `integer` | Yes | Total carriageway lanes across both directions combined. For `oneway` carriageways with integer `lanes`, `total_lanes = 2 * lanes` (mirrored dual carriageway); for two-way ways, `total_lanes = lanes`. `null` if missing or unparseable. |
 | `divided` | `boolean` | Yes | `true` if dual carriageway / median confirmed (`oneway` carriageway or explicit OSM `divider`/`dual_carriageway` tag); `false` for undivided two-way ways; `null` if unknown. |
 | `in_urban` | `boolean` | Yes | `true` if inside municipal corporation/municipality boundary (+200 m buffer where boundary polygons exist, e.g., Kerala); `false` if outside; `null` if urban boundary data is unavailable for that jurisdiction. |
@@ -48,6 +50,13 @@ Used as GeoJSON `feature.properties` (with `geometry` in RFC 7946 `[lon, lat]`) 
 | `source_rule` | `string` | Yes | Official notification / rule citation used (e.g., `"Kerala: G.O.(P) No.15/2023/Tran"`, `"India (MoRTH National Baseline): S.O. 1522(E) (2018-04-06) [national default]"`), or `null` when no verified rule applies. |
 | `rule_basis` | `string` | No | Basis of the resolved limit: `"state_gazette"`, `"corridor_order"`, `"morth_national_default"`, or `"not_known"`. |
 | `verified` | `boolean` | No | `true` when the segment's resolved speed limit is backed by a verified state/corridor/MoRTH statutory rule and verified physical facts (`speed_status == "known"`); `false` otherwise. |
+| `bike_limit_kmh` | `integer` | Yes | Resolved legal Two-Wheeler (2W / Motorcycle) speed limit in km/h, or `null` when `bike_status` is `"prohibited"` or `"not_known"`. |
+| `bike_status` | `string` | No | `"known"`, `"prohibited"`, or `"not_known"`. |
+| `bike_reason` | `string` | Yes | Concise explanation for 2W bans, corridor rules, or why the 2W limit is `"not_known"`. |
+| `bike_rule_basis` | `string` | No | `"state_gazette"`, `"state_corridor"`, `"morth_default"`, or `"not_known"`. |
+| `school_zone` | `boolean` | No | `true` when the segment intersects or lies within `100 m` of a fetched school-zone feature in `school_zones.geojson`. |
+| `school_name` | `string` | Yes | Matched school/school-zone name when `school_zone` is `true` and named in OSM; otherwise `null`. |
+| `school_zone_limit_kmh` | `integer` | Yes | Official numeric state statutory school-zone speed limit in km/h (`schoolZoneLimitKmh` from `database/rules/states/*.json`) when `school_zone` is `true`; `null` if the state has no verified numeric limit or `school_zone` is `false`. |
 | `length_km` | `number` | No | Geodesic length of the segment in kilometres (rounded to 4 decimal places). |
 
 ### Geometry Representation

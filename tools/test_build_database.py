@@ -42,6 +42,17 @@ MORTH_FIXTURE = {
         "OTHER": 70,
         "URBAN": 70,
     },
+    "twoWheelerStatus": "verified",
+    "twoWheelerLimits": {
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60,
+    },
     "osmMaxspeedPolicy": "conflict_unknown",
     "sources": [{"notificationNumber": "S.O. 1522(E)", "date": "2018-04-06"}],
 }
@@ -465,9 +476,116 @@ class BuildDatabaseTest(unittest.TestCase):
             ld_gj = json.loads((out_dir / "states" / "IN-LD.geojson").read_text(encoding="utf-8"))
             self.assertEqual(ld_gj["features"][0]["properties"]["road_type"], "OTHER")
             self.assertEqual(ld_gj["features"][0]["properties"]["speed_limit_kmh"], 70)
-            # india_major_roads.geojson only has Expressways + NH (so only JH way 3001)
+            # india_major_roads.geojson includes Expressways + NH + SH (so JH NH 3001, JH SH 3002, KL SH 1001)
             major_gj = json.loads((out_dir / "india_major_roads.geojson").read_text(encoding="utf-8"))
-            self.assertEqual([f["properties"]["osm_way_id"] for f in major_gj["features"]], [3001])
+            self.assertEqual([f["properties"]["osm_way_id"] for f in major_gj["features"]], [3001, 3002, 1001])
+            self.assertEqual(major_gj["features"][0]["properties"]["road_tier"], "nh")
+            self.assertEqual(major_gj["features"][1]["properties"]["road_tier"], "sh")
+            self.assertEqual(major_gj["features"][2]["properties"]["road_tier"], "sh")
+
+    def test_road_tier_mapping(self):
+        self.assertEqual(bd.road_tier_for_type("EXPRESSWAY"), "expressway")
+        self.assertEqual(bd.road_tier_for_type("NH"), "nh")
+        self.assertEqual(bd.road_tier_for_type("SH"), "sh")
+        self.assertEqual(bd.road_tier_for_type("MDR"), "small")
+        self.assertEqual(bd.road_tier_for_type("OTHER"), "small")
+
+    def test_resolve_bike_segment_strict_rules(self):
+        # Kerala: verified 2W 60 highway / 50 urban, NH/SH urban ambiguous -> not_known
+        kl_rule = {
+            "jurisdiction": "Kerala", "verified": True, "morthDefaultApplies": False,
+            "twoWheelerStatus": "verified",
+            "twoWheelerLimits": {"EXPRESSWAY": None, "NH_4_PLUS_LANE": 60, "NH_OTHER": 60, "SH_4_LANE": 60, "SH_OTHER": 60, "MDR": 60, "OTHER": 60, "URBAN": 50},
+        }
+        b_kl = bd.resolve_bike_segment("NH", 2, False, False, "NH_OTHER", kl_rule, "IN-KL", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((b_kl["bike_status"], b_kl["bike_limit_kmh"], b_kl["bike_rule_basis"]), ("known", 60, "state_gazette"))
+        b_kl_urb = bd.resolve_bike_segment("NH", 2, False, True, None, kl_rule, "IN-KL", morth_rule=MORTH_FIXTURE)
+        self.assertEqual(b_kl_urb["bike_status"], "not_known")
+
+        # Maharashtra: prohibited on Samruddhi, Mumbai-Pune Eway, Atal Setu; non-prohibited MH stays not_known
+        mh_rule = {
+            "jurisdiction": "Maharashtra", "verified": True, "morthDefaultApplies": False,
+            "twoWheelerStatus": "partial_verified",
+            "twoWheelerLimits": {"EXPRESSWAY": None, "NH_4_PLUS_LANE": None, "NH_OTHER": None},
+        }
+        b_sam = bd.resolve_bike_segment(
+            "EXPRESSWAY", 6, True, False, "EXPRESSWAY", mh_rule, "IN-MH",
+            morth_rule=MORTH_FIXTURE, tags={"highway": "motorway", "oneway": "yes"}, name="Samruddhi Mahamarg",
+        )
+        self.assertEqual((b_sam["bike_status"], b_sam["bike_limit_kmh"], b_sam["bike_rule_basis"]), ("prohibited", None, "state_corridor"))
+        b_atal = bd.resolve_bike_segment(
+            "EXPRESSWAY", 6, True, True, "EXPRESSWAY", mh_rule, "IN-MH",
+            morth_rule=MORTH_FIXTURE, tags={"highway": "motorway", "oneway": "yes"}, name="Atal Setu",
+        )
+        self.assertEqual(b_atal["bike_status"], "prohibited")
+        b_mh_nh = bd.resolve_bike_segment("NH", 4, True, False, "NH_4_PLUS_LANE", mh_rule, "IN-MH", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((b_mh_nh["bike_status"], b_mh_nh["bike_limit_kmh"]), ("not_known", None))
+
+        # Karnataka NH-275 Bengaluru-Mysuru Expressway prohibited
+        ka_rule = {"jurisdiction": "Karnataka", "verified": False, "status": "partial_verified", "morthDefaultApplies": True, "twoWheelerStatus": "partial_verified", "twoWheelerLimits": {}}
+        b_ka = bd.resolve_bike_segment(
+            "NH", 6, True, False, "NH_4_PLUS_LANE", ka_rule, "IN-KA",
+            morth_rule=MORTH_FIXTURE, tags={"highway": "trunk", "oneway": "yes"}, name="Bengaluru-Mysuru Expressway", ref="NH 275",
+        )
+        self.assertEqual((b_ka["bike_status"], b_ka["bike_rule_basis"]), ("prohibited", "state_corridor"))
+
+        # Telangana GHMC Hyderabad corridor 50/40
+        ts_rule = {
+            "jurisdiction": "Telangana", "verified": False, "status": "partial_verified", "morthDefaultApplies": True,
+            "twoWheelerStatus": "partial_verified",
+            "specialCorridors": {"GHMC Municipal Limits (Hyderabad)": {"two_wheeler_divided_kmh": 50, "two_wheeler_undivided_kmh": 40}},
+        }
+        b_ts = bd.resolve_bike_segment(
+            "NH", 4, True, True, "URBAN", ts_rule, "IN-TS",
+            morth_rule=MORTH_FIXTURE, urban_zone_names={"Hyderabad"},
+        )
+        self.assertEqual((b_ts["bike_status"], b_ts["bike_limit_kmh"], b_ts["bike_rule_basis"]), ("known", 50, "state_corridor"))
+
+        # Ladakh Leh Municipal Limits uniform 30 km/h
+        la_rule = {
+            "jurisdiction": "Ladakh", "verified": False, "status": "partial_verified", "morthDefaultApplies": True,
+            "twoWheelerStatus": "partial_verified",
+            "specialCorridors": {"Leh Municipal Limits": {"all_motor_vehicles_kmh": 30}},
+        }
+        b_la = bd.resolve_bike_segment(
+            "OTHER", 2, False, True, "URBAN", la_rule, "IN-LA",
+            morth_rule=MORTH_FIXTURE, urban_zone_names={"Leh"},
+        )
+        self.assertEqual((b_la["bike_status"], b_la["bike_limit_kmh"], b_la["bike_rule_basis"]), ("known", 30, "state_corridor"))
+
+        # Unverified state with morthDefaultApplies=True -> MoRTH 2W default (80/60)
+        rj_rule = {"jurisdiction": "Rajasthan", "verified": False, "morthDefaultApplies": True, "twoWheelerStatus": "not_known", "twoWheelerLimits": {}}
+        b_rj = bd.resolve_bike_segment("NH", 4, True, False, "NH_4_PLUS_LANE", rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((b_rj["bike_status"], b_rj["bike_limit_kmh"], b_rj["bike_rule_basis"]), ("known", 80, "morth_default"))
+
+        # Tamil Nadu (morthDefaultApplies=False) -> stays not_known
+        tn_rule = {"jurisdiction": "Tamil Nadu", "verified": False, "morthDefaultApplies": False, "twoWheelerStatus": "not_known", "twoWheelerLimits": {}}
+        b_tn = bd.resolve_bike_segment("NH", 4, True, False, "NH_4_PLUS_LANE", tn_rule, "IN-TN", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((b_tn["bike_status"], b_tn["bike_limit_kmh"]), ("not_known", None))
+
+    def test_school_zone_index_tags_within_100m(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "sz.geojson"
+            p.write_text(
+                json.dumps({
+                    "type": "FeatureCollection",
+                    "features": [{
+                        "type": "Feature",
+                        "geometry": {"type": "Point", "coordinates": [76.2673, 9.9312]},
+                        "properties": {"name": "Ernakulam Public School"},
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            idx = bd.SchoolZoneIndex.from_geojson(p, buffer_m=100.0)
+            hit, nm = idx.match_coords([[9.9315, 76.2670], [9.9315, 76.2678]])
+            self.assertEqual((hit, nm), (True, "Ernakulam Public School"))
+            miss, nm2 = idx.match_coords([[9.9400, 76.2800], [9.9410, 76.2810]])
+            self.assertEqual((miss, nm2), (False, None))
+
+            seg = {"coords": [[9.9315, 76.2670], [9.9315, 76.2678]]}
+            bd._apply_school_zone_fields(seg, idx, {"schoolZoneLimitKmh": 30})
+            self.assertEqual((seg["school_zone"], seg["school_name"], seg["school_zone_limit_kmh"]), (True, "Ernakulam Public School", 30))
 
 
 if __name__ == "__main__":

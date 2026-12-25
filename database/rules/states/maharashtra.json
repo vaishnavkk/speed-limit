@@ -62,22 +62,39 @@
   "specialCorridors": {
     "Samruddhi Mahamarg (Nagpur-Mumbai Expressway)": {
       "plain_kmh": 120,
-      "ghat_tunnel_kmh": 100
+      "ghat_tunnel_kmh": 100,
+      "two_wheeler_prohibited": true
     },
     "Mumbai-Pune Expressway (Yashwantrao Chavan Expressway)": {
       "plain_kmh": 100,
-      "ghat_kmh": 60
+      "ghat_kmh": 60,
+      "two_wheeler_prohibited": true
     },
     "Atal Setu (Mumbai Trans Harbour Link - MTHL)": {
       "main_kmh": 100,
-      "ramps_kmh": 40
+      "ramps_kmh": 40,
+      "two_wheeler_prohibited": true
     }
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "partial_verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "State-wide ADGP (Traffic) Notification No. ADGP(T)/45/Planning/3105/2019 (2019-10-25, effective 2019-11-18) sets plane-terrain M1 limits lower than MoRTH S.O. 1522(E): Expressway 100, 4+ lane divided NH/SH 90, 2+ lane undivided NH/SH 70, Municipal/Other roads 60.",
     "Inside Municipal Corporation limits, 6 (3+3) lane divided highways/expressways allow 80 km/h (plane) and 4 (2+2) lane divided NH/SH allow 70 km/h (plane); general Municipal Limits / Other Road is 60 km/h (plane).",
-    "Hilly (Ghat) terrain limits are lower (50 km/h on Expressways & 4+ lane divided NH/SH; 40 km/h on other categories); curves with radius <50 m are capped at 30 km/h and tunnels at 80 km/h (100 km/h in Samruddhi tunnels); 5% enforcement tolerance applies under Sec 183 MV Act."
+    "Hilly (Ghat) terrain limits are lower (50 km/h on Expressways & 4+ lane divided NH/SH; 40 km/h on other categories); curves with radius <50 m are capped at 30 km/h and tunnels at 80 km/h (100 km/h in Samruddhi tunnels); 5% enforcement tolerance applies under Sec 183 MV Act.",
+    "Two-wheelers are prohibited on access-controlled corridors (Samruddhi Mahamarg, Mumbai-Pune Expressway, and Atal Setu/MTHL). State-wide twoWheelerLimits remain null because the official ADGP(T)/45/Planning/3105/2019 PDF (20250310220555652.pdf) and 2025 RTI gazette scan (20250910754336053.pdf) are image-only scans without embedded text and secondary summaries conflict on 50 vs 60/70/80 across road classes (checked 2026-12-25)."
   ]
 }

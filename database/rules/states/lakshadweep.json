@@ -19,6 +19,19 @@
     "URBAN": null
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Checked site:lakshadweep.gov.in on 2026-12-24: Department of Road Transport portal covers licensing, registration, and pollution testing only, with zero M1 speed-limit notifications found; status remains not_known.",

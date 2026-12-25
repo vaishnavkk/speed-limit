@@ -27,10 +27,23 @@
     "URBAN": null
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Checked site:cot.gujarat.gov.in, site:egazette.gujarat.gov.in, site:gujarat.gov.in, and direct fetches to https://cot.gujarat.gov.in/ and https://egazette.gujarat.gov.in/ (both timed out) on 2026-12-24.",
-    "Only secondary Scribd copies of PT/2019/11/MVD/102014/165/KH (2019-09-12) appeared in search results, and different Scribd OCR transcriptions contradict each other on Municipal, MDR, ODR, and Village columns; therefore kept verified=false and status=not_known.",
+    "Only secondary Scribd copies of PT/2019/11/MVD/102014/165/KH (2019-09-12) appeared in search results, and different Scribd OCR transcriptions contradict each other on Expressway (120 vs 100), Municipal, MDR, ODR, and Village columns; cot.gujarat.gov.in returned HTTP 500 on 2026-12-25. Kept verified=false and status=not_known.",
     "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless verified against primary Gujarat Gazette or local signage under Sections 112(2) and 116 MV Act."
   ]
 }

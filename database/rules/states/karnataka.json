@@ -28,13 +28,28 @@
   },
   "specialCorridors": {
     "Bengaluru-Mysuru Access-Controlled NH-275": {
-      "limit_kmh": 100
+      "limit_kmh": 100,
+      "two_wheeler_prohibited": true,
+      "two_wheeler_note": "2/3-wheelers prohibited from main access-controlled carriageway w.e.f. 2023-08-01 per MoRTH PIB PRID 1945193; toll-free service road / old Mysuru road available."
     }
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "partial_verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "Bengaluru-Mysuru NH-275 access-controlled main carriageway is verified at 100 km/h ceiling via MoRTH PIB PRID 1945193 (2023-08-02); unverified media claims (such as FIR threshold 130 km/h) are excluded.",
+    "Bengaluru-Mysuru NH-275 access-controlled main carriageway is verified at 100 km/h ceiling for cars with 2/3-wheelers prohibited (service road / old Mysuru road available) via MoRTH PIB PRID 1945193 (2023-08-02, re-checked 2026-12-25); unverified media claims (such as FIR threshold 130 km/h) are excluded.",
     "Checked site:karnataka.gov.in, site:transport.karnataka.gov.in, site:btp.gov.in, site:ksp.gov.in on 2026-12-24: no state-wide Karnataka Transport Department M1 speed-limit gazette notification was found, so state-wide SH/MDR/urban limits remain not_known (MoRTH S.O. 1522(E) applies by default unless locally notified)."
   ]
 }

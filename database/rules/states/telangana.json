@@ -30,13 +30,29 @@
     "GHMC Municipal Limits (Hyderabad)": {
       "divided_kmh": 60,
       "undivided_kmh": 50,
-      "colony_residential_kmh": 30
+      "colony_residential_kmh": 30,
+      "two_wheeler_divided_kmh": 50,
+      "two_wheeler_undivided_kmh": 40,
+      "two_wheeler_colony_residential_kmh": 30
     }
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "partial_verified",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
-    "GHMC municipal car speed limits (60 divided / 50 undivided / 30 colony) are directly verified on https://echallan.tspolice.gov.in/htp/speed.html.",
+    "GHMC municipal car speed limits (60 divided / 50 undivided / 30 colony) and other vehicles incl. 2W/3W/Buses/Goods (50 divided / 40 undivided / 30 colony) are directly verified on https://echallan.tspolice.gov.in/htp/speed.html (re-checked 2026-12-25).",
     "Checked hmda.gov.in/orr/, hmda.gov.in/gos-acts/, echallan.tspolice.gov.in/htp/corridors.html, cyberabadpolice.gov.in, and hyderabadpolice.gov.in on 2026-12-24: no primary .gov.in notification PDF/table was found confirming Nehru ORR (120/80 reported in press) or PVNR Expressway (80 vs 40-60 reported in press); non-GHMC state-wide Telangana NH/SH/MDR notification also remains not_known (MoRTH S.O. 1522(E) applies by default)."
   ]
 }

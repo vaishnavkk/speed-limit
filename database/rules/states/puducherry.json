@@ -19,6 +19,19 @@
     "URBAN": null
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Checked site:py.gov.in, site:police.py.gov.in, site:transport.py.gov.in, and transport.py.gov.in/sites/default/files/All-PDF/COMP-OFFENCES%20.pdf (HTTP 200) on 2026-12-24: found Road Safety Policy (G.O. Ms. No. 27/Tr.Sectt./2015) and compounding fees under Sec 183/200 MV Act, but no UT-wide M1 speed-limit table.",

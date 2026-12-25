@@ -35,6 +35,19 @@
     }
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Only corridor-specific Daman District Magistrate order No. DDTR/DMN/MAG/2023-24/152 (2023-08-17) was verified on official UT Gazette PDF (60 km/h LMV on Devka Namo Path and Jampore Beach Sea face road).",

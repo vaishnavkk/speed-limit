@@ -43,6 +43,19 @@
     }
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs. (Goa Gazette Series III No. 13 dated 2018-06-28 mentions schools only as NH-66 stretch landmarks, not a statutory school-zone cap.)",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Official Goa Gazette Series III No. 13 (2018-06-28) sets stretch-by-stretch LMV speed limits on NH-66, NH-366, NH-566, and NH-748 enforceable where signboards are erected.",

@@ -27,6 +27,19 @@
     "URBAN": null
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "morthDefaultApplies is set false because Madras High Court (Sept 2021) quashed MoRTH S.O. 1522(E) 120 km/h highway ceiling (appealed to Supreme Court in Feb 2022) and Tamil Nadu did not adopt 120 km/h.",

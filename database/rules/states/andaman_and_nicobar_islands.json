@@ -19,6 +19,19 @@
     "URBAN": null
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Checked site:andaman.gov.in, site:southandaman.nic.in, site:s3waas.gov.in, https://southandaman.nic.in/?s=speed+limit (HTTP 200), and police.andaman.gov.in (DNS failed) on 2026-12-24: no primary .gov.in or .nic.in speed-limit notification PDF was found.",

@@ -27,6 +27,19 @@
     "URBAN": null
   },
   "requireSignEvidence": [],
+  "twoWheelerStatus": "not_known",
+  "twoWheelerLimits": {
+    "EXPRESSWAY": null,
+    "NH_4_PLUS_LANE": null,
+    "NH_OTHER": null,
+    "SH_4_LANE": null,
+    "SH_OTHER": null,
+    "MDR": null,
+    "OTHER": null,
+    "URBAN": null
+  },
+  "schoolZoneLimitKmh": null,
+  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Checked https://www.aptransport.org/html/actsrules.html and https://www.aptransport.org/html/pdf/the_table_of_maximum_speed_limit_at_a_glance.pdf (HTTP 200) plus site:ap.gov.in and site:appolice.gov.in on 2026-12-24: aptransport.org hosts only the superseded 1989 Central S.O. 425(E) table and no current state-wide M1 speed-limit gazette notification.",

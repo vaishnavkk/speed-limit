@@ -130,9 +130,27 @@ class BuildDatabaseTest(unittest.TestCase):
         r_nh2 = bd.resolve_segment("NH", 2, False, None, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
         self.assertEqual((r_nh2["speed_status"], r_nh2["speed_limit_kmh"], r_nh2["rule_basis"]), ("known", 70, "morth_national_default"))
 
-        # 4-lane NH under MoRTH with in_urban=None stays not_known because URBAN=70 != 100
+        # 4-lane NH under MoRTH outside mapped municipal polygons (in_urban=None) resolves to 100 with city-limit disclosure
         r_nh4_unk = bd.resolve_segment("NH", 4, True, None, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
-        self.assertEqual((r_nh4_unk["speed_status"], r_nh4_unk["reason"], r_nh4_unk["rule_basis"]), ("not_known", "urban status unknown", "not_known"))
+        self.assertEqual((r_nh4_unk["speed_status"], r_nh4_unk["speed_limit_kmh"], r_nh4_unk["road_class"], r_nh4_unk["rule_basis"]), ("known", 100, "NH_4_PLUS_LANE", "morth_national_default"))
+        self.assertIn("outside mapped municipal limits", r_nh4_unk["source_rule"])
+
+        # Undivided NH with missing lanes cannot be 4-lane+ divided -> resolves to NH_OTHER (70 km/h under MoRTH)
+        r_nh_undiv_nolanes = bd.resolve_segment("NH", None, False, None, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_nh_undiv_nolanes["speed_status"], r_nh_undiv_nolanes["speed_limit_kmh"], r_nh_undiv_nolanes["road_class"], r_nh_undiv_nolanes["rule_basis"]), ("known", 70, "NH_OTHER", "morth_national_default"))
+
+        # Divided NH with missing lanes uses conservative MoRTH baseline ceiling (70 km/h), never guesses 100
+        r_nh_div_nolanes = bd.resolve_segment("NH", None, True, None, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_nh_div_nolanes["speed_status"], r_nh_div_nolanes["speed_limit_kmh"], r_nh_div_nolanes["road_class"], r_nh_div_nolanes["rule_basis"]), ("known", 70, "NH_OTHER", "morth_national_default"))
+        self.assertIn("lanes untagged", r_nh_div_nolanes["source_rule"])
+
+        # 2W follows identical MoRTH S.O. 1522(E) logic (80 on 4-lane+ divided outside cities, 60 otherwise)
+        b_nh4 = bd.resolve_bike_segment("NH", 4, True, None, "NH_4_PLUS_LANE", rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((b_nh4["bike_status"], b_nh4["bike_limit_kmh"], b_nh4["bike_rule_basis"]), ("known", 80, "morth_default"))
+        b_nh_div_nolanes = bd.resolve_bike_segment("NH", None, True, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((b_nh_div_nolanes["bike_status"], b_nh_div_nolanes["bike_limit_kmh"], b_nh_div_nolanes["bike_rule_basis"]), ("known", 60, "morth_default"))
+        b_nh_undiv_nolanes = bd.resolve_bike_segment("NH", None, False, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((b_nh_undiv_nolanes["bike_status"], b_nh_undiv_nolanes["bike_limit_kmh"], b_nh_undiv_nolanes["bike_rule_basis"]), ("known", 60, "morth_default"))
 
         # 4-lane NH inside OSM urban polygon resolves to URBAN=70 under MoRTH
         r_nh4_urb = bd.resolve_segment("NH", 4, True, True, None, None, rj_rule, "IN-RJ", morth_rule=MORTH_FIXTURE)
@@ -340,7 +358,9 @@ class BuildDatabaseTest(unittest.TestCase):
         self.assertEqual(bd.resolve_segment("NH", 4, True, False, None, None, jh_rule, "IN-JH")["speed_limit_kmh"], 85)
         self.assertEqual(bd.resolve_segment("SH", 2, False, False, None, None, jh_rule, "IN-JH")["speed_limit_kmh"], 80)
         self.assertEqual(bd.resolve_segment("NH", 4, True, True, None, None, jh_rule, "IN-JH")["speed_limit_kmh"], 70)
-        self.assertEqual(bd.resolve_segment("NH", 4, True, None, None, None, jh_rule, "IN-JH")["speed_status"], "not_known")
+        r_jh_outside = bd.resolve_segment("NH", 4, True, None, None, None, jh_rule, "IN-JH")
+        self.assertEqual((r_jh_outside["speed_status"], r_jh_outside["speed_limit_kmh"]), ("known", 85))
+        self.assertIn("outside mapped municipal limits", r_jh_outside["source_rule"])
 
         as_rule = {"jurisdiction": "Assam", "slug": "assam", "verified": False, "status": "not_known", "morthDefaultApplies": True, "limits": {}}
         r_as = bd.resolve_segment("SH", 2, False, None, None, None, as_rule, "IN-AS", morth_rule=MORTH_FIXTURE)

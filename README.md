@@ -46,12 +46,12 @@ database/
 │   ├── SOURCES.md                   # Audited .gov.in / .nic.in / Gazette citations
 │   └── states/<slug>.json           # 36 per-State / UT rule files (LMV_M1, 2W & schoolZoneLimitKmh)
 └── roads/
-    ├── india_major_roads.geojson    # 33,875 features (34.00 MB) — India-wide Expressways, NH & SH overview
+    ├── india_major_roads.geojson    # 33,656 features (34.00 MB) — India-wide Expressways, NH & SH overview
     ├── kerala_roads.geojson         # 7,097 features (10.14 MB) — Full Kerala NH/SH + urban splits
     ├── school_zones.geojson         # 2,072 features (0.86 MB) — Explicit school-zone tags + urban school points
     ├── states/<ISO>.geojson         # 36 per-State/UT GeoJSONs (IN-AN through IN-WB)
     ├── states/<ISO>.jsonl           # 36 per-State/UT complete [lat, lon] JSONL files
-    ├── india_roads.jsonl            # 34,530 segments (34.63 MB) — Expressways + NH + Kerala JSONL
+    ├── india_roads.jsonl            # 34,530 segments (34.84 MB) — Expressways + NH + Kerala JSONL
     └── india_roads_summary.json     # Aggregate coverage & breakdown metrics across 36 States/UTs
 ```
 
@@ -60,11 +60,11 @@ database/
 | Metric | Segments | Length (km) | Share (by km) |
 |---|---:|---:|---:|
 | **Total Mapped Network** | **50,842** | **324,012.58** | **100.00%** |
-| **Car (M1) Known (`known`)** | 9,951 | 50,777.63 | 15.67% |
-| **Car (M1) Not Known (`not_known`)** | 40,891 | 273,234.96 | 84.33% |
-| **Bike (2W) Known** | 12,073 | 52,329.80 | 16.15% |
+| **Car (M1) Known (`known`)** | 31,034 | 258,795.71 | 79.87% |
+| **Car (M1) Not Known (`not_known`)** | 19,808 | 65,216.88 | 20.13% |
+| **Bike (2W) Known** | 28,321 | 214,137.00 | 66.09% |
 | **Bike (2W) Prohibited** | 442 | 1,855.85 | 0.57% |
-| **Bike (2W) Not Known** | 38,327 | 269,826.93 | 83.28% |
+| **Bike (2W) Not Known** | 22,079 | 108,019.73 | 33.34% |
 
 #### School Zones Summary
 
@@ -81,8 +81,8 @@ Coverage strategy: `all_india_explicit_tags_plus_representative_urban_schools` (
 | Road Type | Segments | Total (km) | Known (km) | Not Known (km) |
 |---|---:|---:|---:|---:|
 | `EXPRESSWAY` | 2,673 | 14,979.61 | 11,533.97 | 3,445.65 |
-| `NH` | 28,198 | 173,668.83 | 22,358.49 | 151,310.34 |
-| `SH` | 17,867 | 131,709.05 | 16,816.22 | 114,892.83 |
+| `NH` | 28,198 | 173,668.83 | 134,292.92 | 39,375.91 |
+| `SH` | 17,867 | 131,709.05 | 112,899.87 | 18,809.18 |
 | `OTHER` | 70 | 68.95 | 68.95 | 0.00 |
 | `UNKNOWN` | 2,034 | 3,586.14 | 0.00 | 3,586.14 |
 
@@ -91,18 +91,18 @@ Coverage strategy: `all_india_explicit_tags_plus_representative_urban_schools` (
 | Road Tier | Segments | Total (km) | Known (km) | Not Known (km) |
 |---|---:|---:|---:|---:|
 | `expressway` | 2,673 | 14,979.61 | 11,533.97 | 3,445.65 |
-| `nh` | 28,198 | 173,668.83 | 22,358.49 | 151,310.34 |
-| `sh` | 17,867 | 131,709.05 | 16,816.22 | 114,892.83 |
+| `nh` | 28,198 | 173,668.83 | 134,292.92 | 39,375.91 |
+| `sh` | 17,867 | 131,709.05 | 112,899.87 | 18,809.18 |
 | `small` | 2,104 | 3,655.09 | 68.95 | 3,586.14 |
 
 #### Breakdown by Legal `rule_basis` (Car M1 & Bike 2W)
 
 | Car (M1) Rule Basis | Segments | Length (km) | | Bike (2W) Rule Basis | Segments | Length (km) |
 |---|---:|---:|---|---|---:|---:|
-| `morth_national_default` | 5,586 | 42,861.82 | | `morth_default` | 6,164 | 46,150.28 |
+| `morth_national_default` | 23,303 | 211,012.88 | | `morth_default` | 21,283 | 196,045.45 |
+| `state_gazette` | 5,911 | 43,472.90 | | `state_gazette` | 5,416 | 17,470.93 |
 | `corridor_order` | 1,820 | 4,309.93 | | `state_corridor` | 2,064 | 2,476.47 |
-| `state_gazette` | 2,545 | 3,605.88 | | `state_gazette` | 4,287 | 5,558.90 |
-| `not_known` | 40,891 | 273,234.96 | | `not_known` | 38,327 | 269,826.93 |
+| `not_known` | 19,808 | 65,216.88 | | `not_known` | 22,079 | 108,019.73 |
 
 ### Official Rules Index (`database/rules/index.json`)
 

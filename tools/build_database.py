@@ -818,6 +818,7 @@ def _derive_bike_road_class(
     in_urban: bool | None,
     rule_set: dict[str, Any] | None,
     state_code: str,
+    allow_morth_divided_fallback: bool = False,
 ) -> tuple[str | None, str | None]:
     """Derive road_class key for 2W lookup when M1 resolution returned None (e.g. partial_verified state)."""
     if in_urban is True:
@@ -838,14 +839,22 @@ def _derive_bike_road_class(
     if road_type == "EXPRESSWAY":
         return ("EXPRESSWAY", None) if divided is True else (None, "road class could not be determined")
     if road_type in ("NH", "SH"):
+        other_cls = "NH_OTHER" if road_type == "NH" else "SH_OTHER"
+        multi_cls = "NH_4_PLUS_LANE" if road_type == "NH" else "SH_4_LANE"
+        if divided is False:
+            # Undivided carriageways can never be 4-lane+ divided -> always OTHER class
+            return (other_cls, None)
         if total_lanes is None:
+            if divided is True and allow_morth_divided_fallback:
+                # Conservative MoRTH baseline ceiling when lane count is untagged on a divided NH/SH
+                return (other_cls, None)
             return (None, "lanes missing or unparseable")
         if divided is None:
             return (None, "road class could not be determined")
         if total_lanes >= 4 and divided:
-            return ("NH_4_PLUS_LANE" if road_type == "NH" else "SH_4_LANE", None)
+            return (multi_cls, None)
         if total_lanes < 4:
-            return ("NH_OTHER" if road_type == "NH" else "SH_OTHER", None)
+            return (other_cls, None)
         return (None, "road class could not be determined")
     if road_type in ("MDR", "OTHER"):
         return (road_type, None)
@@ -909,6 +918,7 @@ def resolve_bike_segment(
             in_urban=in_urban,
             rule_set=rule_set,
             state_code=state_code,
+            allow_morth_divided_fallback=(morth_applies and tw_status == "not_known"),
         )
 
     if tw_status in ("verified", "partial_verified") and has_state_tw_values:
@@ -919,17 +929,8 @@ def resolve_bike_segment(
                 "bike_reason": class_err or "road class could not be determined",
                 "bike_rule_basis": "not_known",
             }
-        # Ambiguity check when in_urban is None and state 2W urban limit differs from rural limit
-        if in_urban is None and road_class != "EXPRESSWAY" and state_code != "IN-CH":
-            cls_lim = tw_limits.get(road_class)
-            urb_lim = tw_limits.get("URBAN")
-            if cls_lim is not None and urb_lim is not None and cls_lim != urb_lim:
-                return {
-                    "bike_limit_kmh": None,
-                    "bike_status": "not_known",
-                    "bike_reason": "urban status unknown",
-                    "bike_rule_basis": "not_known",
-                }
+        # Outside all mapped municipal polygons (in_urban is None), apply the state's verified
+        # highway 2W limit; mapped municipal stretches already carry in_urban=True.
         state_val = tw_limits.get(road_class)
         if state_val is not None:
             return {
@@ -961,16 +962,6 @@ def resolve_bike_segment(
                 "bike_reason": class_err or "road class could not be determined",
                 "bike_rule_basis": "not_known",
             }
-        if in_urban is None and road_class != "EXPRESSWAY":
-            cls_lim = m_tw_limits.get(road_class)
-            urb_lim = m_tw_limits.get("URBAN")
-            if cls_lim is not None and urb_lim is not None and cls_lim != urb_lim:
-                return {
-                    "bike_limit_kmh": None,
-                    "bike_status": "not_known",
-                    "bike_reason": "urban status unknown",
-                    "bike_rule_basis": "not_known",
-                }
         m_val = m_tw_limits.get(road_class)
         if m_val is not None:
             return {
@@ -1162,17 +1153,26 @@ def resolve_segment(
         elif road_type in ("NH", "SH"):
             multi_cls = f"{road_type}_4_PLUS_LANE" if road_type == "NH" else f"{road_type}_4_LANE"
             other_cls = f"{road_type}_OTHER"
-            if total_lanes is None:
-                return {
-                    "speed_limit_kmh": None,
-                    "speed_status": "not_known",
-                    "road_class": None,
-                    "reason": "lanes missing or unparseable",
-                    "source_rule": source_rule,
-                    "rule_basis": "not_known",
-                    "verified": False,
-                }
-            if divided is None:
+            if divided is False:
+                # Undivided NH/SH can never qualify as 4-lane+ divided carriageway;
+                # always falls into NH_OTHER / SH_OTHER (70 km/h under MoRTH S.O. 1522(E)).
+                road_class = other_cls
+            elif total_lanes is None:
+                if divided is True and rule_basis == "morth_national_default":
+                    # Conservative MoRTH S.O. 1522(E) baseline ceiling (70 km/h) when lane count is untagged
+                    road_class = other_cls
+                    source_rule = f"{source_rule} [lanes untagged; baseline ceiling]"
+                else:
+                    return {
+                        "speed_limit_kmh": None,
+                        "speed_status": "not_known",
+                        "road_class": None,
+                        "reason": "lanes missing or unparseable",
+                        "source_rule": source_rule,
+                        "rule_basis": "not_known",
+                        "verified": False,
+                    }
+            elif divided is None:
                 return {
                     "speed_limit_kmh": None,
                     "speed_status": "not_known",
@@ -1182,7 +1182,7 @@ def resolve_segment(
                     "rule_basis": "not_known",
                     "verified": False,
                 }
-            if total_lanes >= 4 and divided:
+            elif total_lanes >= 4 and divided:
                 road_class = multi_cls
             elif total_lanes < 4:
                 road_class = other_cls
@@ -1209,22 +1209,15 @@ def resolve_segment(
                 "verified": False,
             }
 
-        # When in_urban is None, check whether municipal limits differ from rural class limit.
-        # Under MoRTH S.O. 1522(E), NH_OTHER (70) == URBAN (70), so <4-lane NH has no urban ambiguity!
+        # Segments inside mapped municipal polygons (+200 m buffer) already carry in_urban=True.
+        # For segments outside mapped municipal boundaries (in_urban is None), apply the open-highway
+        # ceiling from the governing order and disclose that city limits/posted signs override.
         if in_urban is None:
             class_limit = limits.get(road_class)
             urban_limit = limits.get("URBAN")
             if road_class != "EXPRESSWAY" and not is_chandigarh:
                 if class_limit is not None and urban_limit is not None and urban_limit != class_limit:
-                    return {
-                        "speed_limit_kmh": None,
-                        "speed_status": "not_known",
-                        "road_class": road_class,
-                        "reason": "urban status unknown",
-                        "source_rule": source_rule,
-                        "rule_basis": "not_known",
-                        "verified": False,
-                    }
+                    source_rule = f"{source_rule} [outside mapped municipal limits; city limit {urban_limit} km/h]"
 
     gazette_limit = limits.get(road_class)
     if gazette_limit is None:

@@ -101,8 +101,14 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
     schoolTotals
       ? `<div class="kpi-card">
            <div class="kpi-label">School Zones</div>
-           <div class="kpi-value">${formatNum(schoolTotals.zones ?? schoolTotals.points ?? schoolTotals.segments)}</div>
-           <div class="kpi-sub">${isFiniteNumber(schoolTotals.segments) ? `${formatNum(schoolTotals.segments)} road segs` : 'Caution zones'}</div>
+           <div class="kpi-value">${formatNum(schoolTotals.school_zone_features ?? schoolTotals.zones ?? schoolTotals.points ?? schoolTotals.tagged_segments ?? schoolTotals.segments)}</div>
+           <div class="kpi-sub">${
+             isFiniteNumber(schoolTotals.tagged_segments)
+               ? `${formatNum(schoolTotals.tagged_segments)} tagged segs${isFiniteNumber(schoolTotals.with_verified_limit_segments) ? ` (${formatNum(schoolTotals.with_verified_limit_segments)} w/ limit)` : ''}`
+               : isFiniteNumber(schoolTotals.segments)
+                 ? `${formatNum(schoolTotals.segments)} road segs`
+                 : 'Caution zones'
+           }</div>
          </div>`
       : '',
   ]

@@ -152,6 +152,11 @@ export interface SchoolZoneTotals {
   total_km?: number;
   zones?: number;
   points?: number;
+  tagged_segments?: number;
+  tagged_km?: number;
+  with_verified_limit_segments?: number;
+  with_verified_limit_km?: number;
+  school_zone_features?: number;
   [key: string]: unknown;
 }
 

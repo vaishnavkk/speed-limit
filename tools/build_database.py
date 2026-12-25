@@ -48,7 +48,7 @@ OVERPASS_MIRRORS = [
 
 USER_AGENT = "india-speed-limit-db/1.0 (https://github.com/open-india-speed-limits)"
 EARTH_RADIUS_KM = 6371.0088
-MAX_FILE_BYTES = 40 * 1024 * 1024
+MAX_FILE_BYTES = 38 * 1024 * 1024
 INDIA_METRIC_CRS = "EPSG:7755"  # WGS 84 / India NSF LCC (metric CRS across all of India)
 WGS84_CRS = "EPSG:4326"
 URBAN_BUFFER_METRES = 200.0
@@ -316,12 +316,23 @@ def _project_geom(geom: Any, transformer: Transformer) -> Any:
 class OsmUrbanPolygonIndex:
     """Spatial index over cached OSM municipal/city/town polygons projected to EPSG:7755 (metres)."""
 
-    def __init__(self, polygons_metric: list[Polygon], buffer_m: float = URBAN_BUFFER_METRES):
+    def __init__(
+        self,
+        polygons_metric: list[Polygon],
+        buffer_m: float = URBAN_BUFFER_METRES,
+        names: list[str] | None = None,
+    ):
         self.to_metric = Transformer.from_crs(WGS84_CRS, INDIA_METRIC_CRS, always_xy=True)
         self.to_wgs = Transformer.from_crs(INDIA_METRIC_CRS, WGS84_CRS, always_xy=True)
-        self.buffered = [p.buffer(buffer_m) for p in polygons_metric if not p.is_empty]
-        for b in self.buffered:
-            prepare(b)
+        raw_names = names if names and len(names) == len(polygons_metric) else ["" for _ in polygons_metric]
+        self.buffered: list[Any] = []
+        self.poly_names: list[str] = []
+        for poly, name in zip(polygons_metric, raw_names):
+            if not poly.is_empty:
+                b = poly.buffer(buffer_m)
+                prepare(b)
+                self.buffered.append(b)
+                self.poly_names.append(name)
         self.tree = STRtree(self.buffered) if self.buffered else None
 
     @classmethod
@@ -337,10 +348,12 @@ class OsmUrbanPolygonIndex:
         to_metric = Transformer.from_crs(WGS84_CRS, INDIA_METRIC_CRS, always_xy=True)
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         polygons: list[Polygon] = []
+        poly_names: list[str] = []
         for el in data.get("elements", []):
             tags = el.get("tags") or {}
             if not _is_urban_boundary_element(tags):
                 continue
+            el_name = (tags.get("name:en") or tags.get("name") or "").strip()
             etype = el.get("type")
             if etype == "way":
                 geom = el.get("geometry") or []
@@ -354,8 +367,12 @@ class OsmUrbanPolygonIndex:
                             poly = make_valid(poly)
                         if poly.geom_type == "Polygon" and not poly.is_empty:
                             polygons.append(poly)
+                            poly_names.append(el_name)
                         elif poly.geom_type == "MultiPolygon":
-                            polygons.extend([g for g in poly.geoms if not g.is_empty])
+                            for g in poly.geoms:
+                                if not g.is_empty:
+                                    polygons.append(g)
+                                    poly_names.append(el_name)
             elif etype == "relation":
                 outer_lines = []
                 for m in el.get("members", []):
@@ -367,35 +384,41 @@ class OsmUrbanPolygonIndex:
                             poly = make_valid(poly)
                         if poly.geom_type == "Polygon" and not poly.is_empty:
                             polygons.append(poly)
-        return cls(polygons, buffer_m=effective_buffer_m)
+                            poly_names.append(el_name)
+        return cls(polygons, buffer_m=effective_buffer_m, names=poly_names)
 
-    def split_coords(self, coords: list[list[float]]) -> list[tuple[list[list[float]], bool | None]]:
-        """Split [[lat, lon], ...] in metric CRS into urban (True) and unmapped-outside (None) parts."""
+    def split_coords_with_context(
+        self,
+        coords: list[list[float]],
+    ) -> list[tuple[list[list[float]], bool | None, frozenset[str]]]:
+        """Split [[lat, lon], ...] in metric CRS into urban (True + matched names) and unmapped-outside (None)."""
         if not coords or len(coords) < 2:
             return []
         if self.tree is None:
-            return [(coords, None)]
+            return [(coords, None, frozenset())]
         line_metric = _project_geom(LineString([(lon, lat) for lat, lon in coords]), self.to_metric)
         hits = self.tree.query(line_metric, predicate="intersects")
         if len(hits) == 0:
-            return [(coords, None)]
+            return [(coords, None, frozenset())]
 
-        inside_parts: list[tuple[float, list[list[float]], bool | None]] = []
+        inside_parts: list[tuple[float, list[list[float]], bool | None, frozenset[str]]] = []
         outside_geom = line_metric
         for idx in hits:
             poly = self.buffered[idx]
+            zone_name = self.poly_names[idx]
             inter = line_metric.intersection(poly)
             if not inter.is_empty:
+                names_set = frozenset({zone_name}) if zone_name else frozenset()
                 for sub in _extract_linestrings(inter):
                     if sub.length < MIN_URBAN_PART_METRES:
                         continue
                     pos = line_metric.project(sub.interpolate(0.5, normalized=True))
                     sub_wgs = _project_geom(sub, self.to_wgs)
-                    inside_parts.append((pos, [[round(lat, 6), round(lon, 6)] for lon, lat in sub_wgs.coords], True))
+                    inside_parts.append((pos, [[round(lat, 6), round(lon, 6)] for lon, lat in sub_wgs.coords], True, names_set))
                 outside_geom = outside_geom.difference(poly)
 
         if not inside_parts:
-            return [(coords, None)]
+            return [(coords, None, frozenset())]
 
         pieces = list(inside_parts)
         for sub in _extract_linestrings(outside_geom):
@@ -403,9 +426,13 @@ class OsmUrbanPolygonIndex:
                 continue
             pos = line_metric.project(sub.interpolate(0.5, normalized=True))
             sub_wgs = _project_geom(sub, self.to_wgs)
-            pieces.append((pos, [[round(lat, 6), round(lon, 6)] for lon, lat in sub_wgs.coords], None))
+            pieces.append((pos, [[round(lat, 6), round(lon, 6)] for lon, lat in sub_wgs.coords], None, frozenset()))
         pieces.sort(key=lambda item: item[0])
-        return [(c, flag) for _, c, flag in pieces if len(c) >= 2]
+        return [(c, flag, names) for _, c, flag, names in pieces if len(c) >= 2]
+
+    def split_coords(self, coords: list[list[float]]) -> list[tuple[list[list[float]], bool | None]]:
+        """Split [[lat, lon], ...] in metric CRS into urban (True) and unmapped-outside (None) parts."""
+        return [(c, flag) for c, flag, _ in self.split_coords_with_context(coords)]
 
 
 def _extract_linestrings(geom: Any) -> list[LineString]:
@@ -471,8 +498,8 @@ def format_source_rule(rule_set: dict[str, Any] | None, suffix: str | None = Non
     return base
 
 
-def classify_india_way(tags: dict[str, str]) -> dict[str, Any]:
-    """Classify an OSM way conservatively into EXPRESSWAY/NH/SH/UNKNOWN and lane/divider facts."""
+def classify_india_way(tags: dict[str, str], state_code: str | None = None) -> dict[str, Any]:
+    """Classify an OSM way conservatively into EXPRESSWAY/NH/SH/OTHER/UNKNOWN and lane/divider facts."""
     hw = tags.get("highway")
     maxspeed = parse_maxspeed(tags.get("maxspeed"))
 
@@ -501,7 +528,20 @@ def classify_india_way(tags: dict[str, str]) -> dict[str, Any]:
             base["reasons"] = ["motorway without divided/oneway confirmation"]
         return base
 
-    return classify_way(tags)
+    base = classify_way(tags)
+    if state_code == "IN-LD" and base["type"] == "UNKNOWN" and base["reasons"] == ["no NH/SH ref"]:
+        # Lakshadweep has zero NH/SH corridors; treat main UT roads (tertiary/unclassified/etc.) as OTHER
+        lanes = parse_lanes(tags.get("lanes"))
+        divided = True if (oneway or explicit_divided) else False
+        total = (2 * lanes if lanes is not None else None) if oneway else lanes
+        return {
+            "type": "OTHER",
+            "total_lanes": total,
+            "divided": divided,
+            "maxspeed": maxspeed,
+            "reasons": [],
+        }
+    return base
 
 
 def match_special_corridor(
@@ -512,6 +552,9 @@ def match_special_corridor(
     road_type: str,
     divided: bool | None,
     maxspeed_osm: int | None,
+    in_urban: bool | None = None,
+    urban_zone_names: set[str] | frozenset[str] | None = None,
+    rule_set: dict[str, Any] | None = None,
 ) -> tuple[int, str, str] | None:
     """Match verified corridor-specific orders from database/rules/states/*.json.
 
@@ -520,16 +563,17 @@ def match_special_corridor(
     hw = tags.get("highway")
     name_l = (name or "").lower()
     ref_l = (ref or "").lower()
+    special_corridors = (rule_set or {}).get("specialCorridors") or {}
 
-    if state_code == "IN-MH" and hw == "motorway" and divided is True:
+    if state_code == "IN-MH" and hw in ("motorway", "trunk") and divided is True:
         if "samruddhi" in name_l or ("nagpur" in name_l and "mumbai" in name_l) or "me-2" in ref_l or "me 2" in ref_l:
             limit = 100 if (tags.get("tunnel") == "yes" or maxspeed_osm == 100) else 120
-            return (limit, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Samruddhi Mahamarg Order (2022-10-04)")
+            return (limit, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Samruddhi Mahamarg Order No. 3307/2022 (2022-10-04)")
         if ("mumbai - pune expressway" in name_l or "mumbai-pune expressway" in name_l or "yashwantrao" in name_l) and "missing link" not in name_l:
             limit = 60 if maxspeed_osm == 60 else 100
-            return (limit, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Mumbai-Pune Expressway Order (2024)")
+            return (limit, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Mumbai-Pune Expressway Order No. 1268/2024 (2024-04-19)")
         if "atal setu" in name_l or "mumbai trans harbour" in name_l or "mthl" in name_l:
-            return (100, "EXPRESSWAY", "Mumbai Police Atal Setu (MTHL) Order (2024-01-12)")
+            return (100, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Atal Setu (MTHL) Order No. 147/2024 (2024-01-09)")
 
     if state_code == "IN-UP" and hw == "motorway" and divided is True:
         if any(k in name_l for k in ("agra - lucknow", "agra-lucknow", "purvanchal", "bundelkhand", "gorakhpur link")):
@@ -541,11 +585,18 @@ def match_special_corridor(
         if ("mysuru" in name_l or "mysore" in name_l) and "expressway" in name_l and "service" not in name_l:
             return (100, "NH_4_PLUS_LANE", "NHAI / Karnataka Traffic Police NH-275 Access-Controlled Highway Order (2023-08-01)")
 
-    if state_code == "IN-TS" and hw == "motorway" and divided is True:
-        if "outer ring road" in name_l or "orr" in ref_l:
-            return (120, "EXPRESSWAY", "HMDA / Cyberabad & Rachakonda Traffic Police ORR Order (2023-06-01)")
-        if "narasimha rao" in name_l or "pvnr" in name_l:
-            return (80, "EXPRESSWAY", "Telangana Police / GHMC PVNR Expressway Order")
+    if state_code == "IN-TS" and in_urban is True:
+        ghmc_cfg = special_corridors.get("GHMC Municipal Limits (Hyderabad)")
+        zones_l = {z.lower() for z in (urban_zone_names or set())}
+        in_ghmc = any(("hyderabad" in z or "ghmc" in z) for z in zones_l)
+        if ghmc_cfg and in_ghmc and divided is not None:
+            ghmc_limit = ghmc_cfg.get("divided_kmh") if divided else ghmc_cfg.get("undivided_kmh")
+            if ghmc_limit is not None:
+                return (
+                    int(ghmc_limit),
+                    "URBAN",
+                    "Hyderabad Traffic Police / Telangana Police: GHMC Municipal Limits (echallan.tspolice.gov.in)",
+                )
 
     return None
 
@@ -629,6 +680,7 @@ def resolve_segment(
     tags: dict[str, str] | None = None,
     name: str | None = None,
     ref: str | None = None,
+    urban_zone_names: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Resolve legal LMV_M1 speed limit from state gazettes, corridor orders, or MoRTH baseline."""
     classify_reasons = classify_reasons or []
@@ -647,8 +699,19 @@ def resolve_segment(
             "verified": False,
         }
 
-    # 2) Check verified corridor-specific orders (Maharashtra, UP, Karnataka, Telangana)
-    corridor = match_special_corridor(state_code, tags, name, ref, road_type, divided, maxspeed_osm)
+    # 2) Check verified corridor-specific orders (Maharashtra, UP, Karnataka, Telangana GHMC)
+    corridor = match_special_corridor(
+        state_code,
+        tags,
+        name,
+        ref,
+        road_type,
+        divided,
+        maxspeed_osm,
+        in_urban=in_urban,
+        urban_zone_names=urban_zone_names,
+        rule_set=rule_set,
+    )
     if corridor is not None:
         c_limit, c_class, c_source = corridor
         return _apply_limit_checks(
@@ -717,8 +780,9 @@ def resolve_segment(
                 "rule_basis": "not_known",
                 "verified": False,
             }
-        if road_type == "EXPRESSWAY" and divided is True:
+        if road_type == "EXPRESSWAY" and divided is True and state_code != "IN-MH":
             # Access-controlled expressways are governed by Expressway class even passing near city bounds
+            # (Maharashtra ADGP(T)/45/Planning/3105/2019 specifies lower Municipal limits, so MH urban expressways defer to URBAN/conflict checks)
             road_class = "EXPRESSWAY"
         else:
             urban_by_div = active_rule.get("urbanLimitsByDivided") or {}
@@ -925,6 +989,20 @@ def merge_contiguous_segments(segments: list[dict[str, Any]], tolerance: float =
     return merged_out
 
 
+def _validated_coords(coords: list[list[float]], decimals: int = 5, swap_xy: bool = False) -> list[list[float]]:
+    """Round coordinates and verify finite numbers with at least 2 points."""
+    out: list[list[float]] = []
+    for pt in coords:
+        lat, lon = float(pt[0]), float(pt[1])
+        if not (math.isfinite(lat) and math.isfinite(lon)):
+            raise ValueError(f"Non-finite coordinate encountered: {pt!r}")
+        pair = [round(lon, decimals), round(lat, decimals)] if swap_xy else [round(lat, decimals), round(lon, decimals)]
+        out.append(pair)
+    if len(out) < 2:
+        raise ValueError("LineString segment must contain at least 2 coordinate pairs")
+    return out
+
+
 def to_geojson_feature(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]:
     """Convert internal segment dict (with [lat, lon] coords) to RFC 7946 GeoJSON Feature."""
     props = {
@@ -955,7 +1033,7 @@ def to_geojson_feature(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]
         "id": seg["id"],
         "geometry": {
             "type": "LineString",
-            "coordinates": [[round(lon, decimals), round(lat, decimals)] for lat, lon in seg["coords"]],
+            "coordinates": _validated_coords(seg["coords"], decimals=decimals, swap_xy=True),
         },
         "properties": props,
     }
@@ -986,7 +1064,7 @@ def to_jsonl_record(seg: dict[str, Any], decimals: int = 5) -> dict[str, Any]:
         "rule_basis": seg["rule_basis"],
         "verified": seg["verified"],
         "length_km": seg["length_km"],
-        "coords": [[round(lat, decimals), round(lon, decimals)] for lat, lon in seg["coords"]],
+        "coords": _validated_coords(seg["coords"], decimals=decimals, swap_xy=False),
     }
 
 
@@ -1093,17 +1171,17 @@ def process_india_raw_state(
         tags = el.get("tags") or {}
         coords_oriented = list(reversed(coords)) if tags.get("oneway") == "-1" else list(coords)
 
-        c = apply_override(classify_india_way(tags), wid, overrides)
+        c = apply_override(classify_india_way(tags, state_code=state_code), wid, overrides)
         c = apply_posted_limit(c, wid, posted_limits)
         norm_ref = normalize_ref(tags.get("ref"))
         name = tags.get("name:en") or tags.get("name") or None
 
         if urban_index is not None:
-            parts = urban_index.split_coords(coords_oriented)
+            parts = urban_index.split_coords_with_context(coords_oriented)
         else:
-            parts = [(coords_oriented, None)]
+            parts = [(coords_oriented, None, frozenset())]
 
-        for part_idx, (part_coords, in_urban_flag) in enumerate(parts):
+        for part_idx, (part_coords, in_urban_flag, zone_names) in enumerate(parts):
             resolved = resolve_segment(
                 road_type=c["type"],
                 total_lanes=c["total_lanes"],
@@ -1118,6 +1196,7 @@ def process_india_raw_state(
                 tags=tags,
                 name=name,
                 ref=norm_ref,
+                urban_zone_names=zone_names,
             )
             out.append(
                 {
@@ -1143,7 +1222,11 @@ def process_india_raw_state(
     return out
 
 
-def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def compute_summary(
+    segments: list[dict[str, Any]],
+    state_rules: dict[str, dict[str, Any]],
+    state_files: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Compute aggregate statistics by state, road_type, rule_basis, speed limit, and unknown reason."""
     total_km = 0.0
     known_km = 0.0
@@ -1156,6 +1239,7 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
     by_speed_limit: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_unknown_reason: dict[str, dict[str, Any]] = defaultdict(lambda: {"segments": 0, "total_km": 0.0})
     by_state: dict[str, dict[str, Any]] = {}
+    resolved_state_files = state_files or {code: f"states/{code}.geojson" for code in sorted(INDIAN_STATES)}
 
     for code, (name, slug) in sorted(INDIAN_STATES.items()):
         rule = state_rules.get(slug, {})
@@ -1163,6 +1247,7 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
             "state": name,
             "state_code": code,
             "verified_rules": bool(rule.get("verified", False)),
+            "geojson_file": resolved_state_files.get(code, f"states/{code}.geojson"),
             "segments": 0,
             "total_km": 0.0,
             "known_segments": 0,
@@ -1229,6 +1314,7 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
             "state": st["state"],
             "state_code": st["state_code"],
             "verified_rules": st["verified_rules"],
+            "geojson_file": st["geojson_file"],
             "segments": st["segments"],
             "total_km": round(st["total_km"], 2),
             "known_segments": st["known_segments"],
@@ -1250,6 +1336,7 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
             "not_known_km": round(not_known_km, 2),
             "known_pct_km": round((known_km / total_km * 100.0) if total_km > 0 else 0.0, 2),
         },
+        "state_files": resolved_state_files,
         "by_road_type": _round_map(by_road_type),
         "by_rule_basis": _round_map(by_rule_basis),
         "by_speed_limit": _round_map(by_speed_limit),
@@ -1259,20 +1346,49 @@ def compute_summary(segments: list[dict[str, Any]], state_rules: dict[str, dict[
 
 
 def write_geojson(path: Path, features: list[dict[str, Any]]) -> int:
-    """Write compact GeoJSON FeatureCollection and enforce < 40 MB size limit."""
+    """Write compact GeoJSON FeatureCollection and enforce < 38 MB size limit."""
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"type": "FeatureCollection", "features": features}
-    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
     if len(data) >= MAX_FILE_BYTES:
-        raise ValueError(f"{path} exceeds 40 MB ({len(data):,} bytes)")
+        raise ValueError(f"{path} exceeds 38 MB ({len(data):,} bytes)")
     path.write_bytes(data)
     return len(data)
+
+
+def write_jsonl(path: Path, segments: list[dict[str, Any]], decimals: int = 5) -> int:
+    """Write compact JSONL segments file and enforce < 38 MB size limit."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [
+        json.dumps(to_jsonl_record(seg, decimals=decimals), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        for seg in segments
+    ]
+    data = ("\n".join(lines) + ("\n" if lines else "")).encode("utf-8")
+    if len(data) >= MAX_FILE_BYTES:
+        raise ValueError(f"{path} exceeds 38 MB ({len(data):,} bytes)")
+    path.write_bytes(data)
+    return len(data)
+
+
+def _dedupe_elements(elements_lists: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Combine Overpass element lists and deduplicate by OSM way ID."""
+    out: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for elements in elements_lists:
+        for el in elements:
+            wid = int(el["id"])
+            if wid in seen:
+                continue
+            seen.add(wid)
+            out.append(el)
+    return out
 
 
 def build_database(
     kerala_segments_path: Path | None = None,
     kerala_raw_path: Path | None = None,
     india_raw_path: Path | None = None,
+    india_sh_path: Path | None = None,
     urban_boundaries_path: Path | None = None,
     rules_dir: Path | None = None,
     overrides_path: Path | None = None,
@@ -1284,9 +1400,17 @@ def build_database(
     kerala_seg_file = resolve_existing_path("data/build/segments.jsonl", kerala_segments_path)
     kerala_raw_file = resolve_existing_path("data/raw/kerala_nh_sh.json", kerala_raw_path)
     india_raw_file = india_raw_path or (REPO_ROOT / "data" / "raw" / "india_major_roads.json")
+    if india_sh_path is not None:
+        india_sh_file: Path | None = Path(india_sh_path)
+    elif india_raw_path is None:
+        india_sh_file = REPO_ROOT / "data" / "raw" / "india_state_highways.json"
+    else:
+        india_sh_file = None
     urban_file = urban_boundaries_path if urban_boundaries_path is not None else resolve_existing_path("data/raw/india_urban_boundaries.json")
     out_roads_dir = out_dir or (REPO_ROOT / "database" / "roads")
+    out_states_dir = out_roads_dir / "states"
     out_roads_dir.mkdir(parents=True, exist_ok=True)
+    out_states_dir.mkdir(parents=True, exist_ok=True)
 
     morth_rule, state_rules = load_rules_catalog(rules_dir)
     overrides = load_overrides(overrides_path if overrides_path is not None else DEFAULT_OVERRIDES)
@@ -1306,23 +1430,31 @@ def build_database(
     )
     kerala_way_ids = {seg["osm_way_id"] for seg in kerala_segments}
 
-    # 2) India-wide Expressways + NH
+    # 2) India-wide Expressways + NH + SH + UT roads
     if fetch_missing or not india_raw_file.exists():
         india_raw = fetch_india_major_roads(india_raw_file)
     else:
         india_raw = json.loads(india_raw_file.read_text(encoding="utf-8"))
 
-    india_other_segments: list[dict[str, Any]] = []
-    kerala_extra_motorways: list[dict[str, Any]] = []
-    for state_code, payload in sorted((india_raw.get("states") or {}).items()):
-        if state_code not in INDIAN_STATES:
-            continue
-        state_name, slug = INDIAN_STATES[state_code]
+    india_sh: dict[str, Any] = {"states": {}}
+    if india_sh_file is not None and india_sh_file.exists():
+        india_sh = json.loads(india_sh_file.read_text(encoding="utf-8"))
+
+    major_states = india_raw.get("states") or {}
+    sh_states = india_sh.get("states") or {}
+
+    state_segments: dict[str, list[dict[str, Any]]] = {}
+    kerala_extra_segments: list[dict[str, Any]] = []
+    for state_code, (state_name, slug) in sorted(INDIAN_STATES.items()):
+        combined_elements = _dedupe_elements([
+            major_states.get(state_code, {}).get("elements", []),
+            sh_states.get(state_code, {}).get("elements", []),
+        ])
         exclude = kerala_way_ids if state_code == "IN-KL" else set()
         segs = process_india_raw_state(
             state_code=state_code,
             state_name=state_name,
-            elements=payload.get("elements", []),
+            elements=combined_elements,
             rule_set=state_rules.get(slug),
             overrides=overrides,
             posted_limits=posted_limits,
@@ -1331,43 +1463,69 @@ def build_database(
             exclude_way_ids=exclude,
         )
         if state_code == "IN-KL":
-            kerala_extra_motorways.extend(segs)
+            kerala_extra_segments.extend(segs)
         else:
-            india_other_segments.extend(segs)
+            state_segments[state_code] = merge_contiguous_segments(segs, tolerance=0.0008, decimals=5)
 
-    kerala_all = kerala_segments + kerala_extra_motorways
+    kerala_all = kerala_segments + kerala_extra_segments
+    state_segments["IN-KL"] = kerala_all
 
-    # 3) Export compact national major roads (Expressways + NH across all India)
-    kerala_major = [s for s in kerala_all if s["road_type"] in ("EXPRESSWAY", "NH")]
-    all_major_raw = kerala_major + india_other_segments
-    major_merged = merge_contiguous_segments(all_major_raw, tolerance=0.0008, decimals=5)
-
-    non_kerala_merged = [s for s in major_merged if s["state_code"] != "IN-KL"]
-    all_jsonl_segments = kerala_all + non_kerala_merged
+    # 3) Export per-state GeoJSONs for all 36 IN-* codes and full Kerala GeoJSON
+    state_files: dict[str, str] = {}
+    max_state_bytes = 0
+    for state_code in sorted(INDIAN_STATES):
+        rel_path = f"states/{state_code}.geojson"
+        state_files[state_code] = rel_path
+        st_features = [to_geojson_feature(s, decimals=5) for s in state_segments[state_code]]
+        st_bytes = write_geojson(out_roads_dir / rel_path, st_features)
+        max_state_bytes = max(max_state_bytes, st_bytes)
 
     kerala_features = [to_geojson_feature(s, decimals=5) for s in kerala_all]
     kl_bytes = write_geojson(out_roads_dir / "kerala_roads.geojson", kerala_features)
 
-    major_features = [to_geojson_feature(s, decimals=5) for s in major_merged]
+    # 4) Export compact national major roads (Expressways + NH across all India)
+    kerala_major = merge_contiguous_segments(
+        [s for s in kerala_all if s["road_type"] in ("EXPRESSWAY", "NH")],
+        tolerance=0.0008,
+        decimals=5,
+    )
+    non_kerala_major = [
+        s
+        for code in sorted(INDIAN_STATES)
+        if code != "IN-KL"
+        for s in state_segments[code]
+        if s["road_type"] in ("EXPRESSWAY", "NH")
+    ]
+    major_all = kerala_major + non_kerala_major
+    major_features = [to_geojson_feature(s, decimals=5) for s in major_all]
     in_bytes = write_geojson(out_roads_dir / "india_major_roads.geojson", major_features)
 
+    # 5) Export JSONL (< 38 MB): include all segments if < 38 MB; otherwise Expressways+NH+Kerala in india_roads.jsonl + per-state JSONLs
+    all_segments = kerala_all + [
+        s for code in sorted(INDIAN_STATES) if code != "IN-KL" for s in state_segments[code]
+    ]
     jsonl_path = out_roads_dir / "india_roads.jsonl"
-    with jsonl_path.open("w", encoding="utf-8") as f:
-        for seg in all_jsonl_segments:
-            f.write(json.dumps(to_jsonl_record(seg, decimals=5), ensure_ascii=False, separators=(",", ":")) + "\n")
-    jsonl_bytes = jsonl_path.stat().st_size
-    if jsonl_bytes >= MAX_FILE_BYTES:
-        raise ValueError(f"{jsonl_path} exceeds 40 MB ({jsonl_bytes:,} bytes)")
+    try:
+        jsonl_bytes = write_jsonl(jsonl_path, all_segments, decimals=5)
+        jsonl_scope = "all_india"
+    except ValueError:
+        compact_jsonl_segments = kerala_all + non_kerala_major
+        jsonl_bytes = write_jsonl(jsonl_path, compact_jsonl_segments, decimals=5)
+        jsonl_scope = "major_and_kerala_with_per_state_jsonl"
+        for state_code in sorted(INDIAN_STATES):
+            write_jsonl(out_states_dir / f"{state_code}.jsonl", state_segments[state_code], decimals=5)
 
-    summary = compute_summary(all_jsonl_segments, state_rules)
+    summary = compute_summary(all_segments, state_rules, state_files=state_files)
+    summary["india_roads_jsonl_scope"] = jsonl_scope
     summary_path = out_roads_dir / "india_roads_summary.json"
-    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
     print(
         f"Built database in {out_roads_dir}:\n"
         f"  kerala_roads.geojson: {len(kerala_features)} features ({kl_bytes / (1024 * 1024):.2f} MB)\n"
         f"  india_major_roads.geojson: {len(major_features)} features ({in_bytes / (1024 * 1024):.2f} MB)\n"
-        f"  india_roads.jsonl: {len(all_jsonl_segments)} segments ({jsonl_bytes / (1024 * 1024):.2f} MB)\n"
+        f"  states/*.geojson: {len(state_files)} files (largest: {max_state_bytes / (1024 * 1024):.2f} MB)\n"
+        f"  india_roads.jsonl: {jsonl_scope} ({jsonl_bytes / (1024 * 1024):.2f} MB)\n"
         f"  total_km: {summary['totals']['total_km']} km "
         f"(known: {summary['totals']['known_km']} km [{summary['totals']['known_pct_km']}%], "
         f"not_known: {summary['totals']['not_known_km']} km)"
@@ -1381,11 +1539,13 @@ def main():
     parser.add_argument("--force-fetch", action="store_true", help="Re-fetch all 36 states and urban bounds from Overpass API")
     parser.add_argument("--rules-dir", type=Path, default=None, help="Path to database/rules directory")
     parser.add_argument("--india-raw", type=Path, default=None, help="Path to cached data/raw/india_major_roads.json")
+    parser.add_argument("--india-sh", type=Path, default=None, help="Path to cached data/raw/india_state_highways.json")
     parser.add_argument("--urban-boundaries", type=Path, default=None, help="Path to cached data/raw/india_urban_boundaries.json")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory (default: database/roads)")
     args = parser.parse_args()
 
     india_raw = args.india_raw or (REPO_ROOT / "data" / "raw" / "india_major_roads.json")
+    india_sh = args.india_sh or (REPO_ROOT / "data" / "raw" / "india_state_highways.json")
     urban_file = args.urban_boundaries or (REPO_ROOT / "data" / "raw" / "india_urban_boundaries.json")
     if args.force_fetch:
         fetch_india_major_roads(india_raw, force=True)
@@ -1396,6 +1556,7 @@ def main():
 
     build_database(
         india_raw_path=india_raw,
+        india_sh_path=india_sh,
         urban_boundaries_path=urban_file,
         rules_dir=args.rules_dir,
         out_dir=args.out_dir,

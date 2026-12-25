@@ -2,12 +2,13 @@
   "schemaVersion": "1.0.0",
   "vehicleClass": "LMV_M1",
   "vehicleClassDefinition": "M1 category: motor vehicles used for carriage of passengers comprising not more than 8 seats in addition to driver's seat (cars, SUVs, jeeps, taxis).",
-  "generatedDate": "2026-12-22",
+  "generatedDate": "2026-12-25",
   "nationalBaseline": {
     "file": "india_morth.json",
     "jurisdiction": "India (MoRTH National Baseline)",
     "verified": true,
     "status": "verified",
+    "sourceTrust": "official_gov",
     "limits": {
       "EXPRESSWAY": 120,
       "NH_4_PLUS_LANE": 100,
@@ -23,9 +24,17 @@
         "title": "MoRTH Notification S.O. 1522(E) dated 2018-04-06 (superseding S.O. 1997(E) dated 2014-08-05)",
         "notificationNumber": "S.O. 1522(E)",
         "date": "2018-04-06",
-        "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1539260",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1539335",
         "officialPortal": "https://egazette.gov.in",
-        "status": "verified via PIB Press Release PRID 1539260 and MoRTH Gazette S.O. 1522(E) summaries"
+        "status": "verified directly via PIB Delhi Press Release PRID 1539335 (2018-07-19) reproducing the full S.O. 1522(E) speed limit table"
+      },
+      {
+        "title": "Rajya Sabha Unstarred Question No. 418 (MoRTH Answer & Annexure-I reproducing S.O. 1522(E) dated 2018-04-06)",
+        "notificationNumber": "RS UQ 418 / S.O. 1522(E)",
+        "date": "2026-07-22",
+        "url": "https://sansad.in/getFile/annex/271/AU418_BJUyqC.pdf?source=pqars",
+        "officialPortal": "https://sansad.in",
+        "status": "verified directly on sansad.in Parliament reply PDF attaching S.O. 1522(E) table as Annexure-I"
       },
       {
         "title": "MoRTH Notification G.S.R. 290(E) dated 2015-04-15 (Speed Limiting Devices / Governors for Transport Vehicles)",
@@ -38,9 +47,9 @@
   },
   "summary": {
     "totalStatesAndUTs": 36,
-    "verifiedStateWideOrCityWide": 6,
-    "partialVerifiedCorridorsOnly": 7,
-    "notKnownStateOrder": 23
+    "verifiedStateWideOrCityWide": 7,
+    "partialVerifiedCorridorsOnly": 9,
+    "notKnownStateOrder": 20
   },
   "jurisdictions": [
     {
@@ -52,6 +61,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": "unverified",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -74,6 +84,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": "unverified",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -85,7 +96,15 @@
         "URBAN": null
       },
       "specialCorridors": null,
-      "sources": []
+      "sources": [
+        {
+          "title": "Transport Department, Government of Andhra Pradesh — Acts & Rules: Table of Maximum Speed Limit at a Glance (reproduces Central S.O. 425(E) dated 1989-06-09)",
+          "notificationNumber": "Central S.O. 425(E) (superseded)",
+          "date": "1989-06-09",
+          "url": "https://www.aptransport.org/html/pdf/the_table_of_maximum_speed_limit_at_a_glance.pdf",
+          "status": "checked directly on aptransport.org (HTTP 200): reproduces only superseded 1989 Central notification ('LMV other than transport vehicle: No limit'); no state-wide AP Sec 112(2) M1 table hosted"
+        }
+      ]
     },
     {
       "jurisdiction": "Arunachal Pradesh",
@@ -96,6 +115,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -115,18 +135,19 @@
       "type": "state",
       "file": "states/assam.json",
       "vehicleClass": "LMV_M1",
-      "verified": true,
-      "status": "verified",
-      "morthDefaultApplies": false,
+      "verified": false,
+      "status": "not_known",
+      "morthDefaultApplies": true,
+      "sourceTrust": "unverified_secondary",
       "limits": {
         "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": 100,
-        "NH_OTHER": 80,
-        "SH_4_LANE": 100,
-        "SH_OTHER": 80,
-        "MDR": 80,
-        "OTHER": 80,
-        "URBAN": 60
+        "NH_4_PLUS_LANE": null,
+        "NH_OTHER": null,
+        "SH_4_LANE": null,
+        "SH_OTHER": null,
+        "MDR": null,
+        "OTHER": null,
+        "URBAN": null
       },
       "specialCorridors": null,
       "sources": [
@@ -135,7 +156,7 @@
           "notificationNumber": "TMV.47/2021/Vol.-IV/136",
           "date": "2022-06-02",
           "url": null,
-          "status": "verified from regulatory compliance reproductions (Simpliance / TeamLease RegTech) under Section 112(2) MV Act and Rule 95 Assam MV Rules, 2003"
+          "status": "unverified_secondary_only: reproduced on Simpliance / TeamLease RegTech under Section 112(2) MV Act and Rule 95 Assam MV Rules, 2003, but no primary .gov.in/.nic.in or eGazette URL found on transport.assam.gov.in or assam.gov.in"
         }
       ]
     },
@@ -148,6 +169,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -170,6 +192,7 @@
       "verified": true,
       "status": "verified",
       "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": 60,
@@ -180,21 +203,27 @@
         "OTHER": 40,
         "URBAN": null
       },
+      "urbanLimitsByDivided": {
+        "divided_dual_carriageway_kmh": 60,
+        "undivided_single_carriageway_kmh": 50,
+        "sector_roads_kmh": 40,
+        "schools_hospitals_kmh": 25
+      },
       "specialCorridors": null,
       "sources": [
         {
-          "title": "Chandigarh Administration Transport Department Notification No. 2/3/57-H-III(7)-2021/4375 dated 2021-04-20",
+          "title": "Chandigarh Administration Transport Department Notification No. 2/3/57-H-III(7)-2021/4375 dated 2021-04-20 (published 2021-04-21)",
           "notificationNumber": "No. 2/3/57-H-III(7)-2021/4375",
           "date": "2021-04-20",
-          "url": "https://egazette.chd.gov.in",
-          "status": "verified via Chandigarh e-Gazette / chd.gov.in references"
+          "url": "https://egazette.chd.gov.in/OPENFILE.aspx?ID=725+&etype=Notice",
+          "status": "verified directly from Chandigarh Administration Gazette No. 48 (2021-04-21, pp. 246-247) PDF on egazette.chd.gov.in"
         },
         {
           "title": "Chandigarh Administration Transport Department School/Hospital Zone Amendment (August 2022)",
           "notificationNumber": "No. 2/3/57-H-III(7)-2022",
-          "date": "2022-08-01",
-          "url": "https://egazette.chd.gov.in",
-          "status": "verified via ecourtsindia.com / news summaries (25 km/h near schools, colleges, hospitals)"
+          "date": "2022-08-22",
+          "url": null,
+          "status": "reported via ecourtsindia.com and press summaries (25 km/h near schools, higher educational institutions, hospitals); direct egazette.chd.gov.in OPENFILE ID not resolved"
         }
       ]
     },
@@ -207,6 +236,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -227,8 +257,9 @@
       "file": "states/dadra_and_nagar_haveli_and_daman_and_diu.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -239,8 +270,23 @@
         "OTHER": null,
         "URBAN": null
       },
-      "specialCorridors": null,
-      "sources": []
+      "specialCorridors": {
+        "Devka (Namo Path), Daman (Sandy Resort to Nani Daman Samudra Narayan Jetty)": {
+          "lmv_kmh": 60
+        },
+        "Jampore Beach (Sea face road), Daman (Moti Daman Light House to Open Gym 3-Way)": {
+          "lmv_kmh": 60
+        }
+      },
+      "sources": [
+        {
+          "title": "UT Administration of DNH & DD, Department of Transport Notification No. DDTR/DMN/MAG/2023-24/152 dated 2023-08-17 (Official Gazette Series II No. 23 dated 2023-08-25)",
+          "notificationNumber": "No. DDTR/DMN/MAG/2023-24/152",
+          "date": "2023-08-17",
+          "url": "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2023/09/202309111221327278.pdf",
+          "status": "verified directly in Official Gazette of DNH & DD PDF hosted on s3waas.gov.in (HTTP 200): sets 60 km/h for All LMVs on Devka (Namo Path) and Jampore Beach (Sea face road) in Daman"
+        }
+      ]
     },
     {
       "jurisdiction": "Delhi",
@@ -251,6 +297,7 @@
       "verified": true,
       "status": "verified_stretch_specific",
       "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -267,8 +314,8 @@
           "title": "Delhi Police / GNCTD Gazette Notification F. No. 20/4/2003/HP-II/1324 dated 2021-06-08",
           "notificationNumber": "F. No. 20/4/2003/HP-II/1324",
           "date": "2021-06-08",
-          "url": "https://traffic.delhipolice.gov.in/",
-          "status": "verified directly via delhipolice.gov.in; published in Delhi Gazette Extraordinary Part IV"
+          "url": "https://traffic.delhipolice.gov.in/sites/default/files/uploads/2021/speed_limit.pdf",
+          "status": "verified directly via Delhi Gazette Extraordinary Part IV (No. 154) PDF hosted on traffic.delhipolice.gov.in"
         }
       ]
     },
@@ -279,8 +326,9 @@
       "file": "states/goa.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -291,8 +339,31 @@
         "OTHER": null,
         "URBAN": null
       },
-      "specialCorridors": null,
-      "sources": []
+      "specialCorridors": {
+        "NH-66 (Patradevi to Pollem Goa Border, 42 stretches)": {
+          "lmv_range_kmh": "30-70",
+          "notes": "Stretch-specific gazetted limits: 70 km/h on wider divided/open stretches; 30-60 km/h on bridges, ghats, and commercial/built-up zones"
+        },
+        "NH-366 (Cortalim to Mormugao Port, 3 stretches)": {
+          "lmv_range_kmh": "50-70"
+        },
+        "NH-566 (Dhavali Junction to Varunapuri Junction, 12 stretches)": {
+          "lmv_range_kmh": "30-100",
+          "four_lane_divided_kmh": 100
+        },
+        "NH-748 (Goa Border Anmod to Banastarim Bridge / Merces, 16 stretches)": {
+          "lmv_range_kmh": "30-70"
+        }
+      },
+      "sources": [
+        {
+          "title": "Official Gazette Government of Goa, Series III No. 13 dated 2018-06-28: Stretch-wise Speed Limits on National Highways in Goa (NH-66, NH-366, NH-566, NH-748)",
+          "notificationNumber": "No. 1/Goa/NH-speed limits/2018-19/SO/1",
+          "date": "2018-06-28",
+          "url": "https://citizen.goapolice.gov.in/documents/10184/1881123/Gazette+Notification+for+Speed+Limits+on+National+Highways+in+Goa/df5a8fbf-b55b-404f-9fd1-480b7b78ae66",
+          "status": "verified directly in Official Gazette Government of Goa PDF (pp. 447-451) hosted on citizen.goapolice.gov.in (HTTP 200), issued by MoRTH CE-cum-RO Mumbai under Sec 31(2) of Control of National Highways (Land & Traffic) Act, 2002 on recommendations of Goa State Traffic Police & PWD Goa"
+        }
+      ]
     },
     {
       "jurisdiction": "Gujarat",
@@ -303,6 +374,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": "unverified",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -316,11 +388,11 @@
       "specialCorridors": null,
       "sources": [
         {
-          "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12 (primary PDF unconfirmed)",
+          "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12 (primary .gov.in PDF unconfirmed)",
           "notificationNumber": "PT/2019/11/MVD/102014/165/KH",
           "date": "2019-09-12",
           "url": null,
-          "status": "not verified from primary .gov.in gazette PDF; secondary summaries conflict on M1 columns (100/80/70/65/60/50 vs 120/100/80/70/65/50), so marked verified=false and status=not_known per accuracy rule"
+          "status": "not verified from primary .gov.in gazette PDF; cot.gujarat.gov.in and egazette.gujarat.gov.in timed out on 2026-12-24, and secondary Scribd OCR copies conflict on Municipal/MDR/ODR/Village columns (70/65/60/50 vs 60/70/65/50)"
         }
       ]
     },
@@ -333,6 +405,7 @@
       "verified": false,
       "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "unverified_secondary",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -357,7 +430,7 @@
           "notificationNumber": "Gurugram RTA/GMDA Speed Order",
           "date": null,
           "url": null,
-          "status": "verified for Gurugram municipal/sector roads (60/50/40/30/20 km/h by ROW width, 30 km/h underpasses); state-wide Haryana gazette table not verified"
+          "status": "reported via press briefings (Times Now / Economic Times / HT: 60/50/40/30/20 km/h by ROW width, 30 km/h underpasses); no primary .gov.in PDF found on haryanatransport.gov.in or gmda.gov.in, and state-wide Haryana gazette table is not_known"
         }
       ]
     },
@@ -370,6 +443,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -392,6 +466,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -411,21 +486,30 @@
       "type": "state",
       "file": "states/jharkhand.json",
       "vehicleClass": "LMV_M1",
-      "verified": false,
-      "status": "not_known",
-      "morthDefaultApplies": true,
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "NH_4_PLUS_LANE": 85,
+        "NH_OTHER": 85,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 80,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
       "specialCorridors": null,
-      "sources": []
+      "sources": [
+        {
+          "title": "Transport Department, Government of Jharkhand Notification No. PEE-31/2021-Sa.Su.-24 dated 2022-01-21 (Jharkhand Gazette Extraordinary No. 18 dated 2022-01-28, amending Gazette No. 1171 dated 2018-12-26/28 & Gazette No. 626 dated 2019-08-02)",
+          "notificationNumber": "PEE-31/2021-Sa.Su.-24",
+          "date": "2022-01-21",
+          "url": "https://transport.jharkhand.gov.in/pdf/Speed%20Limit%20of%20Vehicles%20moving%20around%20Municipal%20Corp,%20SH%20&%20NH.pdf",
+          "status": "verified directly from official Jharkhand Gazette Extraordinary PDF hosted on transport.jharkhand.gov.in under Section 112(2) MV Act, 1988"
+        }
+      ]
     },
     {
       "jurisdiction": "Karnataka",
@@ -436,6 +520,7 @@
       "verified": false,
       "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -448,17 +533,16 @@
       },
       "specialCorridors": {
         "Bengaluru-Mysuru Access-Controlled NH-275": {
-          "limit_kmh": 100,
-          "fir_threshold_kmh": 130
+          "limit_kmh": 100
         }
       },
       "sources": [
         {
-          "title": "NHAI / Karnataka Traffic Police Speed Limit Classification for Bengaluru-Mysuru Access-Controlled Highway (NH-275)",
-          "notificationNumber": "NH-275 Access-Controlled Highway Limit",
-          "date": "2023-08-01",
-          "url": null,
-          "status": "verified that NH-275 Bengaluru-Mysuru is classified as Access-Controlled NH capped at 100 km/h for LMVs (not 120 km/h); state-wide SH/MDR gazette not verified"
+          "title": "MoRTH / PIB Press Release on Bengaluru-Mysuru Access Controlled Highway (NH-275) Speed Limit & 2/3-Wheeler Restriction",
+          "notificationNumber": "PIB PRID 1945193 (w.e.f. 2023-08-01)",
+          "date": "2023-08-02",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1945193",
+          "status": "verified directly on pib.gov.in (HTTP 200): confirms Bengaluru-Mysuru Access Controlled Highway (NH-275) has speed limits varying from 80-100 km/hr (100 km/h max for M1 cars), with 2/3-wheelers prohibited from main carriageway"
         }
       ]
     },
@@ -471,6 +555,7 @@
       "verified": true,
       "status": "verified",
       "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
         "NH_4_PLUS_LANE": 100,
         "NH_OTHER": 90,
@@ -484,17 +569,19 @@
       "sources": [
         {
           "title": "G.O.(P) No.15/2023/Tran, 23 June 2023 (S.R.O. 707/2023), M1 table",
-          "notificationNumber": "G.O.(P) No.15/2023/Tran (S.R.O. 707/2023)",
+          "notificationNumber": "G.O.(P) No.15/2023/Tran (S.R.O. No. 707/2023)",
           "date": "2023-06-23",
-          "url": "https://www.scribd.com/document/736032199/Speed-Limit",
-          "status": "read directly in digitally signed Kerala Gazette Extraordinary No. 2108 PDF; table, divided wording and proviso confirmed. Six-lane NH value superseded by the 2024 amendment (second source)."
+          "url": "https://keralanews.gov.in/22163/Speed-limit-for-vehicles-in-kerala-revised.html",
+          "gazettePortal": "https://compose.kerala.gov.in/home",
+          "status": "read directly in digitally signed Kerala Gazette Extraordinary No. 2108 PDF and corroborated on official Govt of Kerala I&PRD portal (keralanews.gov.in/22163); table, divided wording and proviso confirmed. Six-lane NH value superseded by the 2024 amendment (S.R.O. 448/2024)."
         },
         {
           "title": "G.O.(P) No.9/2024/Trans, 17 April 2024 (S.R.O. 448/2024): NH six-lane M1 refixed to 100",
-          "notificationNumber": "G.O.(P) No.9/2024/Trans (S.R.O. 448/2024)",
+          "notificationNumber": "G.O.(P) No.9/2024/Trans (S.R.O. No. 448/2024)",
           "date": "2024-04-17",
-          "url": "https://www.scribd.com/document/943356401/1577",
-          "status": "text read in Scribd copy via Gemini; matches news report; official gazette PDF not yet read"
+          "url": "https://compose.kerala.gov.in/home",
+          "secondaryReference": "https://www.scribd.com/document/943356401/1577",
+          "status": "published in Kerala Gazette Extraordinary No. 1577 (2024-05-20) on Kerala eGazette portal (compose.kerala.gov.in); refixes 6-lane+ NH M1 limit from 110 to 100 km/h"
         }
       ]
     },
@@ -505,8 +592,9 @@
       "file": "states/ladakh.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "partial_official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -517,8 +605,21 @@
         "OTHER": null,
         "URBAN": null
       },
-      "specialCorridors": null,
-      "sources": []
+      "specialCorridors": {
+        "Leh Municipal Limits": {
+          "all_motor_vehicles_kmh": 30
+        }
+      },
+      "sources": [
+        {
+          "title": "District Administration Leh Order fixing uniform speed limit of 30 km/h within Municipal limits of Leh town",
+          "notificationNumber": "Leh Municipal Speed Limit Order (2022-03-31)",
+          "date": "2022-03-31",
+          "url": "https://leh.nic.in/notice/order-regarding-fixation-of-the-uniform-speed-limit-for-all-types-of-motor-vehicles-plying-on-road-within-the-jurisdiction-of-municipal-limits-of-leh-town/",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3291597a100aadd814d197af4f4bab3a7/uploads/2022/03/20220331100.pdf",
+          "status": "verified directly on leh.nic.in official notice page (30 km/h uniform speed limit inside Leh municipal limits); UT-wide highway table not found"
+        }
+      ]
     },
     {
       "jurisdiction": "Lakshadweep",
@@ -529,6 +630,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": "unverified",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -551,6 +653,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -570,18 +673,19 @@
       "type": "state",
       "file": "states/maharashtra.json",
       "vehicleClass": "LMV_M1",
-      "verified": false,
-      "status": "partial_verified",
-      "morthDefaultApplies": true,
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 100,
+        "NH_4_PLUS_LANE": 90,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 90,
+        "SH_OTHER": 70,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
       "specialCorridors": {
         "Samruddhi Mahamarg (Nagpur-Mumbai Expressway)": {
@@ -599,25 +703,37 @@
       },
       "sources": [
         {
-          "title": "ADGP (Traffic), Maharashtra Notification for Samruddhi Mahamarg dated 2022-10-04",
-          "notificationNumber": "ADGP (Traffic) Samruddhi Mahamarg Order",
+          "title": "ADGP (Traffic), Maharashtra State-wide Speed Limit Notification dated 2019-10-25 (effective 2019-11-18)",
+          "notificationNumber": "No. O.W.No. ADGP(T)/45/Planning/3105/2019",
+          "date": "2019-10-25",
+          "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/03/20250310220555652.pdf",
+          "gazetteRtiUrl": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/09/20250910754336053.pdf",
+          "portalPage": "https://highwaypolice.maharashtra.gov.in/documents/",
+          "status": "verified directly in official Maharashtra Highway Traffic Police PDF (s3waas.gov.in) and Maharashtra Government Gazette Part I Konkan Division Supplement (14-20 Nov 2019, pp. 7-8) attached to 2025 RTI reply"
+        },
+        {
+          "title": "ADGP (Traffic), Maharashtra Notification for Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg dated 2022-10-04",
+          "notificationNumber": "No. ADGP(T)/45/Planning/3307/2022",
           "date": "2022-10-04",
-          "url": "https://www.maharashtra.gov.in/",
-          "status": "verified for Samruddhi Mahamarg (Nagpur-Mumbai Expressway): 120 km/h plain, 100 km/h ghats/tunnels"
+          "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/08/202508211827577484.pdf",
+          "portalPage": "https://highwaypolice.maharashtra.gov.in/notification/",
+          "status": "verified directly in Maharashtra Government Gazette Part IV-A (13-19 Oct 2022, pp. 1-4) PDF hosted on highwaypolice.maharashtra.gov.in / s3waas.gov.in: M1 120 km/h plain terrain, 100 km/h ghat/tunnel"
         },
         {
-          "title": "ADGP (Traffic), Maharashtra Revised Order for Mumbai-Pune Expressway (2024)",
-          "notificationNumber": "ADGP (Traffic) Mumbai-Pune Expressway Order",
-          "date": "2024-01-01",
-          "url": "https://www.maharashtra.gov.in/",
-          "status": "verified for Mumbai-Pune Expressway: 100 km/h plain, 60 km/h ghat section"
+          "title": "ADGP (Traffic), Maharashtra Notification for Atal Bihari Vajpayee Sewri-Nhava Sheva Atal Setu (MTHL) dated 2024-01-09",
+          "notificationNumber": "No. ADGP(T)/45/Planning/147/2024",
+          "date": "2024-01-09",
+          "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/08/20250821167771603.pdf",
+          "portalPage": "https://highwaypolice.maharashtra.gov.in/notification/",
+          "status": "verified directly in Maharashtra Government Gazette Part I Konkan Division Supplement (18-24 Jan 2024, pp. 41-43) PDF hosted on s3waas.gov.in: Car (M1) 100 km/h main bridge, 40 km/h ramps"
         },
         {
-          "title": "Mumbai Police / Traffic Department Notification for Atal Setu (MTHL) dated January 2024",
-          "notificationNumber": "Mumbai Police Atal Setu (MTHL) Order",
-          "date": "2024-01-12",
-          "url": "https://www.maharashtra.gov.in/",
-          "status": "verified for Atal Setu (MTHL): 100 km/h main carriageway, 40 km/h ramps/ascents/descents"
+          "title": "ADGP (Traffic), Maharashtra Revised Speed Limit Notification for Yashwantrao Chavan Expressway (Mumbai-Pune) Borghat Section dated 2024-04-19",
+          "notificationNumber": "O.W.No. ADGP(T)/45/Planning/1268/2024",
+          "date": "2024-04-19",
+          "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/03/202503101686519981.pdf",
+          "portalPage": "https://highwaypolice.maharashtra.gov.in/documents/",
+          "status": "verified directly in signed ADGP (Traffic) PDF hosted on highwaypolice.maharashtra.gov.in / s3waas.gov.in: M1 100 km/h plain terrain, 60 km/h Borghat ghat section (km 35.500 to km 52.000)"
         }
       ]
     },
@@ -630,6 +746,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -652,6 +769,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": "official_gov_enabling_only",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -663,7 +781,15 @@
         "URBAN": null
       },
       "specialCorridors": null,
-      "sources": []
+      "sources": [
+        {
+          "title": "Transport Department, Government of Meghalaya Notification No. TPT.73/2023/75 dated 2024-06-28",
+          "notificationNumber": "TPT.73/2023/75",
+          "date": "2024-06-28",
+          "url": "https://meghalaya.gov.in/sites/default/files/circulars/TPT_73_2023_75.pdf",
+          "status": "verified enabling notification on meghalaya.gov.in authorizing District Superintendents of Police under Section 112(2) MV Act to notify district speed limits; no state-wide M1 speed table"
+        }
+      ]
     },
     {
       "jurisdiction": "Mizoram",
@@ -674,6 +800,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -694,8 +821,9 @@
       "file": "states/nagaland.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "partial_official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -706,8 +834,22 @@
         "OTHER": null,
         "URBAN": null
       },
-      "specialCorridors": null,
-      "sources": []
+      "specialCorridors": {
+        "Dimapur Police Jurisdiction (effective 2026-06-01)": {
+          "dimapur_city_area_kmh": 30,
+          "nh29_zion_hospital_to_chumoukedima_kmh": 50,
+          "nh29_4lane_bypass_kushiabill_to_chathe_bridge_kmh": 80
+        }
+      },
+      "sources": [
+        {
+          "title": "DIPR Nagaland: Commissioner of Police Dimapur Speed Limit Order (effective 2026-06-01)",
+          "notificationNumber": "CP Dimapur Speed Limit Order",
+          "date": "2026-06-01",
+          "url": "https://ipr.nagaland.gov.in/DIMAPUR-POLICE-FIXES-SPEED-LIMITS-ON-KEY-ROUTES-ISSUES-HIGHWAY-PARKING-RESTRICTIONS",
+          "status": "verified directly on ipr.nagaland.gov.in for Dimapur city & NH-29 stretches; state-wide M1 gazette table not verified"
+        }
+      ]
     },
     {
       "jurisdiction": "Odisha",
@@ -718,6 +860,7 @@
       "verified": true,
       "status": "verified",
       "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": 100,
@@ -734,8 +877,8 @@
           "title": "State Transport Authority (STA), Odisha Notification on Maximum Speed Limit on NH and SH dated 2021-11-20",
           "notificationNumber": "STA Odisha Notification dated 20-11-2021 (Rule 173(1)(a) Odisha MV Rules, 1993)",
           "date": "2021-11-20",
-          "url": "https://odishatransport.gov.in/",
-          "status": "verified directly on odishatransport.gov.in official notification PDF"
+          "url": "https://odishatransport.gov.in/Application/uploadDocuments/LinkDoc/LinkDoc20220228_152429.pdf",
+          "status": "verified directly from official STA Odisha notification PDF hosted on odishatransport.gov.in"
         }
       ]
     },
@@ -748,6 +891,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": "unverified",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -770,6 +914,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -792,6 +937,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -814,6 +960,7 @@
       "verified": true,
       "status": "verified",
       "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": 50,
@@ -830,8 +977,8 @@
           "title": "Transport Department, Government of Sikkim Gazette Notification No. 494 dated 2016-12-09",
           "notificationNumber": "Gazette No. 494 (S.G.P.G. - 494/Com.2/Gazette/200 Nos)",
           "date": "2016-12-09",
-          "url": "https://www.sikkim.gov.in/",
-          "status": "verified directly from sikkim.gov.in gazette notification under Section 112(2) MV Act"
+          "url": "https://www.sikkim.gov.in/uploads/Gazette/494_20240926.pdf",
+          "status": "verified directly from scanned Gazette No. 494 PDF hosted on sikkim.gov.in under Section 112(2) MV Act"
         }
       ]
     },
@@ -842,8 +989,9 @@
       "file": "states/tamil_nadu.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "partial_verified",
+      "status": "not_known",
       "morthDefaultApplies": false,
+      "sourceTrust": "unverified",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -854,26 +1002,14 @@
         "OTHER": null,
         "URBAN": null
       },
-      "specialCorridors": {
-        "Greater Chennai Traffic Police City Limits": {
-          "lmv_city_kmh": 60,
-          "residential_interior_kmh": 30
-        }
-      },
+      "specialCorridors": null,
       "sources": [
         {
-          "title": "Greater Chennai Traffic Police (GCTP) Speed Limit Revision effective 2023-11-04",
-          "notificationNumber": "GCTP Order dated 2023-11-01",
-          "date": "2023-11-04",
-          "url": null,
-          "status": "verified for Chennai city limits: 60 km/h LMV/cars, 30 km/h residential/interior lanes"
-        },
-        {
-          "title": "Madras High Court Judgment (Sept 2021) & Tamil Nadu Transport Policy (2023)",
-          "notificationNumber": "Madras HC Sept 2021 / TN Govt 2023 Policy",
-          "date": "2021-09-01",
-          "url": null,
-          "status": "Madras HC quashed MoRTH S.O. 1522(E) (appealed to SC in Feb 2022); TN Govt announced in 2023 it retained conservative limits (not adopting 120 km/h), though no single state-wide gazette table was located"
+          "title": "Government of Tamil Nadu Home (Transport-VII) Department G.O. Ms. No. 758 dated 2022-10-19 (Compounding of Offences under MV Act Section 200)",
+          "notificationNumber": "G.O. Ms. No. 758, Home (Transport-VII)",
+          "date": "2022-10-19",
+          "url": "https://www.stationeryprinting.tn.gov.in/extraordinary/2022/491_Ex_II_2.pdf",
+          "status": "checked directly on stationeryprinting.tn.gov.in (HTTP 200): sets compounding fees only; contains no M1 speed-limit table"
         }
       ]
     },
@@ -886,6 +1022,7 @@
       "verified": false,
       "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -897,15 +1034,6 @@
         "URBAN": null
       },
       "specialCorridors": {
-        "Nehru Outer Ring Road (Hyderabad ORR)": {
-          "lanes_1_2_max_kmh": 120,
-          "lanes_1_2_min_kmh": 80,
-          "lanes_3_4_max_kmh": 80,
-          "lanes_3_4_min_kmh": 40
-        },
-        "PVNR Expressway (Hyderabad)": {
-          "limit_kmh": 80
-        },
         "GHMC Municipal Limits (Hyderabad)": {
           "divided_kmh": 60,
           "undivided_kmh": 50,
@@ -914,18 +1042,11 @@
       },
       "sources": [
         {
-          "title": "Hyderabad Outer Ring Road (Nehru ORR) Lane-Wise Speed Limit Revision (HMDA / Cyberabad & Rachakonda Traffic Police)",
-          "notificationNumber": "ORR Lane-Wise Speed Order",
-          "date": "2023-06-01",
-          "url": null,
-          "status": "verified: Lanes 1-2 max 120 km/h (min 80 km/h), Lanes 3-4 max 80 km/h (min 40 km/h); general state-wide SH/MDR order not verified"
-        },
-        {
-          "title": "Government of Telangana / Telangana Police GHMC Urban Speed Limits & PVNR Expressway Notification (Section 112(2) MV Act)",
-          "notificationNumber": "Telangana Transport, Roads & Buildings Dept / tspolice.gov.in",
+          "title": "Hyderabad Traffic Police / Telangana Police — Maximum Speed Limits in GHMC Area",
+          "notificationNumber": "Hyderabad Traffic Police Speed Limit Table",
           "date": null,
-          "url": "https://tspolice.gov.in/",
-          "status": "verified via tspolice.gov.in for GHMC municipal limits: 60 km/h divided roads, 50 km/h undivided roads, 30 km/h colony/residential roads; PVNR Expressway 80 km/h"
+          "url": "https://echallan.tspolice.gov.in/htp/speed.html",
+          "status": "verified directly on echallan.tspolice.gov.in (HTTP 200): GHMC municipal limits for Cars — 60 km/h (Roads with Divider), 50 km/h (Roads without Divider), 30 km/h (Colony Roads)"
         }
       ]
     },
@@ -938,6 +1059,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -960,6 +1082,7 @@
       "verified": false,
       "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "partial_official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -983,18 +1106,18 @@
       },
       "sources": [
         {
-          "title": "UPEIDA Expressway Speed Limit Guidelines & Winter Fog Orders (Agra-Lucknow, Purvanchal, Bundelkhand)",
-          "notificationNumber": "UPEIDA Expressway Orders",
-          "date": "2024-11-15",
-          "url": null,
-          "status": "verified via news/official UPEIDA seasonal reports: 120 km/h normal; 80 km/h day / 60 km/h night during winter fog (Nov 15 - Feb 15)"
+          "title": "YEIDA Yamuna Expressway Speed Limit Specifications",
+          "notificationNumber": "YEIDA Salient Technical Features",
+          "date": null,
+          "url": "https://yamunaexpresswayauthority.com/About-Us/Infrastructure/yamuna-expressway/salient-features",
+          "status": "verified directly on official YEIDA portal: Speed Limit for LMV 100 km/h, HMV 60 km/h (seasonal winter fog reduction to 75 km/h reported via press/authority advisories)"
         },
         {
-          "title": "YEIDA Yamuna Expressway Speed Limit Orders",
-          "notificationNumber": "YEIDA Yamuna Expressway Order",
-          "date": "2024-12-15",
-          "url": null,
-          "status": "verified: 100 km/h normal for M1 cars; reduced to 75 km/h during winter fog season"
+          "title": "UPEIDA Agra-Lucknow Expressway Specifications & Seasonal Fog Advisories",
+          "notificationNumber": "UPEIDA Agra-Lucknow Expressway",
+          "date": null,
+          "url": "https://upeida.up.gov.in/en/article/agra-lucknow-expressway",
+          "status": "official UPEIDA .up.gov.in portal states 120 km/h design speed; seasonal winter fog limits (80 km/h day / 60 km/h night, Nov 15 - Feb 15) reported in press advisories"
         }
       ]
     },
@@ -1007,6 +1130,7 @@
       "verified": false,
       "status": "not_known",
       "morthDefaultApplies": true,
+      "sourceTrust": null,
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -1029,6 +1153,7 @@
       "verified": false,
       "status": "partial_verified",
       "morthDefaultApplies": true,
+      "sourceTrust": "partial_official_gov",
       "limits": {
         "EXPRESSWAY": null,
         "NH_4_PLUS_LANE": null,
@@ -1047,11 +1172,18 @@
       },
       "sources": [
         {
-          "title": "Kolkata Traffic Police & West Bengal Traffic Police Corridor Speed Notifications",
-          "notificationNumber": "WB / Kolkata Traffic Police Notifications",
+          "title": "Barrackpore Police Commissionerate Speed Limit Notification (Commissioner's Order No. 917 dated 2019-03-06)",
+          "notificationNumber": "Commissioner's Order No. 917 (under Transport Dept Notification No. 2827(A)-WT/3M-80/2002 dated 2011-09-01)",
+          "date": "2019-03-06",
+          "url": "https://www.wbtrafficpolice.com/userfiles/file/BKP-PC-917-124.pdf",
+          "status": "verified directly from official PDF on wbtrafficpolice.com: stretch-specific limits on Belghoria Expressway (50-80 km/h), Jessore Road (30-50 km/h), Dumdum Road, etc."
+        },
+        {
+          "title": "West Bengal Traffic Police Commissionerate Notifications Portal",
+          "notificationNumber": "WB Traffic Police Notifications",
           "date": null,
-          "url": "https://wbtrafficpolice.com/",
-          "status": "stretch-specific city limits (60/50/40/30 km/h) reported on wbtrafficpolice.com; no uniform state-wide M1 gazette table verified"
+          "url": "https://www.wbtrafficpolice.com/notification.php",
+          "status": "official portal hosting Commissionerate speed-limit orders; no uniform state-wide M1 gazette table found"
         }
       ]
     }

@@ -295,6 +295,179 @@ class BuildDatabaseTest(unittest.TestCase):
             in_gj = json.loads((out_dir / "india_major_roads.geojson").read_text(encoding="utf-8"))
             self.assertEqual(in_gj["features"][0]["properties"]["speed_limit_kmh"], 120)
             self.assertEqual(in_gj["features"][0]["properties"]["rule_basis"], "morth_national_default")
+            self.assertEqual(len(summary["state_files"]), len(bd.INDIAN_STATES))
+            self.assertTrue((out_dir / "states" / "IN-GJ.geojson").exists())
+
+    def test_maharashtra_jharkhand_assam_telangana_and_lakshadweep_rules(self):
+        mh_rule = {
+            "jurisdiction": "Maharashtra", "slug": "maharashtra", "verified": True, "morthDefaultApplies": False,
+            "limits": {"EXPRESSWAY": 100, "NH_4_PLUS_LANE": 90, "NH_OTHER": 70, "SH_4_LANE": 90, "SH_OTHER": 70, "MDR": 60, "OTHER": 60, "URBAN": 60},
+            "requireSignEvidence": [], "osmMaxspeedPolicy": "conflict_unknown",
+            "sources": [{"notificationNumber": "ADGP(T)/45/Planning/3105/2019", "date": "2019-10-25"}],
+        }
+        r_mh_nh = bd.resolve_segment("NH", 4, True, False, None, None, mh_rule, "IN-MH")
+        self.assertEqual((r_mh_nh["speed_limit_kmh"], r_mh_nh["rule_basis"]), (90, "state_gazette"))
+        r_mh_urb_exp = bd.resolve_segment("EXPRESSWAY", 6, True, True, None, None, mh_rule, "IN-MH")
+        self.assertEqual((r_mh_urb_exp["speed_limit_kmh"], r_mh_urb_exp["road_class"]), (60, "URBAN"))
+        r_mh_sam = bd.resolve_segment(
+            "EXPRESSWAY", 6, True, False, 120, None, mh_rule, "IN-MH",
+            tags={"highway": "motorway", "oneway": "yes"}, name="Samruddhi Mahamarg",
+        )
+        self.assertEqual((r_mh_sam["speed_limit_kmh"], r_mh_sam["rule_basis"]), (120, "corridor_order"))
+        r_mh_atal = bd.resolve_segment(
+            "EXPRESSWAY", 6, True, True, 100, None, mh_rule, "IN-MH",
+            tags={"highway": "motorway", "oneway": "yes"}, name="Atal Setu",
+        )
+        self.assertEqual((r_mh_atal["speed_limit_kmh"], r_mh_atal["rule_basis"]), (100, "corridor_order"))
+
+        jh_rule = {
+            "jurisdiction": "Jharkhand", "slug": "jharkhand", "verified": True, "morthDefaultApplies": False,
+            "limits": {"EXPRESSWAY": None, "NH_4_PLUS_LANE": 85, "NH_OTHER": 85, "SH_4_LANE": 80, "SH_OTHER": 80, "MDR": 70, "OTHER": 70, "URBAN": 70},
+            "requireSignEvidence": [], "osmMaxspeedPolicy": "conflict_unknown",
+            "sources": [{"notificationNumber": "PEE-31/2021-Sa.Su.-24", "date": "2022-01-21"}],
+        }
+        self.assertEqual(bd.resolve_segment("NH", 4, True, False, None, None, jh_rule, "IN-JH")["speed_limit_kmh"], 85)
+        self.assertEqual(bd.resolve_segment("SH", 2, False, False, None, None, jh_rule, "IN-JH")["speed_limit_kmh"], 80)
+        self.assertEqual(bd.resolve_segment("NH", 4, True, True, None, None, jh_rule, "IN-JH")["speed_limit_kmh"], 70)
+        self.assertEqual(bd.resolve_segment("NH", 4, True, None, None, None, jh_rule, "IN-JH")["speed_status"], "not_known")
+
+        as_rule = {"jurisdiction": "Assam", "slug": "assam", "verified": False, "status": "not_known", "morthDefaultApplies": True, "limits": {}}
+        r_as = bd.resolve_segment("SH", 2, False, None, None, None, as_rule, "IN-AS", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_as["speed_limit_kmh"], r_as["rule_basis"]), (70, "morth_national_default"))
+
+        ts_rule = {
+            "jurisdiction": "Telangana", "slug": "telangana", "verified": False, "status": "partial_verified", "morthDefaultApplies": True, "limits": {},
+            "specialCorridors": {"GHMC Municipal Limits (Hyderabad)": {"divided_kmh": 60, "undivided_kmh": 50}},
+        }
+        r_ghmc_div = bd.resolve_segment(
+            "NH", 4, True, True, None, None, ts_rule, "IN-TS", morth_rule=MORTH_FIXTURE,
+            urban_zone_names={"Greater Hyderabad Municipal Corporation East Zone"},
+        )
+        self.assertEqual((r_ghmc_div["speed_limit_kmh"], r_ghmc_div["rule_basis"]), (60, "corridor_order"))
+        r_ghmc_undiv = bd.resolve_segment(
+            "SH", 2, False, True, None, None, ts_rule, "IN-TS", morth_rule=MORTH_FIXTURE,
+            urban_zone_names={"Hyderabad"},
+        )
+        self.assertEqual((r_ghmc_undiv["speed_limit_kmh"], r_ghmc_undiv["rule_basis"]), (50, "corridor_order"))
+        # Unverified ORR corridor override must NOT apply; resolves under MoRTH default
+        r_orr = bd.resolve_segment(
+            "EXPRESSWAY", 8, True, None, 120, None, ts_rule, "IN-TS", morth_rule=MORTH_FIXTURE,
+            tags={"highway": "motorway", "oneway": "yes"}, name="Outer Ring Road",
+        )
+        self.assertEqual((r_orr["speed_limit_kmh"], r_orr["rule_basis"]), (120, "morth_national_default"))
+
+        # Lakshadweep UT roads without NH/SH ref classify as OTHER
+        c_ld_main = bd.classify_india_way({"highway": "tertiary"}, state_code="IN-LD")
+        self.assertEqual((c_ld_main["type"], c_ld_main["reasons"]), ("OTHER", []))
+        c_ld_res = bd.classify_india_way({"highway": "residential"}, state_code="IN-LD")
+        self.assertEqual(c_ld_res["type"], "UNKNOWN")
+        c_rj_tert = bd.classify_india_way({"highway": "tertiary"}, state_code="IN-RJ")
+        self.assertEqual(c_rj_tert["type"], "UNKNOWN")
+
+    def test_sh_ingestion_dedup_per_state_geojson_and_size_limit(self):
+        self.assertEqual(bd.MAX_FILE_BYTES, 38 * 1024 * 1024)
+        with self.assertRaises(ValueError):
+            bd.to_geojson_feature({
+                "id": "X", "osm_way_id": 1, "part": 0, "state": "X", "state_code": "IN-LD",
+                "ref": None, "name": None, "highway": "tertiary", "road_type": "OTHER",
+                "total_lanes": None, "divided": False, "in_urban": None, "maxspeed_osm": None,
+                "posted_limit_kmh": None, "speed_limit_kmh": 70, "speed_status": "known",
+                "road_class": "OTHER", "reason": None, "source_rule": "MoRTH",
+                "rule_basis": "morth_national_default", "verified": True, "length_km": 0.1,
+                "coords": [[10.5, float("nan")], [10.6, 72.6]],
+            })
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            rules_dir = root / "rules"
+            (rules_dir / "states").mkdir(parents=True)
+            (rules_dir / "india_morth.json").write_text(json.dumps(MORTH_FIXTURE), encoding="utf-8")
+            (rules_dir / "states" / "kerala.json").write_text(
+                json.dumps({"jurisdiction": "Kerala", "slug": "kerala", "verified": True, "limits": {"SH_OTHER": 80, "URBAN": 50}}),
+                encoding="utf-8",
+            )
+            (rules_dir / "states" / "jharkhand.json").write_text(
+                json.dumps({
+                    "jurisdiction": "Jharkhand", "slug": "jharkhand", "verified": True, "morthDefaultApplies": False,
+                    "limits": {"NH_4_PLUS_LANE": 85, "NH_OTHER": 85, "SH_4_LANE": 80, "SH_OTHER": 80, "MDR": 70, "OTHER": 70, "URBAN": 70},
+                }),
+                encoding="utf-8",
+            )
+            (rules_dir / "states" / "lakshadweep.json").write_text(
+                json.dumps({"jurisdiction": "Lakshadweep", "slug": "lakshadweep", "verified": False, "status": "not_known", "morthDefaultApplies": True, "limits": {}}),
+                encoding="utf-8",
+            )
+
+            kl_segs = root / "segments.jsonl"
+            kl_segs.write_text(
+                json.dumps({
+                    "id": 1001, "ref": "SH 1", "type": "SH", "total_lanes": 2, "divided": False,
+                    "maxspeed": None, "posted": None, "in_urban": False, "part": 0,
+                    "coords": [[9.5, 76.5], [9.52, 76.52]],
+                }) + "\n",
+                encoding="utf-8",
+            )
+            kl_raw = root / "kerala_raw.json"
+            kl_raw.write_text(json.dumps({"elements": []}), encoding="utf-8")
+
+            india_raw = root / "india_raw.json"
+            india_raw.write_text(
+                json.dumps({
+                    "states": {
+                        "IN-JH": {
+                            "state": "Jharkhand", "slug": "jharkhand",
+                            "elements": [
+                                {"id": 3001, "tags": {"highway": "trunk", "ref": "NH 33", "lanes": "2"}, "geometry": [[23.3, 85.3], [23.31, 85.31]]},
+                            ],
+                        },
+                    }
+                }),
+                encoding="utf-8",
+            )
+            india_sh = root / "india_sh.json"
+            india_sh.write_text(
+                json.dumps({
+                    "states": {
+                        "IN-JH": {
+                            "state": "Jharkhand", "slug": "jharkhand",
+                            "elements": [
+                                # Duplicate NH way 3001 must be deduplicated, SH 3002 ingested
+                                {"id": 3001, "tags": {"highway": "trunk", "ref": "NH 33", "lanes": "2"}, "geometry": [[23.3, 85.3], [23.31, 85.31]]},
+                                {"id": 3002, "tags": {"highway": "primary", "ref": "SH 2", "lanes": "2"}, "geometry": [[23.4, 85.4], [23.42, 85.42]]},
+                            ],
+                        },
+                        "IN-LD": {
+                            "state": "Lakshadweep", "slug": "lakshadweep",
+                            "elements": [
+                                {"id": 4001, "tags": {"highway": "unclassified"}, "geometry": [[10.56, 72.64], [10.57, 72.65]]},
+                            ],
+                        },
+                    }
+                }),
+                encoding="utf-8",
+            )
+            out_dir = root / "out"
+            summary = bd.build_database(
+                kerala_segments_path=kl_segs,
+                kerala_raw_path=kl_raw,
+                india_raw_path=india_raw,
+                india_sh_path=india_sh,
+                urban_boundaries_path=root / "missing_urban.json",
+                rules_dir=rules_dir,
+                overrides_path=root / "missing_ov.csv",
+                posted_limits_path=root / "missing_pl.csv",
+                out_dir=out_dir,
+            )
+            # 1 KL + 2 JH (deduped) + 1 LD = 4 segments
+            self.assertEqual(summary["totals"]["segments"], 4)
+            jh_gj = json.loads((out_dir / "states" / "IN-JH.geojson").read_text(encoding="utf-8"))
+            self.assertEqual(len(jh_gj["features"]), 2)
+            ld_gj = json.loads((out_dir / "states" / "IN-LD.geojson").read_text(encoding="utf-8"))
+            self.assertEqual(ld_gj["features"][0]["properties"]["road_type"], "OTHER")
+            self.assertEqual(ld_gj["features"][0]["properties"]["speed_limit_kmh"], 70)
+            # india_major_roads.geojson only has Expressways + NH (so only JH way 3001)
+            major_gj = json.loads((out_dir / "india_major_roads.geojson").read_text(encoding="utf-8"))
+            self.assertEqual([f["properties"]["osm_way_id"] for f in major_gj["features"]], [3001])
 
 
 if __name__ == "__main__":

@@ -8,12 +8,16 @@ Design principle: **Never guess.** When required physical facts (lane count, med
 
 ## Output Files
 
+Every file under `database/roads/` is strictly enforced to be `< 38 MB` (`39,845,888 bytes`) for GitHub compatibility.
+
 | File | Format | Contents | Size Target |
 |---|---|---|---|
-| `database/roads/india_major_roads.geojson` | GeoJSON `FeatureCollection` | India-wide Expressways (`motorway`) and major National Highways (`NH`) for national overview and web visualization (coordinates simplified/rounded for compact download). | `< 40 MB` |
-| `database/roads/kerala_roads.geojson` | GeoJSON `FeatureCollection` | Full Kerala NH/SH detail including municipal/urban boundary splits (`in_urban`). | `< 40 MB` |
-| `database/roads/india_roads.jsonl` | JSON Lines (`.jsonl`) | Complete segment-level dataset combining India major roads and full Kerala NH/SH segments (one JSON object per line, `[lat, lon]` `coords`). | `< 40 MB` |
-| `database/roads/india_roads_summary.json` | JSON | Aggregate statistics nationwide, by state/UT, by `road_type`, by `speed_limit_kmh`, and by `not_known` reason. | `< 1 MB` |
+| `database/roads/india_major_roads.geojson` | GeoJSON `FeatureCollection` | India-wide Expressways (`motorway`) and National Highways (`NH`) for z4–z8 national overview and web visualization (coordinates simplified/rounded to 5 decimals). | `< 38 MB` |
+| `database/roads/states/<ISO>.geojson` | GeoJSON `FeatureCollection` | 36 per-state/UT files (`IN-AN` through `IN-WB`), each containing all Expressways, NH, SH, and UT main roads (`IN-LD`) for that jurisdiction (`5`-decimal `[lon, lat]` LineStrings, zero `NaN`s). | `< 38 MB` each |
+| `database/roads/kerala_roads.geojson` | GeoJSON `FeatureCollection` | Full Kerala NH/SH/Expressway detail including municipal/urban boundary splits (`in_urban`). | `< 38 MB` |
+| `database/roads/india_roads.jsonl` | JSON Lines (`.jsonl`) | Segment-level dataset (`[lat, lon]` `coords`). When all-India NH+SH+Kerala fits under `38 MB` (`india_roads_jsonl_scope: "all_india"`), contains all segments; otherwise (`"major_and_kerala_with_per_state_jsonl"`) contains Expressways + NH + full Kerala, with complete per-state segments in `database/roads/states/<ISO>.jsonl`. | `< 38 MB` |
+| `database/roads/states/<ISO>.jsonl` | JSON Lines (`.jsonl`) | Per-state complete segment-level JSONL (all Expressways, NH, SH, and UT roads for that state/UT), generated whenever all-India `india_roads.jsonl` exceeds `38 MB`. | `< 38 MB` each |
+| `database/roads/india_roads_summary.json` | JSON | Aggregate statistics across ALL segments nationwide (Expressways + NH + SH + UT roads + full Kerala), `state_files` map (`IN-*` -> `states/<ISO>.geojson`), `india_roads_jsonl_scope`, stats by state/UT, `road_type`, `rule_basis`, `speed_limit_kmh`, and `not_known` reason. | `< 1 MB` |
 
 ---
 
@@ -88,6 +92,10 @@ Common `reason` values when `speed_status == "not_known"`:
     "not_known_km": 0.0,
     "known_pct_km": 0.0
   },
+  "india_roads_jsonl_scope": "major_and_kerala_with_per_state_jsonl",
+  "state_files": {
+    "IN-KL": "states/IN-KL.geojson"
+  },
   "by_road_type": {
     "NH": { "segments": 0, "total_km": 0.0, "known_km": 0.0, "not_known_km": 0.0 }
   },
@@ -109,6 +117,7 @@ Common `reason` values when `speed_status == "not_known"`:
       "state": "Kerala",
       "state_code": "IN-KL",
       "verified_rules": true,
+      "geojson_file": "states/IN-KL.geojson",
       "segments": 0,
       "total_km": 0.0,
       "known_segments": 0,

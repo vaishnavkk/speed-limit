@@ -82,6 +82,33 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
         .join('')
     : '';
 
+  const bikeTotals = summary.bike_totals;
+  const schoolTotals = summary.school_zone_totals;
+
+  const extraKpisHtml = [
+    bikeTotals
+      ? `<div class="kpi-card">
+           <div class="kpi-label">Bike (2W) Known Limits</div>
+           <div class="kpi-value">${formatNum(bikeTotals.known_segments)}</div>
+           <div class="kpi-sub">${escapeHtml(formatKm(bikeTotals.known_km))}${isFiniteNumber(bikeTotals.known_pct_km) ? ` (${bikeTotals.known_pct_km.toFixed(2)}%)` : ''}</div>
+         </div>
+         <div class="kpi-card">
+           <div class="kpi-label">Bike (2W) Prohibited</div>
+           <div class="kpi-value kpi-prohibited">${formatNum(bikeTotals.prohibited_segments)}</div>
+           <div class="kpi-sub">${escapeHtml(formatKm(bikeTotals.prohibited_km))}</div>
+         </div>`
+      : '',
+    schoolTotals
+      ? `<div class="kpi-card">
+           <div class="kpi-label">School Zones</div>
+           <div class="kpi-value">${formatNum(schoolTotals.zones ?? schoolTotals.points ?? schoolTotals.segments)}</div>
+           <div class="kpi-sub">${isFiniteNumber(schoolTotals.segments) ? `${formatNum(schoolTotals.segments)} road segs` : 'Caution zones'}</div>
+         </div>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('');
+
   return `
     <div class="stats-kpi-grid">
       <div class="kpi-card">
@@ -93,15 +120,16 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
         <div class="kpi-value">${formatKm(t.total_km)}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Known Speed Limits</div>
+        <div class="kpi-label">Car (M1) Known Limits</div>
         <div class="kpi-value">${formatNum(t.known_segments)}</div>
         <div class="kpi-sub">${escapeHtml(formatKm(t.known_km))} (${escapeHtml(knownPctText)})</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Marked "Not known"</div>
+        <div class="kpi-label">Car (M1) "Not known"</div>
         <div class="kpi-value">${formatNum(t.not_known_segments)}</div>
         <div class="kpi-sub">${escapeHtml(formatKm(t.not_known_km))}</div>
       </div>
+      ${extraKpisHtml}
     </div>
 
     ${
@@ -180,6 +208,30 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
   `;
 }
 
+function formatTwoWheelerSummary(entry: StateRuleEntry): string {
+  const limits = entry.twoWheelerLimits;
+  const parts: string[] = [];
+  if (limits && typeof limits === 'object') {
+    for (const [k, v] of Object.entries(limits)) {
+      if (v === null || v === undefined) continue;
+      parts.push(`${k}: ${v}`);
+    }
+  }
+  if (parts.length > 0) return parts.join(', ');
+  if (entry.twoWheelerStatus === 'prohibited') return 'Prohibited on expressways';
+  if (entry.twoWheelerStatus === 'verified' || entry.twoWheelerStatus === 'known') return 'Verified';
+  return 'Not known';
+}
+
+function formatSchoolZoneCell(entry: StateRuleEntry): string {
+  const hasLimit = isFiniteNumber(entry.schoolZoneLimitKmh) && entry.schoolZoneLimitKmh > 0;
+  const limitPart = hasLimit ? `${Math.round(entry.schoolZoneLimitKmh!)} km/h` : 'Follow posted signs';
+  if (entry.schoolZoneNote) {
+    return `${escapeHtml(limitPart)}<br><span class="cell-note">${escapeHtml(entry.schoolZoneNote)}</span>`;
+  }
+  return escapeHtml(limitPart);
+}
+
 function formatLimitsSummary(limits: Record<string, number | null> | undefined): string {
   if (!limits) return 'Not known';
   const entries = Object.entries(limits).filter(([, v]) => v !== null && v !== undefined);
@@ -255,7 +307,17 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
            <strong>${escapeHtml(baseline.jurisdiction ?? baseline.state ?? 'MoRTH National Baseline')}</strong>
            <span class="status-badge is-known">Verified Baseline</span>
          </div>
-         <div class="mono" style="margin: 0.25rem 0;">${escapeHtml(formatLimitsSummary(baseline.limits))}</div>
+         <div class="mono" style="margin: 0.25rem 0;"><strong>Car (M1):</strong> ${escapeHtml(formatLimitsSummary(baseline.limits))}</div>
+         ${
+           baseline.twoWheelerLimits || baseline.twoWheelerStatus
+             ? `<div class="mono" style="margin: 0.25rem 0;"><strong>Bike (2W):</strong> ${escapeHtml(formatTwoWheelerSummary(baseline))}</div>`
+             : ''
+         }
+         ${
+           baseline.schoolZoneLimitKmh != null || baseline.schoolZoneNote
+             ? `<div class="mono" style="margin: 0.25rem 0;"><strong>School Zone:</strong> ${formatSchoolZoneCell(baseline)}</div>`
+             : ''
+         }
          ${formatSourcesCell(baseline)}
        </div>`
     : '';
@@ -263,6 +325,8 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
   const rows = states
     .map((entry) => {
       const limitsText = formatLimitsSummary(entry.limits);
+      const bikeText = formatTwoWheelerSummary(entry);
+      const schoolHtml = formatSchoolZoneCell(entry);
       let corridorNote = '';
       if (Array.isArray(entry.specialCorridors) && entry.specialCorridors.length > 0) {
         corridorNote = ` (+ ${entry.specialCorridors.length} verified corridor rule${entry.specialCorridors.length > 1 ? 's' : ''})`;
@@ -278,6 +342,8 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
           <th scope="row">${escapeHtml(entry.state)}${entry.state_code ? ` <span class="mono">(${escapeHtml(entry.state_code)})</span>` : ''}</th>
           <td>${formatStatusBadge(entry)}</td>
           <td class="mono">${escapeHtml(limitsText + corridorNote)}</td>
+          <td class="mono">${escapeHtml(bikeText)}</td>
+          <td>${schoolHtml}</td>
           <td>${formatSourcesCell(entry)}</td>
         </tr>
       `;
@@ -285,22 +351,24 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
     .join('');
 
   return `
-    <p>LMV / M1 passenger vehicle legal limits sourced strictly from audited <code>.gov.in</code>, <code>.nic.in</code>, and official State/UT Transport Gazette notifications. States without a verified state notification are explicitly marked <strong>Not known</strong>.</p>
+    <p>Car (M1) and Bike (2W) legal speed limits plus School Zone rules sourced strictly from audited <code>.gov.in</code>, <code>.nic.in</code>, and official State/UT Transport Gazette notifications. States without a verified state notification are explicitly marked <strong>Not known</strong>.</p>
     ${summaryBarHtml}
     ${baselineHtml}
     <div class="table-scroll">
       <table class="atlas-table">
-        <caption>Official Indian State &amp; UT Speed-Limit Rules (LMV / M1)</caption>
+        <caption>Official Indian State &amp; UT Speed-Limit Rules (Car M1, Bike 2W &amp; School Zones)</caption>
         <thead>
           <tr>
             <th scope="col">State / UT</th>
             <th scope="col">Verification</th>
-            <th scope="col">Limits (km/h)</th>
+            <th scope="col">Car (M1) Limits (km/h)</th>
+            <th scope="col">Bike (2W) Limits</th>
+            <th scope="col">School Zone</th>
             <th scope="col">Audited Notifications &amp; Gazette Citations</th>
           </tr>
         </thead>
         <tbody>
-          ${rows || '<tr><td colspan="4">No state rule entries available.</td></tr>'}
+          ${rows || '<tr><td colspan="6">No state rule entries available.</td></tr>'}
         </tbody>
       </table>
     </div>
@@ -328,7 +396,11 @@ function renderSchemaPanel(schemaMarkdown: string | null): string {
         </span>
       </li>
       <li class="raw-link-card">
-        <span><strong>Official Rules Index</strong> (All 36 States/UTs M1/LMV gazette catalog)</span>
+        <span><strong>School Zones GeoJSON</strong> (Official school-zone markers &amp; corridors)</span>
+        <a href="./data/school_zones.geojson" target="_blank" rel="noopener">Open JSON</a>
+      </li>
+      <li class="raw-link-card">
+        <span><strong>Official Rules Index</strong> (All 36 States/UTs Car M1, Bike 2W &amp; School Zone catalog)</span>
         <a href="./data/rules_index.json" target="_blank" rel="noopener">Open JSON</a>
       </li>
       <li class="raw-link-card">

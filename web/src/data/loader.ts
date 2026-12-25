@@ -1,15 +1,19 @@
 import type {
+  BikeTotals,
   DatabaseSummary,
   RoadFeature,
   RoadFeatureCollection,
   RoadProperties,
   RoadType,
   RulesIndex,
+  SchoolZoneFeature,
+  SchoolZoneFeatureCollection,
+  SchoolZoneTotals,
   StateRuleEntry,
   StateSummaryRow,
 } from '../types/atlas.ts';
 import { findStateCodeByName } from '../map/states.ts';
-import { toRoadProperties } from '../utils/format.ts';
+import { isFiniteNumber, toRoadProperties } from '../utils/format.ts';
 
 export interface SearchEntry {
   label: string;
@@ -24,6 +28,7 @@ export interface SearchEntry {
 
 export interface LoadedAtlasData {
   indiaMajor: RoadFeatureCollection;
+  schoolZones: SchoolZoneFeatureCollection;
   rulesIndex: RulesIndex | null;
   summary: DatabaseSummary | null;
   uniqueLimits: number[];
@@ -201,6 +206,14 @@ export function normalizeSummary(raw: unknown): DatabaseSummary | null {
       known_pct_km:
         typeof totalsObj.known_pct_km === 'number' ? totalsObj.known_pct_km : undefined,
     },
+    bike_totals:
+      data.bike_totals && typeof data.bike_totals === 'object'
+        ? (data.bike_totals as BikeTotals)
+        : undefined,
+    school_zone_totals:
+      data.school_zone_totals && typeof data.school_zone_totals === 'object'
+        ? (data.school_zone_totals as SchoolZoneTotals)
+        : undefined,
     by_state: byState,
     by_road_type: data.by_road_type as DatabaseSummary['by_road_type'],
     by_rule_basis: data.by_rule_basis as DatabaseSummary['by_rule_basis'],
@@ -268,11 +281,59 @@ function buildFallbackSummary(indiaMajor: RoadFeatureCollection): DatabaseSummar
   };
 }
 
+export function normalizeSchoolZones(rawGeojson: unknown): SchoolZoneFeatureCollection {
+  if (!rawGeojson || typeof rawGeojson !== 'object') {
+    return { type: 'FeatureCollection', features: [] };
+  }
+  const obj = rawGeojson as { features?: unknown[] };
+  if (!Array.isArray(obj.features)) {
+    return { type: 'FeatureCollection', features: [] };
+  }
+
+  const features: SchoolZoneFeature[] = [];
+  for (let i = 0; i < obj.features.length; i++) {
+    const feat = obj.features[i] as {
+      id?: string | number;
+      geometry?: GeoJSON.Geometry | null;
+      properties?: Record<string, unknown>;
+    };
+    if (
+      !feat ||
+      !feat.geometry ||
+      (feat.geometry.type !== 'Point' &&
+        feat.geometry.type !== 'LineString' &&
+        feat.geometry.type !== 'MultiLineString')
+    ) {
+      continue;
+    }
+    const p = feat.properties ?? {};
+    const rawLim = p.school_zone_limit_kmh;
+    const parsedLim = isFiniteNumber(rawLim) && rawLim > 0 ? Math.round(rawLim) : null;
+    features.push({
+      type: 'Feature',
+      id: feat.id ?? i + 1,
+      geometry: feat.geometry,
+      properties: {
+        name: p.name ? String(p.name) : null,
+        state_code: p.state_code ? String(p.state_code) : null,
+        source: p.source ? String(p.source) : null,
+        school_zone_limit_kmh: parsedLim,
+        school_zone_note: p.school_zone_note ? String(p.school_zone_note) : null,
+        school_zone_status: p.school_zone_status ? String(p.school_zone_status) : null,
+      },
+    });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
 export function extractUniqueLimits(features: RoadFeature[]): number[] {
   const limitSet = new Set<number>();
   for (const feat of features) {
     if (feat.properties.speed_limit_kmh !== null) {
       limitSet.add(feat.properties.speed_limit_kmh);
+    }
+    if (feat.properties.bike_limit_kmh !== null) {
+      limitSet.add(feat.properties.bike_limit_kmh);
     }
   }
   return Array.from(limitSet).sort((a, b) => a - b);
@@ -408,24 +469,28 @@ export function createStateDetailLoader(
 }
 
 export async function loadAtlasData(): Promise<LoadedAtlasData> {
-  const [rawIndia, rawRules, rawSummary] = await Promise.all([
+  const [rawIndia, rawSchoolZones, rawRules, rawSummary] = await Promise.all([
     fetchJsonSafe('./data/india_major_roads.geojson'),
+    fetchJsonSafe('./data/school_zones.geojson'),
     fetchJsonSafe('./data/rules_index.json'),
     fetchJsonSafe('./data/summary.json'),
   ]);
 
   const loadedSources: string[] = [];
   if (rawIndia) loadedSources.push('india_major_roads.geojson');
+  if (rawSchoolZones) loadedSources.push('school_zones.geojson');
   if (rawRules) loadedSources.push('rules_index.json');
   if (rawSummary) loadedSources.push('summary.json');
 
   const indiaMajor = normalizeCollection(rawIndia, 'in');
+  const schoolZones = normalizeSchoolZones(rawSchoolZones);
   const rulesIndex = normalizeRulesIndex(rawRules);
   const summary = normalizeSummary(rawSummary) ?? buildFallbackSummary(indiaMajor);
   const searchEntries = buildSearchEntries(indiaMajor.features);
 
   return {
     indiaMajor,
+    schoolZones,
     rulesIndex,
     summary,
     uniqueLimits: extractUniqueLimits(indiaMajor.features),

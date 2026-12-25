@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>India Road Speed Limit Atlas</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23fff' stroke='%23c81e1e' stroke-width='7'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%231e242b'%3E80%3C/text%3E%3C/svg%3E">
-  <meta name="description" content="Classic interactive road-atlas map of verified Indian road speed limits (LMV/M1) and unknown-limit segments.">
+  <meta name="description" content="Classic flat 2D interactive road-atlas map of verified Indian Car (M1) and Bike (2W) road speed limits, school zones, and unknown-limit segments.">
 </head>
 <body>
   <a href="#map-canvas" class="skip-link visually-hidden">Skip to interactive map</a>
@@ -16,14 +16,14 @@
         <span class="brand-sign" aria-hidden="true">80</span>
         <div class="brand-text">
           <h1 class="brand-title">India Speed Limit Atlas</h1>
-          <p class="brand-subtitle">Official LMV (M1) Road Speed Limits &amp; Open Coverage Database</p>
+          <p class="brand-subtitle">Official Car (M1) &amp; Bike (2W) Speed Limits, School Zones &amp; Coverage Database</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <div class="basemap-switch" role="group" aria-label="Map style">
-          <button type="button" class="chip-btn is-active" data-basemap="voyager" aria-pressed="true">Atlas Road</button>
-          <button type="button" class="chip-btn" data-basemap="positron" aria-pressed="false">Minimal Light</button>
+        <div class="vehicle-switch" role="group" aria-label="Vehicle class">
+          <button type="button" class="chip-btn is-active" data-vehicle="car" aria-pressed="true">Car (M1)</button>
+          <button type="button" class="chip-btn" data-vehicle="bike" aria-pressed="false">Bike (2W)</button>
         </div>
         <button type="button" id="open-stats-btn" class="action-btn">
           Database &amp; Rules
@@ -104,8 +104,8 @@
           <h2 id="filter-heading" class="section-heading">Map Filters</h2>
 
           <fieldset class="filter-fieldset">
-            <legend class="field-label">Speed Limit Status</legend>
-            <div class="radio-pills">
+            <legend class="field-label">Speed Limit Status <span id="filter-vehicle-badge" class="inline-vehicle-badge">Car (M1)</span></legend>
+            <div class="radio-pills" id="status-radio-pills">
               <label class="pill-option">
                 <input type="radio" name="speed-status" value="all" checked>
                 <span>All</span>
@@ -117,6 +117,10 @@
               <label class="pill-option">
                 <input type="radio" name="speed-status" value="not_known">
                 <span>Not known</span>
+              </label>
+              <label class="pill-option pill-prohibited" id="prohibited-filter-option" hidden>
+                <input type="radio" name="speed-status" value="prohibited">
+                <span>Prohibited</span>
               </label>
             </div>
           </fieldset>
@@ -142,9 +146,18 @@
               <label class="check-option">
                 <input type="checkbox" name="road-type" value="OTHER" checked>
                 <span class="swatch swatch-other" aria-hidden="true"></span>
-                <span>Other / UT Roads</span>
+                <span>Small / Other / MDR</span>
               </label>
             </div>
+          </fieldset>
+
+          <fieldset class="filter-fieldset">
+            <legend class="field-label">Caution Overlays</legend>
+            <label class="check-option school-toggle-option">
+              <input type="checkbox" id="school-zones-toggle" checked>
+              <span class="swatch swatch-school" aria-hidden="true"></span>
+              <span>School Zones (z9+)</span>
+            </label>
           </fieldset>
         </section>
 
@@ -162,15 +175,26 @@
         </section>
 
         <section class="panel-section legend-section" aria-labelledby="legend-heading">
-          <h2 id="legend-heading" class="section-heading">Atlas Legend</h2>
+          <div class="legend-header">
+            <h2 id="legend-heading" class="section-heading">Atlas Legend</h2>
+            <span id="legend-vehicle-badge" class="inline-vehicle-badge">Car (M1)</span>
+          </div>
           <ul class="legend-list">
             <li class="legend-item">
               <span class="legend-sign legend-sign-known" aria-hidden="true">100</span>
-              <span>Verified speed limit (km/h, LMV/M1)</span>
+              <span id="legend-known-text">Verified speed limit (km/h, Car / M1)</span>
+            </li>
+            <li class="legend-item" id="legend-prohibited-item" hidden>
+              <span class="legend-sign legend-sign-prohibited" aria-hidden="true">NO</span>
+              <span><strong>Prohibited</strong> for two-wheelers (e.g. expressways)</span>
             </li>
             <li class="legend-item">
               <span class="legend-sign legend-sign-unknown" aria-hidden="true">?</span>
               <span><strong>Not known</strong> (missing facts or unverified state order)</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-sign legend-sign-school" aria-hidden="true">S</span>
+              <span><strong>School Zone</strong> caution marker / road highlight (z9+)</span>
             </li>
             <li class="legend-item">
               <span class="legend-line legend-line-expressway" aria-hidden="true"></span>
@@ -182,7 +206,11 @@
             </li>
             <li class="legend-item">
               <span class="legend-line legend-line-sh" aria-hidden="true"></span>
-              <span>State Highway / UT Other (z8+ lazy-loaded)</span>
+              <span>State Highway (z6+ visible)</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-line legend-line-other" aria-hidden="true"></span>
+              <span>Small / Other / MDR roads (z9+ visible)</span>
             </li>
             <li class="legend-item">
               <span class="legend-line legend-line-unknown" aria-hidden="true"></span>

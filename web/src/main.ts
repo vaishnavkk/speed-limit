@@ -2,7 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './styles/atlas.css';
 
 import * as maplibregl from 'maplibre-gl';
-import type { FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import {
   createStateDetailLoader,
@@ -21,14 +21,24 @@ import {
   STATE_VIEWPORTS,
   type LngLatBoundsTuple,
 } from './map/states.ts';
-import type { FilterState, RoadProperties } from './types/atlas.ts';
-import { renderHoverCard, renderInspector } from './ui/inspector.ts';
+import type {
+  FilterState,
+  RoadProperties,
+  SchoolZoneProperties,
+  VehicleClass,
+} from './types/atlas.ts';
+import {
+  renderHoverCard,
+  renderInspector,
+  renderSchoolZoneHoverCard,
+  renderSchoolZoneInspector,
+} from './ui/inspector.ts';
 import { toRoadProperties } from './utils/format.ts';
 
 maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
 
 type RoadClassFilter = 'EXPRESSWAY' | 'NH' | 'SH' | 'OTHER';
-const SPEED_STATUS_FILTERS = new Set<FilterState['speedStatus']>(['all', 'known', 'not_known']);
+const SPEED_STATUS_FILTERS = new Set<FilterState['speedStatus']>(['all', 'known', 'not_known', 'prohibited']);
 const ROAD_CLASS_FILTERS = new Set<RoadClassFilter>(['EXPRESSWAY', 'NH', 'SH', 'OTHER']);
 
 function isSpeedStatusFilter(value: string): value is FilterState['speedStatus'] {
@@ -42,6 +52,7 @@ function isRoadClassFilter(value: string): value is RoadClassFilter {
 interface SelectedRef {
   source: string;
   id: string | number;
+  kind: 'road' | 'school';
 }
 
 const ROAD_LINE_COLORS = [
@@ -54,7 +65,7 @@ const ROAD_LINE_COLORS = [
   'SH',
   '#245c8f',
   '#6d7785',
-] as unknown as maplibregl.ExpressionSpecification;
+] as unknown as ExpressionSpecification;
 
 const MUTED_CORRIDOR_COLORS = [
   'match',
@@ -66,13 +77,55 @@ const MUTED_CORRIDOR_COLORS = [
   'SH',
   '#6a7b8c',
   '#7c8591',
-] as unknown as maplibregl.ExpressionSpecification;
+] as unknown as ExpressionSpecification;
+
+const PROHIBITED_CRIMSON = '#b91c1c';
+
+function statusExprFor(vehicle: VehicleClass): ExpressionSpecification {
+  if (vehicle === 'bike') {
+    return ['coalesce', ['get', 'bike_status'], 'not_known'] as unknown as ExpressionSpecification;
+  }
+  return ['coalesce', ['get', 'speed_status'], 'not_known'] as unknown as ExpressionSpecification;
+}
+
+function limitExprFor(vehicle: VehicleClass): ExpressionSpecification {
+  if (vehicle === 'bike') {
+    return ['get', 'bike_limit_kmh'] as unknown as ExpressionSpecification;
+  }
+  return ['get', 'speed_limit_kmh'] as unknown as ExpressionSpecification;
+}
+
+function lineColorExprFor(vehicle: VehicleClass): ExpressionSpecification {
+  const status = statusExprFor(vehicle);
+  return [
+    'case',
+    ['==', status, 'prohibited'],
+    PROHIBITED_CRIMSON,
+    ['==', status, 'not_known'],
+    MUTED_CORRIDOR_COLORS,
+    ROAD_LINE_COLORS,
+  ] as unknown as ExpressionSpecification;
+}
+
+function shieldIconExprFor(vehicle: VehicleClass): ExpressionSpecification {
+  const status = statusExprFor(vehicle);
+  const limit = limitExprFor(vehicle);
+  return [
+    'case',
+    ['==', status, 'prohibited'],
+    'shield-prohibited',
+    ['==', status, 'known'],
+    ['concat', 'shield-', ['to-string', limit]],
+    'shield-unknown',
+  ] as unknown as ExpressionSpecification;
+}
 
 function buildUserFilter(filters: FilterState): FilterSpecification[] {
   const clauses: FilterSpecification[] = [];
+  const statusExpr = statusExprFor(filters.vehicleClass);
 
   if (filters.speedStatus !== 'all') {
-    clauses.push(['==', ['get', 'speed_status'], filters.speedStatus]);
+    clauses.push(['==', statusExpr, filters.speedStatus] as unknown as FilterSpecification);
   }
 
   const allowedTypes: string[] = [];
@@ -97,33 +150,73 @@ function combineFilters(...parts: (FilterSpecification | null | undefined)[]): F
   return ['all', ...valid] as FilterSpecification;
 }
 
+type ManagedFilterKind = 'none' | 'known' | 'not_known' | 'prohibited' | 'school';
+
 interface LayerSpecMeta {
   layerId: string;
   baseFilter: FilterSpecification;
   excludeLoadedStates: boolean;
+  statusKind: ManagedFilterKind;
 }
 
 interface RoadLayerBuildResult {
   managed: LayerSpecMeta[];
   interactiveLayers: string[];
+  colorLayers: string[];
+  shieldLayers: string[];
+  schoolCasingLayers: string[];
 }
 
 function addAtlasRoadLayers(
   map: MapLibreMap,
   sourceId: string,
-  options: { includeOverview: boolean; excludeLoadedStates: boolean }
+  options: { includeOverview: boolean; excludeLoadedStates: boolean },
+  initialVehicle: VehicleClass
 ): RoadLayerBuildResult {
   const managed: LayerSpecMeta[] = [];
   const interactiveLayers: string[] = [];
-  const detailMinZoom = options.includeOverview ? 3 : 8;
+  const colorLayers: string[] = [];
+  const shieldLayers: string[] = [];
+  const schoolCasingLayers: string[] = [];
+  const detailMinZoom = options.includeOverview ? 3 : 6;
+  const lineColorExpr = lineColorExprFor(initialVehicle);
+  const shieldIconExpr = shieldIconExprFor(initialVehicle);
 
   const registerFilter = (
     layerId: string,
     baseFilter: FilterSpecification,
-    excludeLoadedStates: boolean
+    excludeLoadedStates: boolean,
+    statusKind: ManagedFilterKind = 'none'
   ) => {
-    managed.push({ layerId, baseFilter, excludeLoadedStates });
+    managed.push({ layerId, baseFilter, excludeLoadedStates, statusKind });
   };
+
+  // School-zone amber caution casing under road segments (z9+)
+  const schoolCasingId = `${sourceId}-school-casing`;
+  const schoolFilter: FilterSpecification = ['==', ['get', 'school_zone'], true];
+  map.addLayer({
+    id: schoolCasingId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 9,
+    filter: schoolFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
+    paint: {
+      'line-color': '#f59e0b',
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        9,
+        10,
+        14,
+        18,
+      ],
+      'line-opacity': 0.42,
+    },
+  });
+  registerFilter(schoolCasingId, schoolFilter, options.excludeLoadedStates, 'school');
+  schoolCasingLayers.push(schoolCasingId);
 
   // Highlight / selection underglow
   map.addLayer({
@@ -169,7 +262,7 @@ function addAtlasRoadLayers(
     },
   });
 
-  // 1. Country overview (z3 - z8): Expressways & NH only (india-major)
+  // 1. Country overview (z3 - z6): Expressways & NH only
   if (options.includeOverview) {
     const overviewFilter: FilterSpecification = ['in', ['get', 'road_type'], ['literal', ['EXPRESSWAY', 'NH']]];
     const overviewCasingId = `${sourceId}-overview-casing`;
@@ -180,12 +273,12 @@ function addAtlasRoadLayers(
       type: 'line',
       source: sourceId,
       minzoom: 3,
-      maxzoom: 8,
+      maxzoom: 6,
       filter: overviewFilter,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': '#ffffff',
-        'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.4, 7.5, 4.6],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.4, 6, 4.0],
         'line-opacity': 0.85,
       },
     });
@@ -196,36 +289,90 @@ function addAtlasRoadLayers(
       type: 'line',
       source: sourceId,
       minzoom: 3,
-      maxzoom: 8,
+      maxzoom: 6,
       filter: overviewFilter,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': [
-          'case',
-          ['==', ['get', 'speed_status'], 'not_known'],
-          MUTED_CORRIDOR_COLORS,
-          ROAD_LINE_COLORS,
-        ],
+        'line-color': lineColorExpr,
         'line-width': [
           'interpolate',
           ['linear'],
           ['zoom'],
           4,
           ['match', ['get', 'road_type'], 'EXPRESSWAY', 2.0, 1.35],
-          7.5,
-          ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.6, 2.7],
+          6,
+          ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.0, 2.2],
         ],
       },
     });
     registerFilter(overviewLineId, overviewFilter, false);
     interactiveLayers.push(overviewLineId);
+    colorLayers.push(overviewLineId);
   }
 
-  // 2. Regional view (z8 - z11): Expressway + NH + SH + OTHER
+  // 2. Early SH + Corridor view (z6 - z9): Expressways, NH, and SH cleanly visible from z6+
+  const corridorFilter: FilterSpecification = [
+    'in',
+    ['get', 'road_type'],
+    ['literal', ['EXPRESSWAY', 'NH', 'SH']],
+  ];
+  const corridorCasingId = `${sourceId}-corridor-casing`;
+  const corridorLineId = `${sourceId}-corridor-line`;
+
+  map.addLayer({
+    id: corridorCasingId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 6,
+    maxzoom: 9,
+    filter: corridorFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': '#ffffff',
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        6,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 4.6, 'NH', 3.8, 2.4],
+        8.9,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 6.0, 'NH', 5.0, 3.8],
+      ],
+      'line-opacity': 0.88,
+    },
+  });
+  registerFilter(corridorCasingId, corridorFilter, options.excludeLoadedStates);
+
+  map.addLayer({
+    id: corridorLineId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 6,
+    maxzoom: 9,
+    filter: corridorFilter,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': lineColorExpr,
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        6,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 2.9, 'NH', 2.3, 1.3],
+        8.9,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.8, 'NH', 3.1, 2.2],
+      ],
+    },
+  });
+  registerFilter(corridorLineId, corridorFilter, options.excludeLoadedStates);
+  interactiveLayers.push(corridorLineId);
+  colorLayers.push(corridorLineId);
+
+  // 3. Regional view (z9 - z11): Expressway + NH + SH + Small / Other / MDR
   const regionalFilter: FilterSpecification = [
     'in',
     ['get', 'road_type'],
-    ['literal', ['EXPRESSWAY', 'NH', 'SH', 'OTHER']],
+    ['literal', ['EXPRESSWAY', 'NH', 'SH', 'MDR', 'OTHER', 'UNKNOWN']],
   ];
   const regionalCasingId = `${sourceId}-regional-casing`;
   const regionalLineId = `${sourceId}-regional-line`;
@@ -234,7 +381,7 @@ function addAtlasRoadLayers(
     id: regionalCasingId,
     type: 'line',
     source: sourceId,
-    minzoom: 8,
+    minzoom: 9,
     maxzoom: 11,
     filter: regionalFilter,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -244,10 +391,10 @@ function addAtlasRoadLayers(
         'interpolate',
         ['linear'],
         ['zoom'],
-        8,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.5, 'NH', 4.6, 3.6],
+        9,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 6.2, 'NH', 5.2, 'SH', 4.2, 3.0],
         10.9,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 7.5, 'NH', 6.4, 5.2],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 7.5, 'NH', 6.4, 'SH', 5.2, 4.0],
       ],
       'line-opacity': 0.9,
     },
@@ -258,37 +405,31 @@ function addAtlasRoadLayers(
     id: regionalLineId,
     type: 'line',
     source: sourceId,
-    minzoom: 8,
+    minzoom: 9,
     maxzoom: 11,
     filter: regionalFilter,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': [
-        'case',
-        ['==', ['get', 'speed_status'], 'not_known'],
-        MUTED_CORRIDOR_COLORS,
-        ROAD_LINE_COLORS,
-      ],
+      'line-color': lineColorExpr,
       'line-width': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        8,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.4, 'NH', 2.8, 2.0],
+        9,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 4.0, 'NH', 3.2, 'SH', 2.5, 1.8],
         10.9,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.0, 'NH', 4.2, 3.2],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.0, 'NH', 4.2, 'SH', 3.2, 2.4],
       ],
     },
   });
   registerFilter(regionalLineId, regionalFilter, options.excludeLoadedStates);
   interactiveLayers.push(regionalLineId);
+  colorLayers.push(regionalLineId);
 
-  // 3. Detailed view (z11+): Known solid roads + Not-known muted dashed roads
-  const detailKnownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'known'];
-  const detailUnknownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'not_known'];
-
+  // 4. Detailed view (z11+): Known solid, Prohibited crimson dashed, Not-known muted dashed
   const detailCasingId = `${sourceId}-detail-casing`;
   const detailKnownId = `${sourceId}-detail-known`;
+  const detailProhibitedId = `${sourceId}-detail-prohibited`;
   const detailUnknownId = `${sourceId}-detail-unknown`;
 
   map.addLayer({
@@ -318,7 +459,7 @@ function addAtlasRoadLayers(
     type: 'line',
     source: sourceId,
     minzoom: 11,
-    filter: detailKnownFilter,
+    filter: ['==', statusExprFor(initialVehicle), 'known'] as unknown as FilterSpecification,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
       'line-color': ROAD_LINE_COLORS,
@@ -333,15 +474,40 @@ function addAtlasRoadLayers(
       ],
     },
   });
-  registerFilter(detailKnownId, detailKnownFilter, options.excludeLoadedStates);
+  registerFilter(detailKnownId, ['all'], options.excludeLoadedStates, 'known');
   interactiveLayers.push(detailKnownId);
+
+  map.addLayer({
+    id: detailProhibitedId,
+    type: 'line',
+    source: sourceId,
+    minzoom: 11,
+    filter: ['==', statusExprFor(initialVehicle), 'prohibited'] as unknown as FilterSpecification,
+    layout: { 'line-cap': 'butt', 'line-join': 'round' },
+    paint: {
+      'line-color': PROHIBITED_CRIMSON,
+      'line-dasharray': [3.0, 1.6],
+      'line-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        11,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.6, 'NH', 4.6, 3.6],
+        15,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 8.8, 'NH', 7.4, 5.6],
+      ],
+      'line-opacity': 0.96,
+    },
+  });
+  registerFilter(detailProhibitedId, ['all'], options.excludeLoadedStates, 'prohibited');
+  interactiveLayers.push(detailProhibitedId);
 
   map.addLayer({
     id: detailUnknownId,
     type: 'line',
     source: sourceId,
     minzoom: 11,
-    filter: detailUnknownFilter,
+    filter: ['==', statusExprFor(initialVehicle), 'not_known'] as unknown as FilterSpecification,
     layout: { 'line-cap': 'butt', 'line-join': 'round' },
     paint: {
       'line-color': '#7c8591',
@@ -358,10 +524,10 @@ function addAtlasRoadLayers(
       'line-opacity': 0.9,
     },
   });
-  registerFilter(detailUnknownId, detailUnknownFilter, options.excludeLoadedStates);
+  registerFilter(detailUnknownId, ['all'], options.excludeLoadedStates, 'not_known');
   interactiveLayers.push(detailUnknownId);
 
-  // Road ref text labels (z7.5+, optional so speed shields keep priority)
+  // Road ref text labels (z7.5+)
   const refLabelFilter: FilterSpecification = ['has', 'ref'];
   const refLabelId = `${sourceId}-ref-labels`;
   map.addLayer({
@@ -388,18 +554,12 @@ function addAtlasRoadLayers(
   });
   registerFilter(refLabelId, refLabelFilter, options.excludeLoadedStates);
 
-  // 4. Speed Limit Shield Symbols (strictly decluttered per zoom tier)
-  const shieldIconExpr = [
-    'concat',
-    'shield-',
-    ['to-string', ['get', 'speed_limit_kmh']],
-  ] as unknown as maplibregl.ExpressionSpecification;
-
+  // 5. Speed Limit Shield Symbols (strictly decluttered per zoom tier)
   if (options.includeOverview) {
     const shieldOverviewFilter: FilterSpecification = [
-      'all',
-      ['in', ['get', 'road_type'], ['literal', ['EXPRESSWAY', 'NH']]],
-      ['==', ['get', 'speed_status'], 'known'],
+      'in',
+      ['get', 'road_type'],
+      ['literal', ['EXPRESSWAY', 'NH']],
     ];
     const shieldOverviewId = `${sourceId}-shields-overview`;
     map.addLayer({
@@ -407,13 +567,16 @@ function addAtlasRoadLayers(
       type: 'symbol',
       source: sourceId,
       minzoom: 4,
-      maxzoom: 8,
-      filter: shieldOverviewFilter,
+      maxzoom: 6,
+      filter: combineFilters(
+        shieldOverviewFilter,
+        ['in', statusExprFor(initialVehicle), ['literal', ['known', 'prohibited']]] as unknown as FilterSpecification
+      ),
       layout: {
         'symbol-placement': 'line',
         'symbol-spacing': 380,
         'icon-image': shieldIconExpr,
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.54, 7.5, 0.72],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.54, 6, 0.66],
         'icon-padding': 22,
         'icon-allow-overlap': false,
         'icon-ignore-placement': false,
@@ -421,44 +584,45 @@ function addAtlasRoadLayers(
         'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 2],
       },
     });
-    registerFilter(shieldOverviewId, shieldOverviewFilter, false);
+    registerFilter(shieldOverviewId, shieldOverviewFilter, false, 'known');
+    shieldLayers.push(shieldOverviewId);
   }
 
   const shieldRegionalFilter: FilterSpecification = [
-    'all',
-    ['in', ['get', 'road_type'], ['literal', ['EXPRESSWAY', 'NH', 'SH', 'OTHER']]],
-    ['==', ['get', 'speed_status'], 'known'],
+    'in',
+    ['get', 'road_type'],
+    ['literal', ['EXPRESSWAY', 'NH', 'SH', 'MDR', 'OTHER', 'UNKNOWN']],
   ];
   const shieldRegionalId = `${sourceId}-shields-regional`;
   map.addLayer({
     id: shieldRegionalId,
     type: 'symbol',
     source: sourceId,
-    minzoom: 8,
+    minzoom: 6.5,
     maxzoom: 11,
     filter: shieldRegionalFilter,
     layout: {
       'symbol-placement': 'line',
-      'symbol-spacing': 220,
+      'symbol-spacing': 240,
       'icon-image': shieldIconExpr,
-      'icon-size': 0.78,
-      'icon-padding': 12,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 6.5, 0.66, 10.5, 0.78],
+      'icon-padding': 14,
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
       'icon-rotation-alignment': 'viewport',
-      'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 3],
+      'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 'SH', 3, 4],
     },
   });
-  registerFilter(shieldRegionalId, shieldRegionalFilter, options.excludeLoadedStates);
+  registerFilter(shieldRegionalId, shieldRegionalFilter, options.excludeLoadedStates, 'known');
+  shieldLayers.push(shieldRegionalId);
 
-  const shieldDetailKnownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'known'];
   const shieldDetailKnownId = `${sourceId}-shields-detail-known`;
   map.addLayer({
     id: shieldDetailKnownId,
     type: 'symbol',
     source: sourceId,
     minzoom: 11,
-    filter: shieldDetailKnownFilter,
+    filter: ['==', statusExprFor(initialVehicle), 'known'] as unknown as FilterSpecification,
     layout: {
       'symbol-placement': 'line',
       'symbol-spacing': 140,
@@ -471,16 +635,37 @@ function addAtlasRoadLayers(
       'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 'SH', 3, 4],
     },
   });
-  registerFilter(shieldDetailKnownId, shieldDetailKnownFilter, options.excludeLoadedStates);
+  registerFilter(shieldDetailKnownId, ['all'], options.excludeLoadedStates, 'known');
+  shieldLayers.push(shieldDetailKnownId);
 
-  const shieldDetailUnknownFilter: FilterSpecification = ['==', ['get', 'speed_status'], 'not_known'];
+  const shieldDetailProhibitedId = `${sourceId}-shields-detail-prohibited`;
+  map.addLayer({
+    id: shieldDetailProhibitedId,
+    type: 'symbol',
+    source: sourceId,
+    minzoom: 11,
+    filter: ['==', statusExprFor(initialVehicle), 'prohibited'] as unknown as FilterSpecification,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 150,
+      'icon-image': 'shield-prohibited',
+      'icon-size': 0.86,
+      'icon-padding': 8,
+      'icon-allow-overlap': false,
+      'icon-ignore-placement': false,
+      'icon-rotation-alignment': 'viewport',
+      'symbol-sort-key': 0,
+    },
+  });
+  registerFilter(shieldDetailProhibitedId, ['all'], options.excludeLoadedStates, 'prohibited');
+
   const shieldDetailUnknownId = `${sourceId}-shields-detail-unknown`;
   map.addLayer({
     id: shieldDetailUnknownId,
     type: 'symbol',
     source: sourceId,
     minzoom: 11,
-    filter: shieldDetailUnknownFilter,
+    filter: ['==', statusExprFor(initialVehicle), 'not_known'] as unknown as FilterSpecification,
     layout: {
       'symbol-placement': 'line',
       'symbol-spacing': 190,
@@ -493,9 +678,9 @@ function addAtlasRoadLayers(
       'symbol-sort-key': 10,
     },
   });
-  registerFilter(shieldDetailUnknownId, shieldDetailUnknownFilter, options.excludeLoadedStates);
+  registerFilter(shieldDetailUnknownId, ['all'], options.excludeLoadedStates, 'not_known');
 
-  return { managed, interactiveLayers };
+  return { managed, interactiveLayers, colorLayers, shieldLayers, schoolCasingLayers };
 }
 
 function updateZoomTierHud(zoom: number, zoomValueEl: HTMLElement | null, zoomDescEl: HTMLElement | null): void {
@@ -503,14 +688,40 @@ function updateZoomTierHud(zoom: number, zoomValueEl: HTMLElement | null, zoomDe
     zoomValueEl.textContent = `z${zoom.toFixed(1)}`;
   }
   if (zoomDescEl) {
-    if (zoom < 8) {
-      zoomDescEl.textContent = 'Country view: Expressways & major NH';
+    if (zoom < 6) {
+      zoomDescEl.textContent = 'Country view: Expressways & NH';
+    } else if (zoom < 9) {
+      zoomDescEl.textContent = 'Corridor view: Expressways, NH & SH';
     } else if (zoom < 11) {
-      zoomDescEl.textContent = 'Corridor view: Expressways, NH, SH & Other';
+      zoomDescEl.textContent = 'Regional view: Small/Other/MDR & School Zones';
     } else {
-      zoomDescEl.textContent = 'Local detail: All roads incl. Not known';
+      zoomDescEl.textContent = 'Local detail: All roads, limits & School Zones';
     }
   }
+}
+
+function updateVehicleUiLabels(vehicle: VehicleClass): void {
+  const isBike = vehicle === 'bike';
+  const badgeText = isBike ? 'Bike (2W)' : 'Car (M1)';
+
+  const filterBadge = document.getElementById('filter-vehicle-badge');
+  if (filterBadge) filterBadge.textContent = badgeText;
+
+  const legendBadge = document.getElementById('legend-vehicle-badge');
+  if (legendBadge) legendBadge.textContent = badgeText;
+
+  const legendKnown = document.getElementById('legend-known-text');
+  if (legendKnown) {
+    legendKnown.textContent = isBike
+      ? 'Verified speed limit (km/h, Bike / 2W)'
+      : 'Verified speed limit (km/h, Car / M1)';
+  }
+
+  const legendProhibited = document.getElementById('legend-prohibited-item');
+  if (legendProhibited) legendProhibited.hidden = !isBike;
+
+  const prohibitedFilter = document.getElementById('prohibited-filter-option');
+  if (prohibitedFilter) prohibitedFilter.hidden = !isBike;
 }
 
 async function bootstrap(): Promise<void> {
@@ -530,6 +741,7 @@ async function bootstrap(): Promise<void> {
   const roadSearchInput = document.getElementById('road-search') as HTMLInputElement | null;
   const roadSuggestions = document.getElementById('road-suggestions') as HTMLDataListElement | null;
   const searchFeedback = document.getElementById('search-feedback');
+  const schoolZonesToggle = document.getElementById('school-zones-toggle') as HTMLInputElement | null;
 
   const map = new maplibregl.Map({
     container: mapContainer,
@@ -576,30 +788,6 @@ async function bootstrap(): Promise<void> {
     updateZoomTierHud(map.getZoom(), zoomValueEl, zoomDescEl);
   });
 
-  // Basemap switcher (zero style reload; toggles raster layer paint cleanly)
-  const basemapBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-basemap]'));
-  for (const btn of basemapBtns) {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.basemap;
-      for (const b of basemapBtns) {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      }
-      if (map.isStyleLoaded() && map.getLayer('basemap-osm')) {
-        if (target === 'positron') {
-          map.setPaintProperty('basemap-osm', 'raster-opacity', 0.45);
-          map.setPaintProperty('basemap-osm', 'raster-saturation', -0.85);
-          map.setPaintProperty('basemap-osm', 'raster-brightness-min', 0.28);
-        } else {
-          map.setPaintProperty('basemap-osm', 'raster-opacity', 0.78);
-          map.setPaintProperty('basemap-osm', 'raster-saturation', -0.35);
-          map.setPaintProperty('basemap-osm', 'raster-brightness-min', 0.12);
-        }
-      }
-    });
-  }
-
   const dataPromise = loadAtlasData();
   const stateDetailLoader = createStateDetailLoader();
 
@@ -632,21 +820,75 @@ async function bootstrap(): Promise<void> {
     ensureSpeedShield(map, lim);
   }
 
+  // Filters state
+  const filterState: FilterState = {
+    vehicleClass: 'car',
+    speedStatus: 'all',
+    roadTypes: new Set(['EXPRESSWAY', 'NH', 'SH', 'OTHER']),
+    showSchoolZones: true,
+  };
+  updateVehicleUiLabels(filterState.vehicleClass);
+
   map.addSource('india-major', {
     type: 'geojson',
     data: atlasData.indiaMajor,
     tolerance: 0.4,
   });
 
-  const majorBuild = addAtlasRoadLayers(map, 'india-major', {
-    includeOverview: true,
-    excludeLoadedStates: true,
-  });
+  const majorBuild = addAtlasRoadLayers(
+    map,
+    'india-major',
+    { includeOverview: true, excludeLoadedStates: true },
+    filterState.vehicleClass
+  );
 
   const managedLayers: LayerSpecMeta[] = [...majorBuild.managed];
   const interactiveLayers: string[] = [...majorBuild.interactiveLayers];
+  const colorLayers: string[] = [...majorBuild.colorLayers];
+  const shieldLayers: string[] = [...majorBuild.shieldLayers];
+  const schoolCasingLayers: string[] = [...majorBuild.schoolCasingLayers];
   const mountedStates = new Set<string>();
   const excludedMajorStateCodes: string[] = [];
+
+  // Optional School Zones GeoJSON overlay (z9+)
+  const schoolOverlayLayers: string[] = [];
+  if (atlasData.schoolZones.features.length > 0) {
+    map.addSource('school-zones', {
+      type: 'geojson',
+      data: atlasData.schoolZones,
+    });
+
+    map.addLayer({
+      id: 'school-zones-lines',
+      type: 'line',
+      source: 'school-zones',
+      minzoom: 9,
+      filter: ['in', ['geometry-type'], ['literal', ['LineString', 'MultiLineString']]],
+      layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
+      paint: {
+        'line-color': '#d97706',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 9, 5, 14, 9],
+        'line-opacity': 0.72,
+      },
+    });
+    schoolOverlayLayers.push('school-zones-lines');
+
+    map.addLayer({
+      id: 'school-zones-points',
+      type: 'symbol',
+      source: 'school-zones',
+      minzoom: 9,
+      filter: ['==', ['geometry-type'], 'Point'],
+      layout: {
+        'icon-image': 'school-zone-badge',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.72, 13, 0.92],
+        'icon-allow-overlap': false,
+        'icon-padding': 4,
+        visibility: 'visible',
+      },
+    });
+    schoolOverlayLayers.push('school-zones-points');
+  }
 
   if (loadingBar) {
     if (atlasData.indiaMajor.features.length === 0) {
@@ -688,26 +930,106 @@ async function bootstrap(): Promise<void> {
     roadSuggestions.appendChild(frag);
   }
 
-  // Filters
-  const filterState: FilterState = {
-    speedStatus: 'all',
-    roadTypes: new Set(['EXPRESSWAY', 'NH', 'SH', 'OTHER']),
-  };
-
   const applyFilters = () => {
     const userClauses = buildUserFilter(filterState);
+    const statusExpr = statusExprFor(filterState.vehicleClass);
     const excludeClause: FilterSpecification | null =
       excludedMajorStateCodes.length > 0
         ? ['!', ['in', ['get', 'state_code'], ['literal', excludedMajorStateCodes]]]
         : null;
 
-    for (const { layerId, baseFilter, excludeLoadedStates } of managedLayers) {
+    for (const { layerId, baseFilter, excludeLoadedStates, statusKind } of managedLayers) {
+      let statusClause: FilterSpecification | null = null;
+      if (statusKind === 'known') {
+        statusClause =
+          layerId.includes('-shields-detail-known')
+            ? (['==', statusExpr, 'known'] as unknown as FilterSpecification)
+            : (['in', statusExpr, ['literal', ['known', 'prohibited']]] as unknown as FilterSpecification);
+      } else if (statusKind === 'not_known') {
+        statusClause = ['==', statusExpr, 'not_known'] as unknown as FilterSpecification;
+      } else if (statusKind === 'prohibited') {
+        statusClause = ['==', statusExpr, 'prohibited'] as unknown as FilterSpecification;
+      }
+
       map.setFilter(
         layerId,
-        combineFilters(baseFilter, ...userClauses, excludeLoadedStates ? excludeClause : null)
+        combineFilters(baseFilter, statusClause, ...userClauses, excludeLoadedStates ? excludeClause : null)
       );
     }
+
+    // Update dynamic vehicle paint & shield icon expressions
+    const lineColorExpr = lineColorExprFor(filterState.vehicleClass);
+    for (const layerId of colorLayers) {
+      if (map.getLayer(layerId)) {
+        map.setPaintProperty(layerId, 'line-color', lineColorExpr);
+      }
+    }
+    const shieldIconExpr = shieldIconExprFor(filterState.vehicleClass);
+    for (const layerId of shieldLayers) {
+      if (map.getLayer(layerId)) {
+        map.setLayoutProperty(layerId, 'icon-image', shieldIconExpr);
+      }
+    }
+
+    // Toggle School Zone layers visibility
+    const schoolVis = filterState.showSchoolZones ? 'visible' : 'none';
+    for (const layerId of [...schoolCasingLayers, ...schoolOverlayLayers]) {
+      if (map.getLayer(layerId)) {
+        map.setLayoutProperty(layerId, 'visibility', schoolVis);
+      }
+    }
   };
+
+  // Track last selected/hovered road props so toggling Car <-> Bike refreshes UI live
+  let hovered: SelectedRef | null = null;
+  let selected: SelectedRef | null = null;
+  let lastSelectedProps: RoadProperties | null = null;
+  let lastSelectedSchool: SchoolZoneProperties | null = null;
+
+  const refreshInspector = () => {
+    if (!inspectorBodyEl || !clearSelectionBtn) return;
+    if (lastSelectedSchool) {
+      renderSchoolZoneInspector(inspectorBodyEl, clearSelectionBtn, lastSelectedSchool);
+      return;
+    }
+    const stateRule = lastSelectedProps
+      ? findStateRuleForSegment(atlasData.rulesIndex, lastSelectedProps.state, lastSelectedProps.state_code)
+      : null;
+    renderInspector(
+      inspectorBodyEl,
+      clearSelectionBtn,
+      lastSelectedProps,
+      stateRule,
+      atlasData.rulesIndex?.nationalBaseline ?? null,
+      filterState.vehicleClass
+    );
+  };
+
+  // Vehicle segmented toggle (Car M1 | Bike 2W)
+  const vehicleBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-vehicle]'));
+  for (const btn of vehicleBtns) {
+    btn.addEventListener('click', () => {
+      const nextVehicle: VehicleClass = btn.dataset.vehicle === 'bike' ? 'bike' : 'car';
+      if (filterState.vehicleClass === nextVehicle) return;
+      filterState.vehicleClass = nextVehicle;
+
+      for (const b of vehicleBtns) {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      }
+
+      if (nextVehicle === 'car' && filterState.speedStatus === 'prohibited') {
+        filterState.speedStatus = 'all';
+        const allRadio = document.querySelector<HTMLInputElement>('input[name="speed-status"][value="all"]');
+        if (allRadio) allRadio.checked = true;
+      }
+
+      updateVehicleUiLabels(nextVehicle);
+      applyFilters();
+      refreshInspector();
+    });
+  }
 
   for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="speed-status"]')) {
     radio.addEventListener('change', () => {
@@ -723,6 +1045,13 @@ async function bootstrap(): Promise<void> {
       if (!isRoadClassFilter(checkbox.value)) return;
       if (checkbox.checked) filterState.roadTypes.add(checkbox.value);
       else filterState.roadTypes.delete(checkbox.value);
+      applyFilters();
+    });
+  }
+
+  if (schoolZonesToggle) {
+    schoolZonesToggle.addEventListener('change', () => {
+      filterState.showSchoolZones = schoolZonesToggle.checked;
       applyFilters();
     });
   }
@@ -755,19 +1084,24 @@ async function bootstrap(): Promise<void> {
           tolerance: 0.35,
         });
 
-        const built = addAtlasRoadLayers(map, sourceId, {
-          includeOverview: false,
-          excludeLoadedStates: false,
-        });
+        const built = addAtlasRoadLayers(
+          map,
+          sourceId,
+          { includeOverview: false, excludeLoadedStates: false },
+          filterState.vehicleClass
+        );
         managedLayers.push(...built.managed);
         interactiveLayers.unshift(...built.interactiveLayers);
+        colorLayers.push(...built.colorLayers);
+        shieldLayers.push(...built.shieldLayers);
+        schoolCasingLayers.push(...built.schoolCasingLayers);
       }
 
       mountedStates.add(stateCode);
       appendSuggestions(loaded.searchEntries);
       applyFilters();
 
-      // Defer hiding india-major z8+ segments for this state until its tiles are ready
+      // Defer hiding india-major z6+ segments for this state until its tiles are ready
       const excludeFromMajor = () => {
         if (!excludedMajorStateCodes.includes(stateCode)) {
           excludedMajorStateCodes.push(stateCode);
@@ -800,55 +1134,57 @@ async function bootstrap(): Promise<void> {
     }
   };
 
-  // Delegated hover & click inspection across india-major + all mounted state sources
-  let hovered: SelectedRef | null = null;
-  let selected: SelectedRef | null = null;
-
-  const setHovered = (next: SelectedRef | null, props: RoadProperties | null) => {
-    if (hovered && (hovered.source !== next?.source || hovered.id !== next?.id)) {
+  // Delegated hover & click inspection across school zones, india-major, and mounted state sources
+  const setHovered = (next: SelectedRef | null, props: RoadProperties | null, schoolProps: SchoolZoneProperties | null = null) => {
+    if (hovered && hovered.kind === 'road' && (hovered.source !== next?.source || hovered.id !== next?.id)) {
       if (map.getSource(hovered.source)) {
         map.setFeatureState({ source: hovered.source, id: hovered.id }, { hover: false });
       }
     }
     hovered = next;
-    if (hovered && map.getSource(hovered.source)) {
+    if (hovered && hovered.kind === 'road' && map.getSource(hovered.source)) {
       map.setFeatureState({ source: hovered.source, id: hovered.id }, { hover: true });
+      map.getCanvas().style.cursor = 'pointer';
+    } else if (hovered && hovered.kind === 'school') {
       map.getCanvas().style.cursor = 'pointer';
     } else {
       map.getCanvas().style.cursor = '';
     }
     if (hoverCardEl) {
-      renderHoverCard(hoverCardEl, props);
+      if (schoolProps) {
+        renderSchoolZoneHoverCard(hoverCardEl, schoolProps);
+      } else {
+        renderHoverCard(hoverCardEl, props, filterState.vehicleClass);
+      }
     }
   };
 
-  const setSelected = (next: SelectedRef | null, props: RoadProperties | null) => {
-    if (selected && map.getSource(selected.source)) {
+  const setSelected = (next: SelectedRef | null, props: RoadProperties | null, schoolProps: SchoolZoneProperties | null = null) => {
+    if (selected && selected.kind === 'road' && map.getSource(selected.source)) {
       map.setFeatureState({ source: selected.source, id: selected.id }, { selected: false });
     }
     selected = next;
-    if (selected && map.getSource(selected.source)) {
+    lastSelectedProps = props;
+    lastSelectedSchool = schoolProps;
+    if (selected && selected.kind === 'road' && map.getSource(selected.source)) {
       map.setFeatureState({ source: selected.source, id: selected.id }, { selected: true });
     }
-    if (inspectorBodyEl && clearSelectionBtn) {
-      const stateRule = props
-        ? findStateRuleForSegment(atlasData.rulesIndex, props.state, props.state_code)
-        : null;
-      renderInspector(
-        inspectorBodyEl,
-        clearSelectionBtn,
-        props,
-        stateRule,
-        atlasData.rulesIndex?.nationalBaseline ?? null
-      );
-    }
+    refreshInspector();
   };
 
   if (clearSelectionBtn) {
     clearSelectionBtn.addEventListener('click', () => {
-      setSelected(null, null);
+      setSelected(null, null, null);
     });
   }
+
+  const queryTopSchoolZone = (point: maplibregl.Point) => {
+    if (!filterState.showSchoolZones) return null;
+    const activeSchoolLayers = schoolOverlayLayers.filter((id) => Boolean(map.getLayer(id)));
+    if (activeSchoolLayers.length === 0) return null;
+    const features = map.queryRenderedFeatures(point, { layers: activeSchoolLayers });
+    return features[0] ?? null;
+  };
 
   const queryTopRoadFeature = (point: maplibregl.Point) => {
     const activeLayers = interactiveLayers.filter((id) => Boolean(map.getLayer(id)));
@@ -857,34 +1193,66 @@ async function bootstrap(): Promise<void> {
     return features.find((f) => f.id !== undefined) ?? null;
   };
 
+  const toSchoolProps = (raw: Record<string, unknown>): SchoolZoneProperties => ({
+    name: raw.name ? String(raw.name) : null,
+    state_code: raw.state_code ? String(raw.state_code) : null,
+    source: raw.source ? String(raw.source) : null,
+    school_zone_limit_kmh:
+      typeof raw.school_zone_limit_kmh === 'number' && Number.isFinite(raw.school_zone_limit_kmh)
+        ? Math.round(raw.school_zone_limit_kmh)
+        : null,
+    school_zone_note: raw.school_zone_note ? String(raw.school_zone_note) : null,
+    school_zone_status: raw.school_zone_status ? String(raw.school_zone_status) : null,
+  });
+
   map.on('mousemove', (e) => {
+    const schoolFeat = queryTopSchoolZone(e.point);
+    if (schoolFeat) {
+      setHovered(
+        { source: 'school-zones', id: schoolFeat.id ?? 'school', kind: 'school' },
+        null,
+        toSchoolProps((schoolFeat.properties ?? {}) as Record<string, unknown>)
+      );
+      return;
+    }
     const feat = queryTopRoadFeature(e.point);
     if (!feat || feat.id === undefined) {
-      setHovered(null, null);
+      setHovered(null, null, null);
       return;
     }
     setHovered(
-      { source: feat.source, id: feat.id },
-      toRoadProperties((feat.properties ?? {}) as Record<string, unknown>, String(feat.id))
+      { source: feat.source, id: feat.id, kind: 'road' },
+      toRoadProperties((feat.properties ?? {}) as Record<string, unknown>, String(feat.id)),
+      null
     );
   });
 
   map.getCanvas().addEventListener('mouseleave', () => {
-    setHovered(null, null);
+    setHovered(null, null, null);
   });
 
   map.on('click', (e) => {
+    const schoolFeat = queryTopSchoolZone(e.point);
+    if (schoolFeat) {
+      setSelected(
+        { source: 'school-zones', id: schoolFeat.id ?? 'school', kind: 'school' },
+        null,
+        toSchoolProps((schoolFeat.properties ?? {}) as Record<string, unknown>)
+      );
+      return;
+    }
     const feat = queryTopRoadFeature(e.point);
     if (!feat || feat.id === undefined) return;
     setSelected(
-      { source: feat.source, id: feat.id },
-      toRoadProperties((feat.properties ?? {}) as Record<string, unknown>, String(feat.id))
+      { source: feat.source, id: feat.id, kind: 'road' },
+      toRoadProperties((feat.properties ?? {}) as Record<string, unknown>, String(feat.id)),
+      null
     );
   });
 
-  // Auto lazy-load states intersecting viewport when zoomed in to z8+
+  // Auto lazy-load states intersecting viewport when zoomed in to z6+
   const loadVisibleStatesIfZoomed = () => {
-    if (map.getZoom() < 8) return;
+    if (map.getZoom() < 6) return;
     const b = map.getBounds();
     const viewportBounds: LngLatBoundsTuple = [
       [b.getWest(), b.getSouth()],
@@ -985,7 +1353,7 @@ async function bootstrap(): Promise<void> {
         jumpToViewport(match.center, match.zoom);
         if (searchFeedback) searchFeedback.textContent = `Centered on ${match.label}`;
       } else if (searchFeedback) {
-        searchFeedback.textContent = `No loaded corridor matched "${rawQuery}". Try selecting a state first to search local SH/UT roads.`;
+        searchFeedback.textContent = `No loaded corridor matched "${rawQuery}". Try selecting a state first to search local SH/Small roads.`;
       }
     });
   }

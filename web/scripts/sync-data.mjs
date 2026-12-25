@@ -39,6 +39,11 @@ const mappings = [
     label: 'Database summary JSON',
   },
   {
+    src: path.join(customRoadsDir, 'school_zones.geojson'),
+    dest: path.join(targetDir, 'school_zones.geojson'),
+    label: 'School zones GeoJSON',
+  },
+  {
     src: path.join(customDbDir, 'SCHEMA.md'),
     dest: path.join(targetDir, 'SCHEMA.md'),
     label: 'Database schema markdown',

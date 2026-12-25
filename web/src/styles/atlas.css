@@ -20,6 +20,11 @@
   /* Speed sign & status tokens */
   --sign-red: #c81e1e;
   --sign-bg: #ffffff;
+  --prohibited-red: #b91c1c;
+  --prohibited-bg: #fef2f2;
+  --school-amber: #d97706;
+  --school-bg: #fef3c7;
+  --school-text: #78350f;
   --unknown-bg: #f4efe4;
   --unknown-border: #b45309;
   --unknown-text: #78350f;
@@ -156,13 +161,38 @@ body {
   gap: 0.5rem;
 }
 
-.basemap-switch {
+.vehicle-switch {
   display: inline-flex;
   border: 1px solid var(--atlas-border-strong);
   border-radius: var(--radius-sm);
   background-color: var(--atlas-paper);
   padding: 2px;
   gap: 2px;
+}
+
+.inline-vehicle-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  background-color: var(--atlas-accent-soft);
+  color: #10328a;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  margin-inline-start: 0.25rem;
+}
+
+.legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 0.625rem;
+}
+
+.legend-header .section-heading {
+  margin: 0;
 }
 
 .chip-btn,
@@ -302,9 +332,19 @@ body {
 
 .radio-pills {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
   gap: 0.375rem;
   margin-block-start: 0.375rem;
+}
+
+.pill-option[hidden] {
+  display: none;
+}
+
+.pill-prohibited:has(input:checked) {
+  background-color: var(--prohibited-bg);
+  border-color: var(--prohibited-red);
+  color: #7f1d1d;
 }
 
 .pill-option {
@@ -366,6 +406,19 @@ body {
 .swatch-nh { background-color: var(--road-nh); }
 .swatch-sh { background-color: var(--road-sh); }
 .swatch-other { background-color: var(--road-other); }
+.swatch-school {
+  background-color: var(--school-bg);
+  border: 2px solid var(--school-amber);
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+.school-toggle-option {
+  margin-block-start: 0.375rem;
+  font-weight: 600;
+}
 
 /* Inspector Section */
 .inspector-section {
@@ -472,6 +525,121 @@ body {
   color: var(--unknown-text);
   font-weight: 800;
   font-size: 1.375rem;
+}
+
+.speed-sign-prohibited {
+  display: grid;
+  place-items: center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 6px solid var(--prohibited-red);
+  background-color: var(--prohibited-bg);
+  color: #7f1d1d;
+  text-align: center;
+  line-height: 1;
+}
+
+.speed-sign-prohibited .sign-num {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.speed-sign-prohibited .sign-unit {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  margin-block-start: 0.05rem;
+}
+
+.status-badge.is-prohibited {
+  background-color: var(--prohibited-bg);
+  border-color: var(--prohibited-red);
+  color: #7f1d1d;
+}
+
+.vehicle-compare-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.compare-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5625rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--atlas-border);
+  background-color: var(--atlas-paper);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--atlas-ink-muted);
+}
+
+.compare-pill.is-primary {
+  border-color: var(--atlas-accent);
+  background-color: var(--atlas-accent-soft);
+  color: #10328a;
+}
+
+.compare-pill.is-prohibited {
+  border-color: var(--prohibited-red);
+  background-color: var(--prohibited-bg);
+  color: #7f1d1d;
+}
+
+.school-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5625rem 0.75rem;
+  border-radius: var(--radius-md);
+  background-color: var(--school-bg);
+  border: 1.5px solid var(--school-amber);
+  color: var(--school-text);
+  font-size: 0.8125rem;
+}
+
+.school-banner.is-compact {
+  padding: 0.375rem 0.5rem;
+  font-size: 0.75rem;
+  gap: 0.5rem;
+}
+
+.school-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background-color: #fde68a;
+  border: 2px solid var(--school-amber);
+  color: #78350f;
+  font-weight: 800;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.school-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+}
+
+.reason-box.is-prohibited {
+  background-color: var(--prohibited-bg);
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.kpi-prohibited {
+  color: var(--prohibited-red);
+}
+
+.cell-note {
+  font-size: 0.72rem;
+  color: var(--atlas-ink-muted);
 }
 
 .hero-meta {
@@ -661,10 +829,23 @@ body {
   color: var(--atlas-ink);
 }
 
+.legend-sign-prohibited {
+  border: 2.5px solid var(--prohibited-red);
+  background-color: var(--prohibited-bg);
+  color: #7f1d1d;
+}
+
 .legend-sign-unknown {
   border: 2px dashed var(--unknown-border);
   background-color: var(--unknown-bg);
   color: var(--unknown-text);
+}
+
+.legend-sign-school {
+  border: 2px solid var(--school-amber);
+  background-color: var(--school-bg);
+  color: var(--school-text);
+  border-radius: 4px;
 }
 
 .legend-line {
@@ -678,6 +859,7 @@ body {
 .legend-line-expressway { background-color: var(--road-expressway); height: 5px; }
 .legend-line-nh { background-color: var(--road-nh); height: 4px; }
 .legend-line-sh { background-color: var(--road-sh); height: 3px; }
+.legend-line-other { background-color: var(--road-other); height: 2.5px; }
 .legend-line-unknown {
   background: repeating-linear-gradient(
     to right,
@@ -747,15 +929,46 @@ body {
   left: 0.75rem;
   z-index: 5;
   pointer-events: none;
-  max-inline-size: 22rem;
+  max-inline-size: 24rem;
   padding: 0.5rem 0.75rem;
   background-color: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--atlas-border-strong);
   border-radius: var(--radius-md);
   box-shadow: 0 2px 8px rgba(30, 36, 43, 0.16);
   display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.hover-main {
+  display: flex;
   align-items: center;
   gap: 0.625rem;
+}
+
+.hover-limits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-block-start: 0.125rem;
+  font-size: 0.75rem;
+}
+
+.hover-limit-primary {
+  font-weight: 700;
+  color: var(--atlas-ink);
+}
+
+.hover-limit-secondary {
+  color: var(--atlas-ink-muted);
+}
+
+.hover-sign.is-prohibited {
+  border: 3px solid var(--prohibited-red);
+  background-color: var(--prohibited-bg);
+  color: #7f1d1d;
+  font-size: 0.6875rem;
 }
 
 .map-hover-card[hidden] {

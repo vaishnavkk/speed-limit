@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
   buildSearchEntries,
@@ -8,6 +11,7 @@ import {
   findStateRuleForSegment,
   getStateGeoJsonUrl,
   normalizeRulesIndex,
+  normalizeSchoolZones,
   normalizeSummary,
 } from '../src/data/loader.ts';
 import {
@@ -16,9 +20,26 @@ import {
   findStateByQuery,
   STATE_VIEWPORTS,
 } from '../src/map/states.ts';
-import { formatRoadType, renderHoverCard, renderInspector } from '../src/ui/inspector.ts';
+import {
+  formatRoadTier,
+  formatRoadType,
+  renderHoverCard,
+  renderInspector,
+  renderSchoolZoneHoverCard,
+  renderSchoolZoneInspector,
+} from '../src/ui/inspector.ts';
 import { renderRulesPanel } from '../src/ui/statsDialog.ts';
-import { escapeHtml, normalizeRoadType, toRoadProperties } from '../src/utils/format.ts';
+import {
+  escapeHtml,
+  formatSchoolZoneWarning,
+  normalizeRoadTier,
+  normalizeRoadType,
+  resolveVehicleSpeed,
+  toRoadProperties,
+} from '../src/utils/format.ts';
+
+const __testsDir = path.dirname(fileURLToPath(import.meta.url));
+const webRoot = path.resolve(__testsDir, '..');
 
 test('toRoadProperties handles MapLibre-stripped undefined fields without emitting undefined', () => {
   const props = toRoadProperties({
@@ -141,7 +162,7 @@ test('createStateDetailLoader lazy-loads, caches, and deduplicates state GeoJSON
 
 test('OTHER road type renders cleanly in Inspector with MoRTH baseline citations', () => {
   assert.equal(normalizeRoadType('OTHER'), 'OTHER');
-  assert.equal(formatRoadType('OTHER'), 'Other / UT Road');
+  assert.equal(formatRoadType('OTHER'), 'Other / Small Road');
 
   const props = toRoadProperties({
     id: 'IN-LD-92052124-0',
@@ -189,7 +210,7 @@ test('OTHER road type renders cleanly in Inspector with MoRTH baseline citations
 
   renderInspector(container, clearBtn, props, stateRule, idx?.nationalBaseline ?? null);
 
-  assert.equal(container.innerHTML.includes('Other / UT Road'), true);
+  assert.equal(container.innerHTML.includes('Other / Small Road'), true);
   assert.equal(container.innerHTML.includes('70'), true);
   assert.equal(container.innerHTML.includes('https://www.pib.gov.in/PressReleasePage.aspx?PRID=1539335'), true);
   assert.equal(container.innerHTML.includes('undefined'), false);
@@ -330,4 +351,217 @@ test('findSearchMatch handles hyphenated and multi-token state + road queries', 
   const entries = buildSearchEntries(features);
   assert.equal(findSearchMatch(entries, 'Mumbai-Pune')?.stateCode, 'IN-MH');
   assert.equal(findSearchMatch(entries, 'Kerala SH 1')?.stateCode, 'IN-KL');
+});
+
+test('Minimal Light and positron basemap options are completely removed', () => {
+  const filesToCheck = [
+    'index.html',
+    'src/main.ts',
+    'src/map/basemaps.ts',
+    'src/styles/atlas.css',
+  ];
+  for (const rel of filesToCheck) {
+    const content = fs.readFileSync(path.join(webRoot, rel), 'utf8').toLowerCase();
+    assert.equal(content.includes('positron'), false, `${rel} should not reference positron`);
+    assert.equal(content.includes('minimal light'), false, `${rel} should not reference Minimal Light`);
+    assert.equal(content.includes('basemap-switch'), false, `${rel} should not contain basemap-switch`);
+  }
+  const html = fs.readFileSync(path.join(webRoot, 'index.html'), 'utf8');
+  assert.equal(html.includes('data-vehicle="car"'), true);
+  assert.equal(html.includes('data-vehicle="bike"'), true);
+  assert.equal(html.includes('id="school-zones-toggle"'), true);
+});
+
+test('Car (M1) vs Bike (2W) property resolution and prohibited handling', () => {
+  const expway = toRoadProperties({
+    id: 'IN-MH-MPE-0',
+    state: 'Maharashtra',
+    state_code: 'IN-MH',
+    ref: 'MPE',
+    name: 'Mumbai-Pune Expressway',
+    road_type: 'EXPRESSWAY',
+    speed_status: 'known',
+    speed_limit_kmh: 100,
+    bike_status: 'prohibited',
+    bike_limit_kmh: null,
+    bike_reason: 'Two-wheelers prohibited on access-controlled expressway',
+    bike_rule_basis: 'state_gazette',
+    verified: true,
+  });
+
+  assert.deepEqual(resolveVehicleSpeed(expway, 'car'), {
+    status: 'known',
+    limitKmh: 100,
+    reason: null,
+    ruleBasis: null,
+  });
+  assert.deepEqual(resolveVehicleSpeed(expway, 'bike'), {
+    status: 'prohibited',
+    limitKmh: null,
+    reason: 'Two-wheelers prohibited on access-controlled expressway',
+    ruleBasis: 'state_gazette',
+  });
+
+  const hoverEl = { hidden: true, innerHTML: '' } as unknown as HTMLElement;
+  renderHoverCard(hoverEl, expway, 'bike');
+  assert.equal(hoverEl.hidden, false);
+  assert.equal(hoverEl.innerHTML.includes('is-prohibited'), true);
+  assert.equal(hoverEl.innerHTML.includes('Bike: Prohibited'), true);
+  assert.equal(hoverEl.innerHTML.includes('Car: 100 km/h'), true);
+
+  const inspEl = { innerHTML: '' } as unknown as HTMLElement;
+  const clearBtn = { hidden: true } as unknown as HTMLButtonElement;
+  renderInspector(inspEl, clearBtn, expway, null, null, 'bike');
+  assert.equal(inspEl.innerHTML.includes('speed-sign-prohibited'), true);
+  assert.equal(inspEl.innerHTML.includes('2W banned'), true);
+  assert.equal(inspEl.innerHTML.includes('Two-wheelers prohibited on access-controlled expressway'), true);
+
+  // Graceful degradation when bike fields are omitted before sync
+  const legacySeg = toRoadProperties({
+    id: 'IN-KL-OLD-0',
+    state: 'Kerala',
+    state_code: 'IN-KL',
+    road_type: 'SH',
+    speed_status: 'known',
+    speed_limit_kmh: 80,
+  });
+  assert.equal(legacySeg.bike_status, 'not_known');
+  assert.equal(legacySeg.bike_limit_kmh, null);
+  assert.equal(legacySeg.school_zone, false);
+  assert.equal(legacySeg.road_tier, 'sh');
+});
+
+test('School zone warning banner renders numeric limit and null fallback', () => {
+  const withLimit = toRoadProperties({
+    id: 'IN-KL-SCH-1',
+    state: 'Kerala',
+    state_code: 'IN-KL',
+    road_type: 'SH',
+    speed_status: 'known',
+    speed_limit_kmh: 60,
+    bike_status: 'known',
+    bike_limit_kmh: 50,
+    school_zone: true,
+    school_name: 'Government Model HS',
+    school_zone_limit_kmh: 30,
+  });
+  const info1 = formatSchoolZoneWarning(withLimit);
+  assert.deepEqual(info1, {
+    title: 'School Zone — Government Model HS',
+    limitText: '30 km/h',
+    hasNumericLimit: true,
+  });
+
+  const hoverEl = { hidden: true, innerHTML: '' } as unknown as HTMLElement;
+  renderHoverCard(hoverEl, withLimit, 'car');
+  assert.equal(hoverEl.innerHTML.includes('School Zone — Government Model HS'), true);
+  assert.equal(hoverEl.innerHTML.includes('30 km/h'), true);
+
+  const withoutLimit = toRoadProperties({
+    id: 'IN-KA-SCH-2',
+    state: 'Karnataka',
+    state_code: 'IN-KA',
+    road_type: 'OTHER',
+    speed_status: 'not_known',
+    school_zone: true,
+    school_name: null,
+    school_zone_limit_kmh: null,
+  });
+  const info2 = formatSchoolZoneWarning(withoutLimit);
+  assert.deepEqual(info2, {
+    title: 'School Zone',
+    limitText: 'Follow posted signs',
+    hasNumericLimit: false,
+  });
+
+  const inspEl = { innerHTML: '' } as unknown as HTMLElement;
+  const clearBtn = { hidden: true } as unknown as HTMLButtonElement;
+  renderInspector(inspEl, clearBtn, withoutLimit, null, null, 'car');
+  assert.equal(inspEl.innerHTML.includes('school-banner'), true);
+  assert.equal(inspEl.innerHTML.includes('Follow posted signs'), true);
+
+  // Also test school_zones.geojson normalization and marker cards
+  const fc = normalizeSchoolZones({
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [76.95, 8.5] },
+        properties: {
+          name: 'St Joseph School',
+          state_code: 'IN-KL',
+          source: 'osm',
+          school_zone_limit_kmh: 30,
+          school_zone_note: 'Kerala notification limit',
+          school_zone_status: 'verified',
+        },
+      },
+    ],
+  });
+  assert.equal(fc.features.length, 1);
+  renderSchoolZoneHoverCard(hoverEl, fc.features[0].properties);
+  assert.equal(hoverEl.innerHTML.includes('St Joseph School'), true);
+  renderSchoolZoneInspector(inspEl, clearBtn, fc.features[0].properties);
+  assert.equal(inspEl.innerHTML.includes('Kerala notification limit'), true);
+});
+
+test('SH and small-road road_tier normalization works across legacy and new data', () => {
+  assert.equal(normalizeRoadTier('expressway', 'UNKNOWN'), 'expressway');
+  assert.equal(normalizeRoadTier('nh', 'UNKNOWN'), 'nh');
+  assert.equal(normalizeRoadTier('sh', 'UNKNOWN'), 'sh');
+  assert.equal(normalizeRoadTier('small', 'OTHER'), 'small');
+  assert.equal(normalizeRoadTier(undefined, 'EXPRESSWAY'), 'expressway');
+  assert.equal(normalizeRoadTier(undefined, 'NH'), 'nh');
+  assert.equal(normalizeRoadTier(undefined, 'SH'), 'sh');
+  assert.equal(normalizeRoadTier(undefined, 'MDR'), 'small');
+  assert.equal(normalizeRoadTier(undefined, 'OTHER'), 'small');
+  assert.equal(formatRoadTier('small'), 'Small / Other / MDR');
+});
+
+test('renderRulesPanel and normalizeSummary include Bike (2W) and School Zone metadata', () => {
+  const sum = normalizeSummary({
+    totals: {
+      segments: 100,
+      total_km: 500,
+      known_segments: 60,
+      known_km: 300,
+      not_known_segments: 40,
+      not_known_km: 200,
+    },
+    bike_totals: {
+      known_segments: 50,
+      known_km: 250,
+      prohibited_segments: 10,
+      prohibited_km: 50,
+    },
+    school_zone_totals: {
+      zones: 120,
+      segments: 45,
+    },
+    by_state: [],
+  });
+  assert.ok(sum);
+  assert.equal(sum.bike_totals?.prohibited_segments, 10);
+  assert.equal(sum.school_zone_totals?.zones, 120);
+
+  const idx = normalizeRulesIndex({
+    jurisdictions: [
+      {
+        jurisdiction: 'Maharashtra',
+        verified: true,
+        status: 'verified',
+        limits: { EXPRESSWAY: 100 },
+        twoWheelerStatus: 'verified',
+        twoWheelerLimits: { EXPRESSWAY: 'prohibited', NH: 80 },
+        schoolZoneLimitKmh: 25,
+        schoolZoneNote: 'Near schools',
+        sources: [],
+      },
+    ],
+  });
+  const html = renderRulesPanel(idx);
+  assert.equal(html.includes('Bike (2W)'), true);
+  assert.equal(html.includes('School Zone'), true);
+  assert.equal(html.includes('EXPRESSWAY: prohibited'), true);
+  assert.equal(html.includes('25 km/h'), true);
 });

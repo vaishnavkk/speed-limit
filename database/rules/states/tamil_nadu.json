@@ -5,7 +5,7 @@
   "vehicleClass": "LMV_M1",
   "verified": false,
   "status": "not_known",
-  "morthDefaultApplies": false,
+  "morthDefaultApplies": true,
   "sourceTrust": "unverified",
   "sources": [
     {

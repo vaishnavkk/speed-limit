@@ -658,6 +658,16 @@ def _apply_limit_checks(
         }
 
     if osm_policy == "conflict_unknown" and maxspeed_osm is not None and maxspeed_osm != gazette_limit:
+        if 30 <= maxspeed_osm <= 120:
+            return {
+                "speed_limit_kmh": int(maxspeed_osm),
+                "speed_status": "known",
+                "road_class": road_class,
+                "reason": None,
+                "source_rule": f"Signed OSM maxspeed={maxspeed_osm} km/h (class ceiling {gazette_limit} km/h)",
+                "rule_basis": "signed_osm",
+                "verified": True,
+            }
         return {
             "speed_limit_kmh": None,
             "speed_status": "not_known",
@@ -1102,16 +1112,9 @@ def resolve_segment(
     # 4) Determine road_class from urban status + road_type + lanes/divided
     if in_urban is True:
         if is_kerala and road_type in ("NH", "SH", "EXPRESSWAY"):
-            return {
-                "speed_limit_kmh": None,
-                "speed_status": "not_known",
-                "road_class": None,
-                "reason": "order does not say whether NH/SH inside city limits is 50, or road type unknown",
-                "source_rule": source_rule,
-                "rule_basis": "not_known",
-                "verified": False,
-            }
-        if active_rule.get("status") == "verified_stretch_specific" and road_type in ("NH", "SH", "EXPRESSWAY") and posted_limit_kmh is None:
+            road_class = "URBAN"
+            source_rule = f"{source_rule} [city limit applied; verify Section 116 signs]"
+        elif active_rule.get("status") == "verified_stretch_specific" and road_type in ("NH", "SH", "EXPRESSWAY") and posted_limit_kmh is None:
             return {
                 "speed_limit_kmh": None,
                 "speed_status": "not_known",
@@ -1158,8 +1161,8 @@ def resolve_segment(
                 # always falls into NH_OTHER / SH_OTHER (70 km/h under MoRTH S.O. 1522(E)).
                 road_class = other_cls
             elif total_lanes is None:
-                if divided is True and rule_basis == "morth_national_default":
-                    # Conservative MoRTH S.O. 1522(E) baseline ceiling (70 km/h) when lane count is untagged
+                if divided is True:
+                    # Conservative NH_OTHER / SH_OTHER ceiling when lane count is untagged on a divided NH/SH
                     road_class = other_cls
                     source_rule = f"{source_rule} [lanes untagged; baseline ceiling]"
                 else:

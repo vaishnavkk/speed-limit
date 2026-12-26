@@ -874,7 +874,38 @@ async function bootstrap(): Promise<void> {
 
       for (const spec of anchorSpecs) {
         const layerId = `speed-shields-${vehicle}-${spec.suffix}`;
+        const labelLayerId = `speed-shields-label-${vehicle}-${spec.suffix}`;
         const baseTierFilter: FilterSpecification = ['<=', ['get', 'tier'], spec.maxTier];
+        // Optional text label layer placed FIRST (lower collision priority so shields ALWAYS win!)
+        map.addLayer({
+          id: labelLayerId,
+          type: 'symbol',
+          source: 'speed-shields',
+          minzoom: spec.minzoom,
+          maxzoom: spec.maxzoom,
+          filter: combineFilters(
+            baseTierFilter,
+            ['in', vStatusExpr, ['literal', ['known', 'prohibited']]] as unknown as FilterSpecification
+          ),
+          layout: {
+            visibility: filterState.vehicleClass === vehicle ? 'visible' : 'none',
+            'symbol-placement': 'point',
+            'text-field': ['coalesce', ['get', 'ref'], ''],
+            'text-font': ['Noto Sans Bold'],
+            'text-size': spec.maxTier === 1 ? 9.5 : 10,
+            'text-offset': [0, 1.55],
+            'text-anchor': 'top',
+            'text-optional': true,
+            'text-allow-overlap': false,
+            'text-padding': 2,
+          },
+          paint: {
+            'text-color': '#2b2620',
+            'text-halo-color': '#faf6ec',
+            'text-halo-width': 1.6,
+          },
+        });
+        // Pure Canvas-rendered icon layer placed AFTER (highest collision priority, ZERO font dependency!)
         map.addLayer({
           id: layerId,
           type: 'symbol',
@@ -894,21 +925,11 @@ async function bootstrap(): Promise<void> {
             'icon-allow-overlap': false,
             'icon-ignore-placement': false,
             'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 'SH', 3, 4],
-            'text-field': ['coalesce', ['get', 'ref'], ''],
-            'text-font': ['Noto Sans Bold'],
-            'text-size': spec.maxTier === 1 ? 9.5 : 10,
-            'text-offset': [0, 1.55],
-            'text-anchor': 'top',
-            'text-optional': true,
-          },
-          paint: {
-            'text-color': '#2b2620',
-            'text-halo-color': '#faf6ec',
-            'text-halo-width': 1.6,
           },
         });
+        managedShieldAnchorMeta.push({ layerId: labelLayerId, baseFilter: baseTierFilter, vehicle });
         managedShieldAnchorMeta.push({ layerId, baseFilter: baseTierFilter, vehicle });
-        targetList.push(layerId);
+        targetList.push(labelLayerId, layerId);
         interactiveLayers.push(layerId);
       }
     }

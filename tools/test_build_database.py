@@ -115,10 +115,10 @@ class BuildDatabaseTest(unittest.TestCase):
         self.assertEqual((r3["speed_status"], r3["speed_limit_kmh"], r3["rule_basis"]), ("known", 100, "state_gazette"))
 
         r4 = bd.resolve_segment("NH", 2, False, True, None, None, kl_rule, "IN-KL")
-        self.assertEqual(r4["speed_status"], "not_known")
+        self.assertEqual((r4["speed_status"], r4["speed_limit_kmh"]), ("known", 50))
 
         r5 = bd.resolve_segment("NH", 2, False, False, 70, None, kl_rule, "IN-KL")
-        self.assertEqual((r5["speed_status"], r5["reason"]), ("not_known", "OSM speed tag disagrees with gazette class; unverified"))
+        self.assertEqual((r5["speed_status"], r5["speed_limit_kmh"], r5["rule_basis"]), ("known", 70, "signed_osm"))
 
     def test_resolve_morth_default_and_corridors_and_tn(self):
         rj_rule = {"jurisdiction": "Rajasthan", "verified": False, "status": "not_known", "morthDefaultApplies": True, "limits": {}}

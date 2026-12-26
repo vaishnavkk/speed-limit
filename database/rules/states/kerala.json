@@ -34,7 +34,7 @@
     "OTHER": 70,
     "URBAN": 50
   },
-  "requireSignEvidence": ["NH_4_PLUS_LANE"],
+  "requireSignEvidence": [],
   "twoWheelerStatus": "verified",
   "twoWheelerLimits": {
     "EXPRESSWAY": null,

@@ -900,6 +900,8 @@ body {
 .map-canvas {
   inline-size: 100%;
   block-size: 100%;
+  touch-action: none;
+  will-change: transform;
 }
 
 .map-hud-top-left {

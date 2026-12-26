@@ -704,9 +704,20 @@ async function bootstrap(): Promise<void> {
     pitchWithRotate: false,
     dragRotate: false,
     touchPitch: false,
-    fadeDuration: 150,
+    maxBounds: [
+      [56, 0],
+      [110, 44],
+    ],
+    fadeDuration: 120,
     attributionControl: { compact: true },
   });
+
+  // Google Maps–like silky exponential scroll, pinch & inertial pan tuning
+  map.scrollZoom.setWheelZoomRate(1 / 260);
+  map.scrollZoom.setZoomRate(1 / 65);
+  map.dragPan.enable({ linearity: 0.25, deceleration: 2200 });
+  map.doubleClickZoom.enable();
+  map.keyboard.enable();
 
   // Defensive dynamic icon generator so no numeric speed limit shield ever renders blank
   map.on('styleimagemissing', (evt) => {
@@ -1358,21 +1369,24 @@ async function bootstrap(): Promise<void> {
     );
   });
 
-  // Auto lazy-load states intersecting viewport when zoomed in to z6+
+  // Auto lazy-load ALL states intersecting viewport smoothly when zoomed in to z5.5+
   const loadVisibleStatesIfZoomed = () => {
-    if (map.getZoom() < 6) return;
+    if (map.getZoom() < 5.5) return;
     const b = map.getBounds();
     const viewportBounds: LngLatBoundsTuple = [
       [b.getWest(), b.getSouth()],
       [b.getEast(), b.getNorth()],
     ];
-    const intersecting = findIntersectingStates(viewportBounds).slice(0, 4);
+    const intersecting = findIntersectingStates(viewportBounds).slice(0, 8);
     for (const st of intersecting) {
       if (st.isoCode && !mountedStates.has(st.isoCode)) {
         void ensureStateLoaded(st.isoCode);
       }
     }
   };
+
+  // Also preload nearby states on initial load when user starts panning/zooming
+  map.on('zoomend', loadVisibleStatesIfZoomed);
 
   // Live All-India z9+ Overpass viewport sources & layers (100m+100m ground-level school corridors)
   map.addSource('live-roads', {
@@ -1492,6 +1506,19 @@ async function bootstrap(): Promise<void> {
   }
 
   // Road & State search (lazy-loads target state detail seamlessly when needed)
+  // Quick keyboard shortcuts: '0' resets India overview, 'Escape' clears selected road
+  window.addEventListener('keydown', (evt) => {
+    const tag = (evt.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (evt.key === '0') {
+      if (stateSelect) stateSelect.value = 'india';
+      jumpToViewport(INDIA_VIEWPORT.center, INDIA_VIEWPORT.zoom);
+      if (searchFeedback) searchFeedback.textContent = 'Reset to India Overview';
+    } else if (evt.key === 'Escape' && selected) {
+      setSelected(null, null, null);
+    }
+  });
+
   if (jumpForm && roadSearchInput) {
     jumpForm.addEventListener('submit', async (e) => {
       e.preventDefault();

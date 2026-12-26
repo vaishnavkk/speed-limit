@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "2.0.0",
+  "note": "Expressway & access-controlled corridor overrides across India (limits in km/h; winter fog dates active until 2027-02-15).",
+  "expressways": [
+    {
+      "id": "NE-4",
+      "name": "Delhi–Mumbai Expressway",
+      "aliases": ["delhi-mumbai expressway", "delhi mumbai expressway", "ne 4", "ne-4", "ne4"],
+      "states": ["IN-DL", "IN-HR", "IN-RJ", "IN-MP", "IN-GJ", "IN-MH"],
+      "m1_kmh": 120,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "MoRTH S.O. 1522(E) / NHAI access-control notification"
+    },
+    {
+      "id": "ME-2",
+      "name": "Samruddhi Mahamarg (Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg)",
+      "aliases": ["samruddhi", "samruddhi mahamarg", "me-2", "me 2", "nagpur-mumbai"],
+      "states": ["IN-MH"],
+      "m1_kmh": 120,
+      "m1_ghat_kmh": 100,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "Maharashtra Highway Police ADGP(T)/45/Planning/3307/2022"
+    },
+    {
+      "id": "MPEW",
+      "name": "Mumbai–Pune Yashwantrao Chavan Expressway & Missing Link",
+      "aliases": ["mumbai-pune expressway", "mumbai - pune expressway", "yashwantrao chavan", "missing link", "mpe"],
+      "states": ["IN-MH"],
+      "m1_kmh": 100,
+      "m1_ghat_kmh": 60,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "Maharashtra Highway Police ADGP(T)/45/Planning/1268/2024"
+    },
+    {
+      "id": "MTHL",
+      "name": "Atal Setu (Mumbai Trans Harbour Link)",
+      "aliases": ["atal setu", "mthl", "mumbai trans harbour"],
+      "states": ["IN-MH"],
+      "m1_kmh": 100,
+      "m1_ramp_kmh": 40,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "Maharashtra Highway Police / MMRDA ADGP(T)/45/Planning/147/2024"
+    },
+    {
+      "id": "MCR-BWSL",
+      "name": "Mumbai Coastal Road & Bandra–Worli Sea Link",
+      "aliases": ["coastal road", "mumbai coastal", "bandra-worli", "bandra worli", "sea link", "bwsl", "dharmaveer swarajyarakshak"],
+      "states": ["IN-MH"],
+      "m1_kmh": 80,
+      "m1_tunnel_kmh": 60,
+      "m1_turn_kmh": 40,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "Mumbai Traffic Police coastal road & sea link order"
+    },
+    {
+      "id": "HYD-ORR",
+      "name": "Hyderabad Outer Ring Road (Nehru ORR)",
+      "aliases": ["outer ring road", "orr", "nehru orr", "hyderabad orr"],
+      "states": ["IN-TG", "IN-TS"],
+      "m1_kmh": 120,
+      "m1_min_kmh": 80,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "HMDA / Telangana Police ORR speed-limit order"
+    },
+    {
+      "id": "NH-275-EXP",
+      "name": "Bengaluru–Mysuru Access-Controlled Expressway (NH-275)",
+      "aliases": ["bengaluru-mysuru", "bengaluru mysuru", "mysore expressway", "nh 275", "nh-275"],
+      "states": ["IN-KA"],
+      "m1_kmh": 100,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "MoRTH PIB PRID 1945193 (w.e.f. 2023-08-01)"
+    },
+    {
+      "id": "NE-1",
+      "name": "Ahmedabad–Vadodara Expressway (NE-1)",
+      "aliases": ["ahmedabad-vadodara", "ahmedabad vadodara", "ne 1", "ne-1", "ne1"],
+      "states": ["IN-GJ"],
+      "m1_kmh": 100,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "NHAI / Gujarat access-control notification"
+    },
+    {
+      "id": "NE-3",
+      "name": "Delhi–Meerut Expressway (NE-3)",
+      "aliases": ["delhi-meerut", "delhi meerut", "ne 3", "ne-3", "ne3"],
+      "states": ["IN-DL", "IN-UP"],
+      "m1_kmh": 100,
+      "m1_section_limits": { "delhi_stretch": 70, "up_stretch_4lane": 100, "access_controlled": 120 },
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "NHAI / Delhi-UP Traffic Police NE-3 notification"
+    },
+    {
+      "id": "DWARKA-EXP",
+      "name": "Dwarka Expressway & Gurugram NH-48 (main carriageway)",
+      "aliases": ["dwarka expressway", "gurugram nh-48", "nh 248bb", "northern peripheral"],
+      "states": ["IN-DL", "IN-HR"],
+      "m1_kmh": 100,
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "NHAI access-control two-wheeler restriction (service roads open)"
+    },
+    {
+      "id": "UP-EXP",
+      "name": "Agra–Lucknow / Purvanchal / Bundelkhand / Gorakhpur Link / Ganga Expressways",
+      "aliases": ["agra-lucknow", "agra lucknow", "purvanchal expressway", "bundelkhand expressway", "gorakhpur link", "ganga expressway"],
+      "states": ["IN-UP"],
+      "m1_kmh": 100,
+      "winter_fog": {
+        "active_until": "2027-02-15",
+        "day_kmh": 80,
+        "night_kmh": 60
+      },
+      "two_wheeler_banned": true,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "prohibited",
+      "source": "UPEIDA normal & winter-fog speed-limit order"
+    },
+    {
+      "id": "YEIDA",
+      "name": "Yamuna Expressway",
+      "aliases": ["yamuna expressway", "yeida"],
+      "states": ["IN-UP"],
+      "m1_kmh": 100,
+      "winter_fog": {
+        "active_until": "2027-02-15",
+        "day_kmh": 75,
+        "night_kmh": 75
+      },
+      "two_wheeler_banned": false,
+      "two_wheeler_kmh": null,
+      "two_wheeler_status": "verify_signs",
+      "source": "YEIDA order (normal 100 km/h; winter fog 75 km/h until 15 Feb 2027; verify posted 2W signs)"
+    }
+  ]
+}

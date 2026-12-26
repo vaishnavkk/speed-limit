@@ -469,15 +469,18 @@ export function createStateDetailLoader(
 }
 
 export async function loadAtlasData(): Promise<LoadedAtlasData> {
-  const [rawIndia, rawSchoolZones, rawRules, rawSummary] = await Promise.all([
-    fetchJsonSafe('./data/india_major_roads.geojson'),
+  const [rawBackbone, rawSchoolZones, rawRules, rawSummary] = await Promise.all([
+    fetchJsonSafe('./data/geo/india_backbone.geojson'),
     fetchJsonSafe('./data/school_zones.geojson'),
     fetchJsonSafe('./data/rules_index.json'),
     fetchJsonSafe('./data/summary.json'),
   ]);
 
+  const rawIndia = rawBackbone ?? (await fetchJsonSafe('./data/india_major_roads.geojson'));
+
   const loadedSources: string[] = [];
-  if (rawIndia) loadedSources.push('india_major_roads.geojson');
+  if (rawBackbone) loadedSources.push('geo/india_backbone.geojson');
+  else if (rawIndia) loadedSources.push('india_major_roads.geojson');
   if (rawSchoolZones) loadedSources.push('school_zones.geojson');
   if (rawRules) loadedSources.push('rules_index.json');
   if (rawSummary) loadedSources.push('summary.json');

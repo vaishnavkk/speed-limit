@@ -390,6 +390,22 @@ function renderSchemaPanel(schemaMarkdown: string | null): string {
     <p>All dataset artifacts are static files synced under <code>data/</code> (and lazy-loaded per State/UT from <code>data/states/&lt;ISO&gt;.geojson</code>):</p>
     <ul class="raw-links-list">
       <li class="raw-link-card">
+        <span><strong>India National Rules JSON</strong> (MoRTH S.O. 1522(E), M1/2W/M2-M3/N/quad/3W &amp; School Zones)</span>
+        <a href="./data/rules/india_national_rules.json" target="_blank" rel="noopener">Open JSON</a>
+      </li>
+      <li class="raw-link-card">
+        <span><strong>All 36 States &amp; UTs Rules JSON</strong> (verified overrides + <code>morth_default</code> tags)</span>
+        <a href="./data/rules/india_states_rules.json" target="_blank" rel="noopener">Open JSON</a>
+      </li>
+      <li class="raw-link-card">
+        <span><strong>India Expressways JSON</strong> (corridor limits, winter fog &amp; 2W bans)</span>
+        <a href="./data/rules/india_expressways.json" target="_blank" rel="noopener">Open JSON</a>
+      </li>
+      <li class="raw-link-card">
+        <span><strong>India National Backbone GeoJSON</strong> (&lt; 5 MB, <code>z4–z8</code> Expressways &amp; NH)</span>
+        <a href="./data/geo/india_backbone.geojson" target="_blank" rel="noopener">Open JSON</a>
+      </li>
+      <li class="raw-link-card">
         <span><strong>India Major Roads GeoJSON</strong> (All-India Expressways &amp; NH)</span>
         <a href="./data/india_major_roads.geojson" target="_blank" rel="noopener">Open JSON</a>
       </li>

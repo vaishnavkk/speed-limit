@@ -16,6 +16,12 @@ import {
 } from '../src/data/loader.ts';
 import { createAtlasBaseStyle } from '../src/map/basemaps.ts';
 import {
+  buildSchoolZoneCorridors,
+  detectStateIso,
+  parseOsmMaxspeed,
+  resolveLiveRoad,
+} from '../src/data/resolver.ts';
+import {
   ALL_STATES,
   findIntersectingStates,
   findStateByQuery,
@@ -596,4 +602,95 @@ test('Survey of India official boundary style and GeoJSONs cover all 36 States/U
     features: { geometry: { type: string; coordinates: unknown } }[];
   };
   assert.equal(soi.features.length, 1);
+});
+
+test('Live resolver enforces strict precedence and 100m+100m ground-level school corridors', () => {
+  const national = JSON.parse(
+    fs.readFileSync(
+      path.resolve(import.meta.dirname, '..', '..', 'database', 'rules', 'india_national_rules.json'),
+      'utf8'
+    )
+  );
+  const states = JSON.parse(
+    fs.readFileSync(
+      path.resolve(import.meta.dirname, '..', '..', 'database', 'rules', 'india_states_rules.json'),
+      'utf8'
+    )
+  );
+  const expressways = JSON.parse(
+    fs.readFileSync(
+      path.resolve(import.meta.dirname, '..', '..', 'database', 'rules', 'india_expressways.json'),
+      'utf8'
+    )
+  );
+
+  // State detection across regions
+  assert.equal(detectStateIso(9.93, 76.26), 'IN-KL');
+  assert.equal(detectStateIso(28.61, 77.21), 'IN-DL');
+  assert.equal(detectStateIso(19.07, 72.87), 'IN-MH');
+
+  // All 36 States/UTs present in india_states_rules.json
+  assert.equal(Object.keys(states.states).length, 36);
+
+  // Explicit OSM maxspeed wins
+  assert.equal(parseOsmMaxspeed('60 km/h'), 60);
+  assert.equal(parseOsmMaxspeed('40 mph'), 64);
+  const rSigned = resolveLiveRoad({ highway: 'primary', maxspeed: '55' }, 'IN-KL', national, states, expressways);
+  assert.equal(rSigned.rule_basis, 'signed_osm');
+  assert.equal(rSigned.speed_limit_kmh, 55);
+
+  // Expressway override bans 2W
+  const rExp = resolveLiveRoad(
+    { highway: 'motorway', name: 'Samruddhi Mahamarg', oneway: 'yes', lanes: '3' },
+    'IN-MH',
+    national,
+    states,
+    expressways
+  );
+  assert.equal(rExp.speed_limit_kmh, 120);
+  assert.equal(rExp.bike_status, 'prohibited');
+
+  // State morth_default fallback
+  const rRj = resolveLiveRoad(
+    { highway: 'trunk', ref: 'NH 48', oneway: 'yes', lanes: '2' },
+    'IN-RJ',
+    national,
+    states,
+    expressways
+  );
+  assert.equal(rRj.rule_basis, 'morth_default');
+  assert.equal(rRj.speed_limit_kmh, 100);
+  assert.equal(rRj.bike_limit_kmh, 80);
+
+  // School zone 100m+100m corridor: skips bridge/elevated/motorway, snaps ground-level road
+  const schoolCoord: [number, number] = [76.27, 9.95];
+  const corridors = buildSchoolZoneCorridors(
+    [{ name: 'Test High School', coord: schoolCoord }],
+    [
+      {
+        id: 'elevated',
+        tags: { highway: 'primary', bridge: 'yes', layer: '1', name: 'Flyover' },
+        coords: [
+          [76.268, 9.95],
+          [76.27, 9.95],
+          [76.272, 9.95],
+        ],
+      },
+      {
+        id: 'ground',
+        tags: { highway: 'secondary', name: 'MG Road' },
+        coords: [
+          [76.268, 9.9502],
+          [76.27, 9.9502],
+          [76.272, 9.9502],
+        ],
+      },
+    ],
+    60,
+    100
+  );
+  assert.equal(corridors.features.length, 1);
+  assert.equal(corridors.features[0]?.properties.road_name, 'MG Road');
+  assert.equal(corridors.features[0]?.properties.school_zone_limit_kmh, 25);
+  assert.equal(corridors.features[0]?.properties.no_overtaking, true);
 });

@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "2.0.0",
+  "defaultFallback": "MoRTH S.O. 1522(E) (2018-04-06, restored Nov 2024)",
+  "states": {
+    "IN-KL": {
+      "name": "Kerala",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "G.O.(P) No.15/2023/Tran (S.R.O. 707/2023) & G.O.(P) No.9/2024/Trans (S.R.O. 448/2024)",
+      "m1": { "nh_6lane": 100, "nh_4lane": 100, "nh_other": 90, "sh_4lane": 90, "sh_mdr": 80, "city": 50, "other": 70 },
+      "two_wheeler": { "nh_4lane": 60, "nh_other": 60, "sh_4lane": 60, "sh_mdr": 60, "city": 50, "other": 60 },
+      "school_zone_kmh": 25,
+      "notes": "Uncodified NH/SH-in-city overlap and omitted ghat column; posted Section 116 signs override."
+    },
+    "IN-DL": {
+      "name": "Delhi",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "Delhi Traffic Police Notification F. No. 20/4/2003/HP-II/1324 (Jun 2021)",
+      "m1": { "arterial_major": 70, "arterial": 60, "other_arterial": 50, "flyover_loop": 40, "residential_market": 30 },
+      "two_wheeler": { "arterial_major": 60, "arterial": 50, "other_arterial": 50, "flyover_loop": 40, "residential_market": 30 },
+      "school_zone_kmh": 25,
+      "notes": "Stretch-specific notified speeds on major ring roads and NH corridors."
+    },
+    "IN-CH": {
+      "name": "Chandigarh",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "Chandigarh Admin Notification 2/3/57-H-III(7)-2021/4375 (Apr 2021 / Aug 2022)",
+      "m1": { "dual": 60, "single": 50, "sector": 40, "school_hospital": 25 },
+      "two_wheeler": { "dual": 45, "single": 40, "sector": 40, "school_hospital": 25 },
+      "school_zone_kmh": 25,
+      "notes": "Uniform sector/school-hospital ceilings."
+    },
+    "IN-OD": {
+      "name": "Odisha",
+      "alias": "IN-OR",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "Odisha State Transport Authority Notification (Nov 2021)",
+      "m1": { "divided_4lane": 100, "other_nh_sh": 60, "municipal": 50 },
+      "two_wheeler": { "divided_4lane": 60, "other_nh_sh": 50, "municipal": 40 },
+      "school_zone_kmh": 25,
+      "notes": "State-wide notified M1 and 2W matrix."
+    },
+    "IN-AS": {
+      "name": "Assam",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "Assam Transport Dept Notification (Jun 2022)",
+      "m1": { "divided_4lane": 100, "other": 80, "municipal": 60 },
+      "two_wheeler": { "fallback": "morth_default", "divided_4lane": 80, "other": 60, "municipal": 60 },
+      "school_zone_kmh": 25,
+      "notes": "2W uses MoRTH S.O. 1522(E) fallback."
+    },
+    "IN-GJ": {
+      "name": "Gujarat",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "Gujarat Transport Dept Notification (Jan 2021)",
+      "m1": { "expressway": 120, "nh_4lane": 100, "sh": 80, "urban": 65, "rural": 50 },
+      "two_wheeler": { "nh_4lane": 80, "sh": 70, "urban": 60, "rural": 60 },
+      "city_overrides": { "Ahmedabad": { "m1": 70, "two_wheeler": 50 } },
+      "school_zone_kmh": 25,
+      "notes": "Ahmedabad city override: M1 70 km/h, 2W 50 km/h."
+    },
+    "IN-WB": {
+      "name": "West Bengal",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "West Bengal Transport / Police Notification (Jan 2025)",
+      "m1": { "divided_4lane": 100, "other": 70, "urban_max": 50, "market_residential": 30 },
+      "two_wheeler": { "fallback": "morth_default", "urban_max": 50, "market_residential": 30 },
+      "school_zone_kmh": 25,
+      "notes": "Urban max 50 km/h, market/residential 30 km/h, school zone 25 km/h."
+    },
+    "IN-PB": {
+      "name": "Punjab",
+      "rule_tier": "partial_state_order",
+      "status": "partial_state_order",
+      "citation": "Punjab Transport Notification (Apr 2022)",
+      "m1": { "divided_4lane": 100, "other": 70, "municipal_min": 40, "municipal": 50 },
+      "two_wheeler": { "fallback": "morth_default", "municipal": 45 },
+      "school_zone_kmh": 25,
+      "notes": "NH/SH state matrix partial/unindexed; municipal 40-50 km/h, school zone 25 km/h."
+    },
+    "IN-GA": {
+      "name": "Goa",
+      "rule_tier": "state_verified",
+      "status": "verified",
+      "citation": "Goa Gazette NH-66 Speed Limit Notification (Jun 2018)",
+      "m1": { "nh_66": 70, "town_bridge": 45, "other": 70 },
+      "two_wheeler": { "nh_66": 60, "town_bridge": 40, "other": 60 },
+      "school_zone_kmh": 25,
+      "notes": "NH-66 M1 70 km/h, 2W 60 km/h, town/bridge 40-50 km/h."
+    },
+    "IN-JH": {
+      "name": "Jharkhand",
+      "rule_tier": "partial_state_order",
+      "status": "partial_state_order",
+      "citation": "Jharkhand Gazette Ext. No. 18 (Jan 2022)",
+      "m1": { "nh_4lane": 85, "nh_other": 85, "sh": 80, "urban": 70, "other": 70 },
+      "two_wheeler": { "nh": 80, "sh": 60, "urban": 60, "other": 60 },
+      "school_zone_kmh": 25,
+      "notes": "Hilly SH stretches capped lower; school/hospital zone 25 km/h."
+    },
+    "IN-SK": {
+      "name": "Sikkim",
+      "rule_tier": "partial_state_order",
+      "status": "partial_state_order",
+      "citation": "Sikkim Gazette No. 494 (2016)",
+      "m1": { "nh": 50, "sh": 40, "mdr": 30, "urban": 25, "other": 30 },
+      "two_wheeler": { "nh": 50, "sh": 40, "mdr": 30, "urban": 15, "other": 30 },
+      "school_zone_kmh": 15,
+      "notes": "Hill-state ceilings; Category D (school/market) 15 km/h."
+    },
+    "IN-ML": {
+      "name": "Meghalaya",
+      "rule_tier": "partial_state_order",
+      "status": "partial_state_order",
+      "citation": "Meghalaya District-Delegated Orders (Jun 2024)",
+      "m1": { "divided_4lane": 100, "other": 70, "urban": 70 },
+      "two_wheeler": { "fallback": "morth_default", "divided_4lane": 80, "other": 60, "urban": 60 },
+      "school_zone_kmh": 25,
+      "notes": "District-delegated orders; fallback to Central MoRTH S.O. 1522(E) elsewhere."
+    },
+    "IN-TN": {
+      "name": "Tamil Nadu",
+      "rule_tier": "city_corridor_override",
+      "status": "partial_state_order",
+      "citation": "Chennai Traffic Police (40 day / 50 night); Tirunelveli (30); MoRTH fallback elsewhere",
+      "m1": { "divided_4lane": 100, "other": 70, "urban": 70 },
+      "two_wheeler": { "divided_4lane": 80, "other": 60, "urban": 60 },
+      "city_overrides": { "Chennai": { "m1_day": 40, "m1_night": 50 }, "Tirunelveli": { "m1": 30 } },
+      "school_zone_kmh": 25,
+      "notes": "City/corridor-only overrides; MoRTH S.O. 1522(E) baseline referenced elsewhere."
+    },
+    "IN-AP": {
+      "name": "Andhra Pradesh",
+      "rule_tier": "city_corridor_override",
+      "status": "partial_state_order",
+      "citation": "Visakhapatnam City Police (40-80 km/h, Dec 2026); MoRTH fallback elsewhere",
+      "m1": { "divided_4lane": 100, "other": 70, "urban": 70 },
+      "two_wheeler": { "divided_4lane": 80, "other": 60, "urban": 60 },
+      "city_overrides": { "Visakhapatnam": { "m1_min": 40, "m1_max": 80 } },
+      "school_zone_kmh": 25,
+      "notes": "Visakhapatnam city corridor limits Dec 2026; MoRTH S.O. 1522(E) elsewhere."
+    },
+    "IN-KA": {
+      "name": "Karnataka",
+      "rule_tier": "city_corridor_override",
+      "status": "partial_state_order",
+      "citation": "Bengaluru–Mysuru NH-275 (100 km/h, 2W banned; PIB PRID 1945193); MoRTH elsewhere",
+      "m1": { "divided_4lane": 100, "other": 70, "urban": 70 },
+      "two_wheeler": { "divided_4lane": 80, "other": 60, "urban": 60 },
+      "school_zone_kmh": 25,
+      "notes": "Bengaluru–Mysuru NH-275 2W banned; MoRTH S.O. 1522(E) fallback elsewhere."
+    },
+    "IN-TS": {
+      "name": "Telangana",
+      "alias": "IN-TG",
+      "rule_tier": "city_corridor_override",
+      "status": "partial_state_order",
+      "citation": "Hyderabad ORR (120, 2W banned), RGIA Rd (80), GHMC Police (echallan.tspolice.gov.in)",
+      "m1": { "divided_4lane": 100, "other": 70, "urban": 60 },
+      "two_wheeler": { "divided_4lane": 80, "other": 60, "urban": 50 },
+      "city_overrides": { "Hyderabad ORR": { "m1": 120, "two_wheeler": "PROHIBITED" }, "RGIA Road": { "m1": 80 } },
+      "school_zone_kmh": 25,
+      "notes": "Hyderabad ORR 120 km/h (2W banned), RGIA Rd 80 km/h; MoRTH elsewhere."
+    },
+    "IN-MH": {
+      "name": "Maharashtra",
+      "rule_tier": "city_corridor_override",
+      "status": "verified",
+      "citation": "ADGP(T)/45/Planning/3105/2019 + Samruddhi, MPEW, Atal Setu, Coastal Rd/Sea Link orders",
+      "m1": { "expressway": 100, "nh_4lane": 100, "nh_other": 90, "sh_4lane": 90, "sh_other": 70, "urban": 60, "other": 60 },
+      "two_wheeler": { "divided_4lane": 80, "other": 60, "urban": 60 },
+      "school_zone_kmh": 25,
+      "notes": "Expressways & Mumbai Coastal/Atal Setu have specific bans/limits (see india_expressways.json)."
+    },
+    "IN-UP": {
+      "name": "Uttar Pradesh",
+      "rule_tier": "city_corridor_override",
+      "status": "partial_state_order",
+      "citation": "UPEIDA / YEIDA expressway & winter fog orders (active until 2027-02-15)",
+      "m1": { "expressway": 100, "divided_4lane": 100, "other": 70, "urban": 70 },
+      "two_wheeler": { "divided_4lane": 80, "other": 60, "urban": 60 },
+      "school_zone_kmh": 25,
+      "notes": "Active winter fog reduction until 15 Feb 2027 on UP expressways; MoRTH elsewhere."
+    },
+    "IN-HR": { "name": "Haryana", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-RJ": { "name": "Rajasthan", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-MP": { "name": "Madhya Pradesh", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-HP": { "name": "Himachal Pradesh", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-UK": { "name": "Uttarakhand", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-JK": { "name": "Jammu and Kashmir", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-LA": { "name": "Ladakh", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override; Leh municipal 30 km/h)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-BR": { "name": "Bihar", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-CG": { "name": "Chhattisgarh", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-MN": { "name": "Manipur", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-TR": { "name": "Tripura", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-NL": { "name": "Nagaland", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-MZ": { "name": "Mizoram", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-AR": { "name": "Arunachal Pradesh", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-AN": { "name": "Andaman and Nicobar Islands", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-DH": { "name": "Dadra and Nagar Haveli and Daman and Diu", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-LD": { "name": "Lakshadweep", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 },
+    "IN-PY": { "name": "Puducherry", "rule_tier": "morth_default", "status": "morth_default", "citation": "Central MoRTH S.O. 1522(E) ceiling (no published state-wide RTO override)", "m1": { "expressway": 120, "divided_4lane": 100, "municipal": 70, "other": 70 }, "two_wheeler": { "expressway": 80, "divided_4lane": 80, "municipal": 60, "other": 60 }, "school_zone_kmh": 25 }
+  }
+}

@@ -11,6 +11,8 @@ import {
   loadAtlasData,
   type SearchEntry,
 } from './data/loader.ts';
+import { fetchLiveViewport } from './data/overpassLoader.ts';
+import type { ExpresswaysFile, NationalRules, StatesRulesFile } from './data/resolver.ts';
 import { createAtlasBaseStyle } from './map/basemaps.ts';
 import { ensureSpeedShield, registerSpeedShields } from './map/shields.ts';
 import {
@@ -668,6 +670,10 @@ async function bootstrap(): Promise<void> {
   if (!mapContainer) return;
 
   const loadingBar = document.getElementById('map-loading-bar');
+  const liveStatusPill = document.getElementById('live-status-pill');
+  const setLiveStatus = (text: string) => {
+    if (liveStatusPill) liveStatusPill.textContent = text;
+  };
   const tileFallbackBadge = document.getElementById('tile-fallback-badge');
   const zoomValueEl = document.getElementById('zoom-value');
   const zoomDescEl = document.getElementById('zoom-desc');
@@ -745,6 +751,12 @@ async function bootstrap(): Promise<void> {
     .then((r) => (r.ok ? r.json() : { type: 'FeatureCollection', features: [] }))
     .catch(() => ({ type: 'FeatureCollection', features: [] })) as Promise<GeoJSON.FeatureCollection>;
 
+  const liveRulesPromise = Promise.all([
+    fetch('./data/rules/india_national_rules.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('./data/rules/india_states_rules.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('./data/rules/india_expressways.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]) as Promise<[NationalRules | null, StatesRulesFile | null, ExpresswaysFile | null]>;
+
   const dataPromise = loadAtlasData();
   const stateDetailLoader = createStateDetailLoader();
 
@@ -764,14 +776,17 @@ async function bootstrap(): Promise<void> {
     });
   }
 
-  const [atlasData, shieldAnchorsData] = await Promise.all([
+  const [atlasData, shieldAnchorsData, liveRules] = await Promise.all([
     dataPromise,
     shieldAnchorsPromise,
+    liveRulesPromise,
     new Promise<void>((resolve) => {
       if (map.isStyleLoaded()) resolve();
       else map.once('style.load', () => resolve());
     }),
   ]);
+  const [nationalRules, statesRulesFile, expresswaysRulesFile] = liveRules;
+  setLiveStatus(`Ready · India Backbone loaded (${atlasData.indiaMajor.features.length.toLocaleString()} corridors)`);
 
   registerSpeedShields(map, atlasData.uniqueLimits);
   for (const lim of atlasData.uniqueLimits) {
@@ -1338,7 +1353,97 @@ async function bootstrap(): Promise<void> {
     }
   };
 
+  // Live All-India z9+ Overpass viewport sources & layers (100m+100m ground-level school corridors)
+  map.addSource('live-roads', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+  });
+  map.addLayer({
+    id: 'live-roads-line',
+    type: 'line',
+    source: 'live-roads',
+    minzoom: 9,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': lineColorExprFor(filterState.vehicleClass),
+      'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.0, 14, 5.2],
+      'line-opacity': 0.85,
+    },
+  });
+  colorLayers.push('live-roads-line');
+  interactiveLayers.push('live-roads-line');
+
+  map.addSource('live-school-corridors', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+  });
+  map.addLayer({
+    id: 'live-school-corridors-line',
+    type: 'line',
+    source: 'live-school-corridors',
+    minzoom: 9,
+    layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
+    paint: {
+      'line-color': '#d97706',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 9, 6, 14, 12],
+      'line-opacity': 0.82,
+    },
+  });
+  schoolOverlayLayers.push('live-school-corridors-line');
+
+  map.addSource('live-school-points', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+  });
+  map.addLayer({
+    id: 'live-school-points-layer',
+    type: 'symbol',
+    source: 'live-school-points',
+    minzoom: 9,
+    layout: {
+      'icon-image': 'school-zone-badge',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.72, 13, 0.92],
+      'icon-allow-overlap': false,
+      'icon-padding': 4,
+      visibility: 'visible',
+    },
+  });
+  schoolOverlayLayers.push('live-school-points-layer');
+
+  let liveDebounceTimer: number | null = null;
+  let liveSeq = 0;
+  const scheduleLiveViewportFetch = () => {
+    if (map.getZoom() < 9) return;
+    if (liveDebounceTimer !== null) window.clearTimeout(liveDebounceTimer);
+    liveDebounceTimer = window.setTimeout(async () => {
+      const mySeq = ++liveSeq;
+      const b = map.getBounds();
+      setLiveStatus('Fetching local roads & school zones for viewport…');
+      try {
+        const res = await fetchLiveViewport(
+          b.getSouth(),
+          b.getWest(),
+          b.getNorth(),
+          b.getEast(),
+          filterState.showSchoolZones,
+          nationalRules,
+          statesRulesFile,
+          expresswaysRulesFile
+        );
+        if (mySeq !== liveSeq) return;
+        (map.getSource('live-roads') as maplibregl.GeoJSONSource | undefined)?.setData(res.roads);
+        (map.getSource('live-school-corridors') as maplibregl.GeoJSONSource | undefined)?.setData(res.schoolCorridors);
+        (map.getSource('live-school-points') as maplibregl.GeoJSONSource | undefined)?.setData(res.schoolPoints);
+        setLiveStatus(`Loaded ${res.roadCount} roads, ${res.schoolCount} school zones (${res.stateIso})`);
+      } catch {
+        if (mySeq !== liveSeq) return;
+        setLiveStatus('Live Overpass busy — showing cached India dataset');
+      }
+    }, 600);
+  };
+
   map.on('moveend', loadVisibleStatesIfZoomed);
+  map.on('moveend', scheduleLiveViewportFetch);
 
   // State quick-jump
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1431,4 +1536,8 @@ async function bootstrap(): Promise<void> {
   }
 }
 
-void bootstrap();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => void bootstrap(), { once: true });
+} else {
+  void bootstrap();
+}

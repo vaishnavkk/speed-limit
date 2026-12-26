@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "2.0.0",
+  "jurisdiction": "India (MoRTH National Baseline)",
+  "legalBasis": "MoRTH Notification S.O. 1522(E) dated 2018-04-06 (restored by Supreme Court Nov 2024; Section 112 MV Act, 1988)",
+  "tolerancePercent": 5,
+  "toleranceLegalBasis": "No cognizance under Section 183 MV Act, 1988 within 5% of maximum notified limit",
+  "effectiveDate": "2018-04-06",
+  "restoredDate": "2024-11",
+  "sources": [
+    {
+      "title": "MoRTH Notification S.O. 1522(E) dated 2018-04-06",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1539335"
+    },
+    {
+      "title": "Rajya Sabha Unstarred Question No. 418 Annexure-I (S.O. 1522(E))",
+      "url": "https://sansad.in/getFile/annex/271/AU418_BJUyqC.pdf?source=pqars"
+    },
+    {
+      "title": "Central Motor Vehicles (Driving) Regulations, 2017 — Reg. 16(5) & Reg. 14(5)(h)",
+      "url": "https://egazette.gov.in"
+    }
+  ],
+  "limits": {
+    "m1": {
+      "label": "Passenger cars / LMV (M1, up to 8 seats + driver)",
+      "expressway": 120,
+      "divided_4lane": 100,
+      "municipal": 70,
+      "other": 70
+    },
+    "two_wheeler": {
+      "label": "Motorcycles & scooters (2W / L1-L2)",
+      "expressway": 80,
+      "expressway_note": "80 km/h ONLY if permitted to ply on expressway; otherwise PROHIBITED",
+      "divided_4lane": 80,
+      "municipal": 60,
+      "other": 60,
+      "child_pillion_under_4y_kmh": 40
+    },
+    "m2_m3": {
+      "label": "Buses & passenger vehicles (M2/M3, 9+ seats)",
+      "expressway": 100,
+      "divided_4lane": 90,
+      "municipal": 60,
+      "other": 60
+    },
+    "goods_n": {
+      "label": "Goods vehicles (N1/N2/N3)",
+      "expressway": 80,
+      "divided_4lane": 80,
+      "municipal": 60,
+      "other": 60
+    },
+    "quadricycle": {
+      "label": "Quadricycles",
+      "expressway": "PROHIBITED",
+      "divided_4lane": 60,
+      "municipal": 50,
+      "other": 50
+    },
+    "three_wheeler": {
+      "label": "Three-wheelers (auto-rickshaws)",
+      "expressway": "PROHIBITED",
+      "divided_4lane": 50,
+      "municipal": 50,
+      "other": 50
+    }
+  },
+  "schoolZone": {
+    "maxSpeedKmh": 25,
+    "noOvertaking": true,
+    "corridorUpstreamM": 100,
+    "corridorDownstreamM": 100,
+    "advanceSignSitingM": {
+      "min": 45,
+      "max": 110,
+      "standard": "IRC:67"
+    },
+    "designStandard": "IRC:SP:32 (School Access Zone)",
+    "legalBasis": "Central Motor Vehicles (Driving) Regulations, 2017 — Reg. 16(5) (25 km/h max) & Reg. 14(5)(h) (no overtaking)",
+    "advisoryNote": "NRSB ADV-2025-01 recommends a 30 km/h advisory near schools where state orders do not specify 25 km/h; statutory signs under Section 116 MV Act always override.",
+    "excludeRoadClasses": ["motorway"],
+    "excludeElevatedOrTunnel": true
+  }
+}

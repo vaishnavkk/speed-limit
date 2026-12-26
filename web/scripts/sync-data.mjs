@@ -7,6 +7,8 @@ const webDir = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(webDir, '..');
 const targetDir = path.join(webDir, 'public', 'data');
 const targetStatesDir = path.join(targetDir, 'states');
+const targetRulesDir = path.join(targetDir, 'rules');
+const targetGeoDir = path.join(targetDir, 'geo');
 
 const customDbDir = process.env.DATABASE_DIR
   ? path.resolve(process.env.DATABASE_DIR)
@@ -63,6 +65,26 @@ const mappings = [
     label: 'Speed-limit shield anchors GeoJSON',
   },
   {
+    src: path.join(customRoadsDir, 'india_backbone.geojson'),
+    dest: path.join(targetGeoDir, 'india_backbone.geojson'),
+    label: 'India national backbone GeoJSON (<5 MB)',
+  },
+  {
+    src: path.join(customRulesDir, 'india_national_rules.json'),
+    dest: path.join(targetRulesDir, 'india_national_rules.json'),
+    label: 'India national rules JSON',
+  },
+  {
+    src: path.join(customRulesDir, 'india_states_rules.json'),
+    dest: path.join(targetRulesDir, 'india_states_rules.json'),
+    label: 'India 36-state rules JSON',
+  },
+  {
+    src: path.join(customRulesDir, 'india_expressways.json'),
+    dest: path.join(targetRulesDir, 'india_expressways.json'),
+    label: 'India expressways rules JSON',
+  },
+  {
     src: path.join(customDbDir, 'SCHEMA.md'),
     dest: path.join(targetDir, 'SCHEMA.md'),
     label: 'Database schema markdown',
@@ -76,6 +98,8 @@ const mappings = [
 
 fs.mkdirSync(targetDir, { recursive: true });
 fs.mkdirSync(targetStatesDir, { recursive: true });
+fs.mkdirSync(targetRulesDir, { recursive: true });
+fs.mkdirSync(targetGeoDir, { recursive: true });
 
 let copiedCount = 0;
 for (const { src, dest, label } of mappings) {

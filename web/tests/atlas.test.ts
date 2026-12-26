@@ -151,14 +151,15 @@ test('createStateDetailLoader lazy-loads, caches, and deduplicates state GeoJSON
     };
   });
 
-  assert.equal(getStateGeoJsonUrl('in-ld'), './data/states/IN-LD.geojson');
+  assert.equal(getStateGeoJsonUrl('in-ld').startsWith('./data/states/IN-LD.geojson'), true);
 
   // Concurrent requests for the same state should trigger only 1 fetch
   const [r1, r2] = await Promise.all([loader.loadState('IN-LD'), loader.loadState('in-ld')]);
   const r3 = await loader.loadState('IN-LD');
 
   assert.equal(fetchCount, 1);
-  assert.deepEqual(requestedUrls, ['./data/states/IN-LD.geojson']);
+  assert.equal(requestedUrls.length, 1);
+  assert.equal(requestedUrls[0]?.startsWith('./data/states/IN-LD.geojson'), true);
   assert.ok(r1 && r2 && r3);
   assert.equal(r1.collection.features.length, 1);
   assert.deepEqual(r1.uniqueLimits, [70]);

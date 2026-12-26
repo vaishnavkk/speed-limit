@@ -90,10 +90,10 @@ export async function fetchLiveViewport(
   const bbox = `${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)}`;
 
   const schoolQuery = includeSchools
-    ? `nwr["amenity"~"^(school|kindergarten)$"](${bbox});wr["landuse"="education"](${bbox});node["entrance"~"^(main|yes)$"](${bbox});`
+    ? `nwr["amenity"~"^(school|kindergarten)$"](${bbox});out center 120;wr["landuse"="education"](${bbox});out center 60;`
     : '';
 
-  const query = `[out:json][timeout:14];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$"](${bbox});${schoolQuery});out geom center 650;`;
+  const query = `[out:json][timeout:14];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$"](${bbox});out geom 500;${schoolQuery}`;
 
   const data = await postOverpass(query);
   const elements = data.elements ?? [];

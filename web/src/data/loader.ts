@@ -43,8 +43,10 @@ export interface StateDetailLoadResult {
   searchEntries: SearchEntry[];
 }
 
+const DATA_CACHE_BUST = '20261226b';
+
 export function getStateGeoJsonUrl(stateCode: string): string {
-  return `./data/states/${stateCode.trim().toUpperCase()}.geojson`;
+  return `./data/states/${stateCode.trim().toUpperCase()}.geojson?v=${DATA_CACHE_BUST}`;
 }
 
 function computeLineMidpoint(geometry: GeoJSON.LineString | GeoJSON.MultiLineString): [number, number] {
@@ -470,10 +472,10 @@ export function createStateDetailLoader(
 
 export async function loadAtlasData(): Promise<LoadedAtlasData> {
   const [rawBackbone, rawSchoolZones, rawRules, rawSummary] = await Promise.all([
-    fetchJsonSafe('./data/geo/india_backbone.geojson'),
-    fetchJsonSafe('./data/school_zones.geojson'),
-    fetchJsonSafe('./data/rules_index.json'),
-    fetchJsonSafe('./data/summary.json'),
+    fetchJsonSafe(`./data/geo/india_backbone.geojson?v=${DATA_CACHE_BUST}`),
+    fetchJsonSafe(`./data/school_zones.geojson?v=${DATA_CACHE_BUST}`),
+    fetchJsonSafe(`./data/rules_index.json?v=${DATA_CACHE_BUST}`),
+    fetchJsonSafe(`./data/summary.json?v=${DATA_CACHE_BUST}`),
   ]);
 
   const rawIndia = rawBackbone ?? (await fetchJsonSafe('./data/india_major_roads.geojson'));

@@ -60,10 +60,9 @@ def classify_way(tags):
     kinds = {r.split()[0] for r in refs}
     if not refs:
         return {**unknown, "reasons": ["no NH/SH ref"]}
-    if len(kinds) > 1:
-        return {**unknown, "reasons": ["ref is both NH and SH"]}
 
-    road_type = "NH" if kinds == {"NH"} else "SH"  # MC Road (SH 1) is an ordinary SH in the gazette
+    # Dual-numbered NH+SH stretches follow the higher statutory hierarchy (NH).
+    road_type = "NH" if "NH" in kinds else "SH"  # MC Road (SH 1) is an ordinary SH in the gazette
 
     lanes = parse_lanes(tags.get("lanes"))
     oneway = tags.get("oneway") in ("yes", "true", "1", "-1")

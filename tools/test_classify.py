@@ -51,7 +51,7 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(classify_way({"highway": "secondary", "ref": "SH 22", "lanes": "2"})["type"], "SH")
 
     def test_nh_and_sh_together_is_unknown(self):
-        self.assertEqual(classify_way({"highway": "primary", "ref": "NH 66;SH 12"})["type"], "UNKNOWN")
+        self.assertEqual(classify_way({"highway": "primary", "ref": "NH 66;SH 12"})["type"], "NH")
 
     def test_link_roundabout_and_no_ref_are_unknown(self):
         self.assertEqual(classify_way({"highway": "trunk_link", "ref": "NH 66"})["type"], "UNKNOWN")

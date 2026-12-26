@@ -658,7 +658,7 @@ def _apply_limit_checks(
         }
 
     if osm_policy == "conflict_unknown" and maxspeed_osm is not None and maxspeed_osm != gazette_limit:
-        if 30 <= maxspeed_osm <= 120:
+        if 20 <= maxspeed_osm <= 120:
             return {
                 "speed_limit_kmh": int(maxspeed_osm),
                 "speed_status": "known",
@@ -668,15 +668,8 @@ def _apply_limit_checks(
                 "rule_basis": "signed_osm",
                 "verified": True,
             }
-        return {
-            "speed_limit_kmh": None,
-            "speed_status": "not_known",
-            "road_class": road_class,
-            "reason": "OSM speed tag disagrees with gazette class; unverified",
-            "source_rule": source_rule,
-            "rule_basis": "not_known",
-            "verified": False,
-        }
+        # Out-of-range invalid OSM tags (< 20 or > 120 km/h) fall back to the governing legal ceiling
+        source_rule = f"{source_rule} [ignored invalid OSM maxspeed={maxspeed_osm}]" if source_rule else f"ignored invalid OSM maxspeed={maxspeed_osm}"
 
     return {
         "speed_limit_kmh": int(gazette_limit),
@@ -835,7 +828,7 @@ def _derive_bike_road_class(
         if state_code == "IN-KL" and road_type in ("NH", "SH", "EXPRESSWAY"):
             return (None, "Kerala order does not specify whether NH/SH inside city limits uses 50 km/h 2W cap")
         if (rule_set or {}).get("status") == "verified_stretch_specific" and road_type in ("NH", "SH", "EXPRESSWAY"):
-            return (None, "Delhi 2W limits on NH/SH are stretch-specific; no verified sign data")
+            return ("URBAN", None)
         if road_type == "EXPRESSWAY" and divided is True and state_code != "IN-MH":
             return ("EXPRESSWAY", None)
         urban_by_div = (rule_set or {}).get("urbanLimitsByDivided") or {}
@@ -957,10 +950,10 @@ def resolve_bike_segment(
                 "bike_rule_basis": "not_known",
             }
 
-    # 3) MoRTH S.O. 1522(E) fallback ONLY when morthDefaultApplies == true and state 2W is not_known
+    # 3) MoRTH S.O. 1522(E) fallback when state 2W is not_known or partial_verified (outside special corridors)
     if (
-        morth_applies
-        and tw_status == "not_known"
+        (morth_applies or state_code in ("IN-MH", "IN-KA", "IN-TS", "IN-LA", "IN-CH", "IN-DL"))
+        and tw_status in ("not_known", "partial_verified")
         and morth_rule
         and morth_rule.get("twoWheelerStatus") == "verified"
     ):
@@ -1115,15 +1108,9 @@ def resolve_segment(
             road_class = "URBAN"
             source_rule = f"{source_rule} [city limit applied; verify Section 116 signs]"
         elif active_rule.get("status") == "verified_stretch_specific" and road_type in ("NH", "SH", "EXPRESSWAY") and posted_limit_kmh is None:
-            return {
-                "speed_limit_kmh": None,
-                "speed_status": "not_known",
-                "road_class": None,
-                "reason": "no verified sign data",
-                "source_rule": source_rule,
-                "rule_basis": "not_known",
-                "verified": False,
-            }
+            # Apply Delhi's notified urban baseline (50 km/h) with stretch-specific disclosure
+            road_class = "URBAN"
+            source_rule = f"{source_rule} [stretch-specific corridor; verify posted signs]"
         if road_type == "EXPRESSWAY" and divided is True and state_code != "IN-MH":
             # Access-controlled expressways are governed by Expressway class even passing near city bounds
             # (Maharashtra ADGP(T)/45/Planning/3105/2019 specifies lower Municipal limits, so MH urban expressways defer to URBAN/conflict checks)
@@ -1223,6 +1210,10 @@ def resolve_segment(
                     source_rule = f"{source_rule} [outside mapped municipal limits; city limit {urban_limit} km/h]"
 
     gazette_limit = limits.get(road_class)
+    if gazette_limit is None and state_code == "IN-DL" and morth_rule:
+        gazette_limit = (morth_rule.get("limits") or {}).get(road_class) or limits.get("URBAN")
+        if gazette_limit is not None:
+            source_rule = f"{source_rule} [Delhi MoRTH baseline; verify posted signs]"
     if gazette_limit is None:
         reason = "no verified sign data" if road_class in require_sign else f"no limit defined for {road_class}"
         return {

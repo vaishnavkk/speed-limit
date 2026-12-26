@@ -1,0 +1,70 @@
+name: Build India Speed-Limit PMTiles
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "database/roads/states/**"
+      - "database/roads/school_zones.geojson"
+      - ".github/workflows/build-pmtiles.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-pmtiles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tippecanoe dependencies and build tippecanoe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libsqlite3-dev zlib1g-dev git
+          git clone --depth 1 https://github.com/felt/tippecanoe.git /tmp/tippecanoe
+          make -C /tmp/tippecanoe -j$(nproc)
+          sudo make -C /tmp/tippecanoe install
+          tippecanoe --version
+
+      - name: Compile states + school_zones into india_speed_limits.pmtiles
+        run: |
+          mkdir -p database/roads
+          tippecanoe \
+            -o database/roads/india_speed_limits.pmtiles \
+            -Z4 -z14 \
+            --force \
+            --coalesce-densest-as-needed \
+            --extend-zooms-if-still-dropping \
+            --named-layer=roads:database/roads/states/*.geojson \
+            --named-layer=school_zones:database/roads/school_zones.geojson
+          ls -lh database/roads/india_speed_limits.pmtiles
+
+      - name: Verify PMTiles stays well under GitHub 100 MB limit
+        run: |
+          SIZE=$(stat -c%s database/roads/india_speed_limits.pmtiles)
+          MAX=$((85 * 1024 * 1024))
+          echo "india_speed_limits.pmtiles size: $SIZE bytes"
+          if [ "$SIZE" -ge "$MAX" ]; then
+            echo "ERROR: PMTiles exceeds 85 MB safety threshold!"
+            exit 1
+          fi
+
+      - name: Upload PMTiles artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: india-speed-limits-pmtiles
+          path: database/roads/india_speed_limits.pmtiles
+
+      - name: Commit india_speed_limits.pmtiles to main (publishes to GitHub Pages via deploy-pages)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add database/roads/india_speed_limits.pmtiles
+          if git diff --cached --quiet; then
+            echo "No PMTiles change to commit."
+          else
+            git commit -m "chore(pmtiles): update india_speed_limits.pmtiles"
+            git push origin HEAD:main
+          fi

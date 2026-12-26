@@ -4,8 +4,10 @@ import './styles/atlas.css';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { Protocol as PMTilesProtocol } from 'pmtiles';
 import {
   createStateDetailLoader,
+  detectPmTilesUrl,
   findSearchMatch,
   findStateRuleForSegment,
   loadAtlasData,
@@ -38,6 +40,8 @@ import {
 import { toRoadProperties } from './utils/format.ts';
 
 maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
+const pmtilesProtocol = new PMTilesProtocol();
+maplibregl.addProtocol('pmtiles', pmtilesProtocol.tile);
 
 type RoadClassFilter = 'EXPRESSWAY' | 'NH' | 'SH' | 'OTHER';
 const SPEED_STATUS_FILTERS = new Set<FilterState['speedStatus']>(['all', 'known', 'not_known', 'prohibited']);
@@ -81,7 +85,7 @@ const MUTED_CORRIDOR_COLORS = [
   '#7c8591',
 ] as unknown as ExpressionSpecification;
 
-const PROHIBITED_CRIMSON = '#b91c1c';
+const PROHIBITED_CRIMSON = '#DC2626';
 
 function statusExprFor(vehicle: VehicleClass): ExpressionSpecification {
   if (vehicle === 'bike') {
@@ -99,12 +103,25 @@ function limitExprFor(vehicle: VehicleClass): ExpressionSpecification {
 
 function lineColorExprFor(vehicle: VehicleClass): ExpressionSpecification {
   const status = statusExprFor(vehicle);
+  const lim = ['coalesce', limitExprFor(vehicle), -1];
   return [
     'case',
     ['==', status, 'prohibited'],
     PROHIBITED_CRIMSON,
     ['==', status, 'not_known'],
     MUTED_CORRIDOR_COLORS,
+    ['<=', lim, 30],
+    '#EF4444', // School / Residential
+    ['<=', lim, 50],
+    '#F59E0B', // City / Urban
+    ['<=', lim, 60],
+    '#84CC16', // 2W / Rural
+    ['<=', lim, 80],
+    '#0EA5E9', // SH / MDR / Other
+    ['<=', lim, 100],
+    '#4F46E5', // 4L/6L NH
+    ['>=', lim, 110],
+    '#9333EA', // Expressway 120 km/h
     ROAD_LINE_COLORS,
   ] as unknown as ExpressionSpecification;
 }
@@ -279,9 +296,9 @@ function addAtlasRoadLayers(
       filter: overviewFilter,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#ffffff',
-        'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.4, 6, 4.0],
-        'line-opacity': 0.85,
+        'line-color': '#1f2937',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.7, 6, 4.4],
+        'line-opacity': 0.52,
       },
     });
     registerFilter(overviewCasingId, overviewFilter, false);
@@ -301,9 +318,9 @@ function addAtlasRoadLayers(
           ['linear'],
           ['zoom'],
           4,
-          ['match', ['get', 'road_type'], 'EXPRESSWAY', 2.0, 1.35],
+          ['match', ['get', 'road_type'], 'EXPRESSWAY', 2.0, 1.5],
           6,
-          ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.0, 2.2],
+          ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.0, 2.4],
         ],
       },
     });
@@ -330,17 +347,17 @@ function addAtlasRoadLayers(
     filter: corridorFilter,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': '#ffffff',
+      'line-color': '#1f2937',
       'line-width': [
         'interpolate',
         ['linear'],
         ['zoom'],
         6,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 4.6, 'NH', 3.8, 2.4],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 4.6, 'NH', 4.0, 2.8],
         8.9,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 6.0, 'NH', 5.0, 3.8],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 6.4, 'NH', 5.4, 4.2],
       ],
-      'line-opacity': 0.88,
+      'line-opacity': 0.54,
     },
   });
   registerFilter(corridorCasingId, corridorFilter, options.excludeLoadedStates);
@@ -388,17 +405,17 @@ function addAtlasRoadLayers(
     filter: regionalFilter,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': '#ffffff',
+      'line-color': '#1f2937',
       'line-width': [
         'interpolate',
         ['linear'],
         ['zoom'],
         9,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 6.2, 'NH', 5.2, 'SH', 4.2, 3.0],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 6.4, 'NH', 5.6, 'SH', 4.6, 3.4],
         10.9,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 7.5, 'NH', 6.4, 'SH', 5.2, 4.0],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 7.8, 'NH', 6.8, 'SH', 5.6, 4.4],
       ],
-      'line-opacity': 0.9,
+      'line-opacity': 0.58,
     },
   });
   registerFilter(regionalCasingId, regionalFilter, options.excludeLoadedStates);
@@ -439,22 +456,25 @@ function addAtlasRoadLayers(
     type: 'line',
     source: sourceId,
     minzoom: 11,
+    filter: ['!=', ['get', 'road_type'], 'UNKNOWN'],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': '#ffffff',
+      'line-color': '#1f2937',
       'line-width': [
         'interpolate',
         ['linear'],
         ['zoom'],
         11,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 8.0, 'NH', 6.8, 'SH', 5.8, 4.8],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 8.2, 'NH', 7.2, 'SH', 6.2, 5.0],
+        12,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 8.6, 'NH', 7.6, 'SH', 6.6, 5.5],
         15,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 12.0, 'NH', 10.5, 'SH', 9.0, 7.5],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 12.6, 'NH', 11.4, 'SH', 10.0, 8.6],
       ],
-      'line-opacity': 0.92,
+      'line-opacity': 0.62,
     },
   });
-  registerFilter(detailCasingId, ['all'], options.excludeLoadedStates);
+  registerFilter(detailCasingId, ['!=', ['get', 'road_type'], 'UNKNOWN'], options.excludeLoadedStates);
 
   map.addLayer({
     id: detailKnownId,
@@ -464,20 +484,23 @@ function addAtlasRoadLayers(
     filter: ['==', statusExprFor(initialVehicle), 'known'] as unknown as FilterSpecification,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': ROAD_LINE_COLORS,
+      'line-color': lineColorExpr,
       'line-width': [
         'interpolate',
         ['linear'],
         ['zoom'],
         11,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.4, 'NH', 4.5, 'SH', 3.6, 2.8],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.6, 'NH', 4.8, 'SH', 4.0, 3.2],
+        12,
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 6.2, 'NH', 5.5, 'SH', 4.8, 4.0],
         15,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 8.6, 'NH', 7.2, 'SH', 6.0, 4.8],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 9.8, 'NH', 9.0, 'SH', 7.8, 6.4],
       ],
     },
   });
   registerFilter(detailKnownId, ['all'], options.excludeLoadedStates, 'known');
   interactiveLayers.push(detailKnownId);
+  colorLayers.push(detailKnownId);
 
   map.addLayer({
     id: detailProhibitedId,
@@ -504,26 +527,26 @@ function addAtlasRoadLayers(
   registerFilter(detailProhibitedId, ['all'], options.excludeLoadedStates, 'prohibited');
   interactiveLayers.push(detailProhibitedId);
 
+  // Option A: Soften UNKNOWN ramps/roundabouts as quiet thin connector lines; no screaming dashed warning
   map.addLayer({
     id: detailUnknownId,
     type: 'line',
     source: sourceId,
     minzoom: 11,
     filter: ['==', statusExprFor(initialVehicle), 'not_known'] as unknown as FilterSpecification,
-    layout: { 'line-cap': 'butt', 'line-join': 'round' },
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': '#7c8591',
-      'line-dasharray': [2.5, 1.8],
+      'line-color': '#94a3b8',
       'line-width': [
         'interpolate',
         ['linear'],
         ['zoom'],
         11,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 4.4, 'NH', 3.8, 'SH', 3.2, 2.5],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 3.4, 'NH', 3.0, 'SH', 2.4, 1.8],
         15,
-        ['match', ['get', 'road_type'], 'EXPRESSWAY', 7.0, 'NH', 6.0, 'SH', 5.0, 4.0],
+        ['match', ['get', 'road_type'], 'EXPRESSWAY', 5.2, 'NH', 4.6, 'SH', 3.8, 2.8],
       ],
-      'line-opacity': 0.9,
+      'line-opacity': 0.65,
     },
   });
   registerFilter(detailUnknownId, ['all'], options.excludeLoadedStates, 'not_known');
@@ -566,10 +589,10 @@ function addAtlasRoadLayers(
     filter: ['==', statusExprFor(initialVehicle), 'known'] as unknown as FilterSpecification,
     layout: {
       'symbol-placement': 'line',
-      'symbol-spacing': 140,
+      'symbol-spacing': 350,
       'icon-image': shieldIconExpr,
       'icon-size': 0.85,
-      'icon-padding': 6,
+      'icon-padding': 8,
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
       'icon-rotation-alignment': 'viewport',
@@ -600,26 +623,31 @@ function addAtlasRoadLayers(
   });
   registerFilter(shieldDetailProhibitedId, ['all'], options.excludeLoadedStates, 'prohibited');
 
+  // Option A: Never show '?' badges on UNKNOWN non-carriageway ramps/roundabouts
   const shieldDetailUnknownId = `${sourceId}-shields-detail-unknown`;
+  const unknownShieldBaseFilter: FilterSpecification = ['!=', ['get', 'road_type'], 'UNKNOWN'];
   map.addLayer({
     id: shieldDetailUnknownId,
     type: 'symbol',
     source: sourceId,
     minzoom: 11,
-    filter: ['==', statusExprFor(initialVehicle), 'not_known'] as unknown as FilterSpecification,
+    filter: combineFilters(
+      unknownShieldBaseFilter,
+      ['==', statusExprFor(initialVehicle), 'not_known'] as unknown as FilterSpecification
+    ),
     layout: {
       'symbol-placement': 'line',
-      'symbol-spacing': 190,
+      'symbol-spacing': 350,
       'icon-image': 'shield-unknown',
       'icon-size': 0.76,
-      'icon-padding': 10,
+      'icon-padding': 8,
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
       'icon-rotation-alignment': 'viewport',
       'symbol-sort-key': 10,
     },
   });
-  registerFilter(shieldDetailUnknownId, ['all'], options.excludeLoadedStates, 'not_known');
+  registerFilter(shieldDetailUnknownId, unknownShieldBaseFilter, options.excludeLoadedStates, 'not_known');
 
   return { managed, interactiveLayers, colorLayers, shieldLayers, schoolCasingLayers };
 }
@@ -729,7 +757,7 @@ async function bootstrap(): Promise<void> {
 
   // Strictly enforce flat classic 2D road map across pointer, touch, and keyboard controls
   map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-right');
 
   let tileProbeChecked = false;
@@ -813,11 +841,20 @@ async function bootstrap(): Promise<void> {
   };
   updateVehicleUiLabels(filterState.vehicleClass);
 
-  map.addSource('india-major', {
-    type: 'geojson',
-    data: atlasData.indiaMajor,
-    tolerance: 0.4,
-  });
+  const pmTilesUrl = await detectPmTilesUrl();
+  if (pmTilesUrl) {
+    map.addSource('india-major', {
+      type: 'vector',
+      url: pmTilesUrl,
+    });
+    setLiveStatus('Ready · PMTiles vector tiles loaded');
+  } else {
+    map.addSource('india-major', {
+      type: 'geojson',
+      data: atlasData.indiaMajor,
+      tolerance: 0.4,
+    });
+  }
 
   const majorBuild = addAtlasRoadLayers(
     map,

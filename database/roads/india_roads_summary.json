@@ -1,23 +1,23 @@
 {
-  "generated_at": "2026-12-26T11:06:43Z",
+  "generated_at": "2026-12-26T15:55:20Z",
   "vehicle_class": "LMV_M1",
   "totals": {
-    "segments": 50842,
+    "segments": 50856,
     "total_km": 324012.58,
-    "known_segments": 48334,
-    "known_km": 319699.3,
-    "not_known_segments": 2508,
-    "not_known_km": 4313.28,
-    "known_pct_km": 98.67
+    "known_segments": 48933,
+    "known_km": 320739.07,
+    "not_known_segments": 1923,
+    "not_known_km": 3273.52,
+    "known_pct_km": 98.99
   },
   "bike_totals": {
-    "known_segments": 36390,
-    "known_km": 241353.07,
+    "known_segments": 48369,
+    "known_km": 318734.6,
     "prohibited_segments": 442,
     "prohibited_km": 1855.85,
-    "not_known_segments": 14010,
-    "not_known_km": 80803.66,
-    "known_pct_km": 74.49
+    "not_known_segments": 2045,
+    "not_known_km": 3422.13,
+    "known_pct_km": 98.37
   },
   "school_zone_totals": {
     "tagged_segments": 276,
@@ -70,14 +70,14 @@
     "EXPRESSWAY": {
       "segments": 2673,
       "total_km": 14979.61,
-      "known_km": 14831.39,
-      "not_known_km": 148.23
+      "known_km": 14979.61,
+      "not_known_km": 0.0
     },
     "NH": {
-      "segments": 28198,
-      "total_km": 173668.83,
-      "known_km": 173155.38,
-      "not_known_km": 513.45
+      "segments": 28331,
+      "total_km": 173995.03,
+      "known_km": 173981.46,
+      "not_known_km": 13.57
     },
     "OTHER": {
       "segments": 70,
@@ -88,94 +88,102 @@
     "SH": {
       "segments": 17867,
       "total_km": 131709.05,
-      "known_km": 131643.58,
-      "not_known_km": 65.47
+      "known_km": 131709.05,
+      "not_known_km": 0.0
     },
     "UNKNOWN": {
-      "segments": 2034,
-      "total_km": 3586.14,
+      "segments": 1915,
+      "total_km": 3259.95,
       "known_km": 0.0,
-      "not_known_km": 3586.14
+      "not_known_km": 3259.95
     }
   },
   "by_road_tier": {
     "expressway": {
       "segments": 2673,
       "total_km": 14979.61,
-      "known_km": 14831.39,
-      "not_known_km": 148.23
+      "known_km": 14979.61,
+      "not_known_km": 0.0
     },
     "nh": {
-      "segments": 28198,
-      "total_km": 173668.83,
-      "known_km": 173155.38,
-      "not_known_km": 513.45
+      "segments": 28331,
+      "total_km": 173995.03,
+      "known_km": 173981.46,
+      "not_known_km": 13.57
     },
     "sh": {
       "segments": 17867,
       "total_km": 131709.05,
-      "known_km": 131643.58,
-      "not_known_km": 65.47
+      "known_km": 131709.05,
+      "not_known_km": 0.0
     },
     "small": {
-      "segments": 2104,
-      "total_km": 3655.09,
+      "segments": 1985,
+      "total_km": 3328.9,
       "known_km": 68.95,
-      "not_known_km": 3586.14
+      "not_known_km": 3259.95
     }
   },
   "by_rule_basis": {
     "corridor_order": {
-      "segments": 1820,
-      "total_km": 4309.93
+      "segments": 1863,
+      "total_km": 4325.41
     },
     "morth_national_default": {
-      "segments": 27287,
-      "total_km": 229016.09
+      "segments": 27334,
+      "total_km": 229152.85
     },
     "not_known": {
-      "segments": 2508,
-      "total_km": 4313.28
+      "segments": 1923,
+      "total_km": 3273.52
     },
     "signed_osm": {
-      "segments": 10754,
-      "total_km": 32216.82
+      "segments": 11058,
+      "total_km": 32746.24
     },
     "state_gazette": {
-      "segments": 8473,
-      "total_km": 54156.46
+      "segments": 8678,
+      "total_km": 54514.57
     }
   },
   "bike_by_rule_basis": {
     "morth_default": {
-      "segments": 26367,
-      "total_km": 218122.37
+      "segments": 38030,
+      "total_km": 295110.05
     },
     "not_known": {
-      "segments": 14010,
-      "total_km": 80803.66
+      "segments": 2045,
+      "total_km": 3422.13
     },
     "state_corridor": {
-      "segments": 2064,
-      "total_km": 2476.47
+      "segments": 2107,
+      "total_km": 2491.96
     },
     "state_gazette": {
-      "segments": 8401,
-      "total_km": 22610.08
+      "segments": 8674,
+      "total_km": 22988.44
     }
   },
   "by_speed_limit": {
     "100": {
-      "segments": 8553,
-      "total_km": 46362.32
+      "segments": 8665,
+      "total_km": 46501.23
     },
     "110": {
       "segments": 7,
       "total_km": 18.04
     },
     "120": {
-      "segments": 1574,
-      "total_km": 11022.98
+      "segments": 1638,
+      "total_km": 11097.73
+    },
+    "20": {
+      "segments": 67,
+      "total_km": 258.23
+    },
+    "25": {
+      "segments": 14,
+      "total_km": 17.03
     },
     "30": {
       "segments": 239,
@@ -190,32 +198,32 @@
       "total_km": 36.25
     },
     "40": {
-      "segments": 1221,
-      "total_km": 2473.81
+      "segments": 1231,
+      "total_km": 2475.9
     },
     "45": {
       "segments": 452,
       "total_km": 751.25
     },
     "50": {
-      "segments": 1765,
-      "total_km": 5562.61
+      "segments": 1852,
+      "total_km": 5666.97
     },
     "55": {
       "segments": 9,
       "total_km": 18.0
     },
     "60": {
-      "segments": 4294,
-      "total_km": 17287.15
+      "segments": 4377,
+      "total_km": 17341.67
     },
     "65": {
       "segments": 40,
       "total_km": 82.76
     },
     "70": {
-      "segments": 23083,
-      "total_km": 213885.88
+      "segments": 23197,
+      "total_km": 214163.25
     },
     "73": {
       "segments": 1,
@@ -234,38 +242,26 @@
       "total_km": 10.08
     },
     "80": {
-      "segments": 5002,
-      "total_km": 12750.89
+      "segments": 5022,
+      "total_km": 12770.08
     },
     "85": {
-      "segments": 1010,
-      "total_km": 4393.25
+      "segments": 1034,
+      "total_km": 4484.93
     },
     "90": {
-      "segments": 1063,
-      "total_km": 4300.31
+      "segments": 1067,
+      "total_km": 4301.95
     },
     "not_known": {
-      "segments": 2508,
-      "total_km": 4313.28
+      "segments": 1923,
+      "total_km": 3273.52
     }
   },
   "by_unknown_reason": {
     "no NH/SH ref": {
       "segments": 480,
       "total_km": 2956.37
-    },
-    "no verified sign data": {
-      "segments": 371,
-      "total_km": 431.59
-    },
-    "ref is both NH and SH": {
-      "segments": 119,
-      "total_km": 326.19
-    },
-    "OSM speed tag disagrees with gazette class; unverified": {
-      "segments": 99,
-      "total_km": 281.03
     },
     "not a main carriageway": {
       "segments": 181,
@@ -279,13 +275,9 @@
       "segments": 66,
       "total_km": 60.05
     },
-    "no limit defined for EXPRESSWAY": {
-      "segments": 3,
-      "total_km": 13.7
-    },
-    "no limit defined for SH_OTHER": {
-      "segments": 1,
-      "total_km": 0.82
+    "no verified sign data": {
+      "segments": 8,
+      "total_km": 13.57
     }
   },
   "by_state": {
@@ -330,10 +322,10 @@
       "geojson_file": "states/IN-AP.geojson",
       "segments": 3401,
       "total_km": 23379.18,
-      "known_segments": 3270,
-      "known_km": 22939.99,
-      "not_known_segments": 131,
-      "not_known_km": 439.19,
+      "known_segments": 3273,
+      "known_km": 22940.14,
+      "not_known_segments": 128,
+      "not_known_km": 439.05,
       "bike_known_km": 22940.14,
       "bike_prohibited_km": 0.0,
       "bike_not_known_km": 439.05,
@@ -354,8 +346,8 @@
         "SH": {
           "segments": 1369,
           "total_km": 12808.99,
-          "known_km": 12808.85,
-          "not_known_km": 0.15
+          "known_km": 12808.99,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
           "segments": 128,
@@ -400,19 +392,19 @@
       "geojson_file": "states/IN-AS.geojson",
       "segments": 660,
       "total_km": 7704.24,
-      "known_segments": 639,
-      "known_km": 7662.66,
-      "not_known_segments": 21,
-      "not_known_km": 41.58,
-      "bike_known_km": 7662.66,
+      "known_segments": 641,
+      "known_km": 7702.54,
+      "not_known_segments": 19,
+      "not_known_km": 1.7,
+      "bike_known_km": 7702.54,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 41.58,
+      "bike_not_known_km": 1.7,
       "school_zone_segments": 0,
       "by_road_type": {
         "NH": {
-          "segments": 424,
-          "total_km": 4750.17,
-          "known_km": 4750.17,
+          "segments": 426,
+          "total_km": 4790.05,
+          "known_km": 4790.05,
           "not_known_km": 0.0
         },
         "SH": {
@@ -422,10 +414,10 @@
           "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 21,
-          "total_km": 41.58,
+          "segments": 19,
+          "total_km": 1.7,
           "known_km": 0.0,
-          "not_known_km": 41.58
+          "not_known_km": 1.7
         }
       }
     },
@@ -438,26 +430,26 @@
       "geojson_file": "states/IN-BR.geojson",
       "segments": 1299,
       "total_km": 9669.33,
-      "known_segments": 1252,
-      "known_km": 9647.45,
-      "not_known_segments": 47,
-      "not_known_km": 21.88,
-      "bike_known_km": 9651.18,
+      "known_segments": 1256,
+      "known_km": 9654.19,
+      "not_known_segments": 43,
+      "not_known_km": 15.14,
+      "bike_known_km": 9654.19,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 18.15,
+      "bike_not_known_km": 15.14,
       "school_zone_segments": 0,
       "by_road_type": {
         "EXPRESSWAY": {
           "segments": 62,
           "total_km": 158.72,
-          "known_km": 158.43,
-          "not_known_km": 0.29
+          "known_km": 158.72,
+          "not_known_km": 0.0
         },
         "NH": {
-          "segments": 983,
-          "total_km": 7031.39,
-          "known_km": 7027.96,
-          "not_known_km": 3.44
+          "segments": 985,
+          "total_km": 7034.41,
+          "known_km": 7034.41,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 209,
@@ -466,10 +458,10 @@
           "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 45,
-          "total_km": 18.15,
+          "segments": 43,
+          "total_km": 15.14,
           "known_km": 0.0,
-          "not_known_km": 18.15
+          "not_known_km": 15.14
         }
       }
     },
@@ -602,32 +594,32 @@
       "geojson_file": "states/IN-DL.geojson",
       "segments": 394,
       "total_km": 466.23,
-      "known_segments": 0,
-      "known_km": 0.0,
-      "not_known_segments": 394,
-      "not_known_km": 466.23,
-      "bike_known_km": 0.0,
+      "known_segments": 367,
+      "known_km": 432.54,
+      "not_known_segments": 27,
+      "not_known_km": 33.69,
+      "bike_known_km": 283.93,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 466.23,
+      "bike_not_known_km": 182.3,
       "school_zone_segments": 12,
       "by_road_type": {
         "EXPRESSWAY": {
           "segments": 121,
           "total_km": 147.8,
-          "known_km": 0.0,
-          "not_known_km": 147.8
+          "known_km": 147.8,
+          "not_known_km": 0.0
         },
         "NH": {
           "segments": 251,
           "total_km": 296.87,
-          "known_km": 0.0,
-          "not_known_km": 296.87
+          "known_km": 283.3,
+          "not_known_km": 13.57
         },
         "SH": {
           "segments": 3,
           "total_km": 1.44,
-          "known_km": 0.0,
-          "not_known_km": 1.44
+          "known_km": 1.44,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
           "segments": 19,
@@ -646,10 +638,10 @@
       "geojson_file": "states/IN-GA.geojson",
       "segments": 276,
       "total_km": 564.82,
-      "known_segments": 263,
-      "known_km": 520.23,
-      "not_known_segments": 13,
-      "not_known_km": 44.59,
+      "known_segments": 265,
+      "known_km": 522.29,
+      "not_known_segments": 11,
+      "not_known_km": 42.53,
       "bike_known_km": 522.29,
       "bike_prohibited_km": 0.0,
       "bike_not_known_km": 42.53,
@@ -658,8 +650,8 @@
         "NH": {
           "segments": 224,
           "total_km": 372.0,
-          "known_km": 369.94,
-          "not_known_km": 2.06
+          "known_km": 372.0,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 41,
@@ -682,15 +674,15 @@
       "two_wheeler_status": "not_known",
       "school_zone_limit_kmh": null,
       "geojson_file": "states/IN-GJ.geojson",
-      "segments": 3115,
+      "segments": 3116,
       "total_km": 25604.73,
-      "known_segments": 2970,
-      "known_km": 25447.96,
-      "not_known_segments": 145,
-      "not_known_km": 156.77,
-      "bike_known_km": 25447.96,
+      "known_segments": 2987,
+      "known_km": 25453.53,
+      "not_known_segments": 129,
+      "not_known_km": 151.21,
+      "bike_known_km": 25453.53,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 156.77,
+      "bike_not_known_km": 151.21,
       "school_zone_segments": 0,
       "by_road_type": {
         "EXPRESSWAY": {
@@ -700,9 +692,9 @@
           "not_known_km": 0.0
         },
         "NH": {
-          "segments": 953,
-          "total_km": 10035.95,
-          "known_km": 10035.95,
+          "segments": 970,
+          "total_km": 10041.52,
+          "known_km": 10041.52,
           "not_known_km": 0.0
         },
         "SH": {
@@ -712,10 +704,10 @@
           "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 145,
-          "total_km": 156.77,
+          "segments": 129,
+          "total_km": 151.21,
           "known_km": 0.0,
-          "not_known_km": 156.77
+          "not_known_km": 151.21
         }
       }
     },
@@ -728,10 +720,10 @@
       "geojson_file": "states/IN-HP.geojson",
       "segments": 462,
       "total_km": 3734.02,
-      "known_segments": 443,
-      "known_km": 3571.29,
-      "not_known_segments": 19,
-      "not_known_km": 162.73,
+      "known_segments": 456,
+      "known_km": 3733.58,
+      "not_known_segments": 6,
+      "not_known_km": 0.44,
       "bike_known_km": 3733.58,
       "bike_prohibited_km": 0.0,
       "bike_not_known_km": 0.44,
@@ -740,14 +732,14 @@
         "NH": {
           "segments": 317,
           "total_km": 2626.12,
-          "known_km": 2502.13,
-          "not_known_km": 123.99
+          "known_km": 2626.12,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 139,
           "total_km": 1107.46,
-          "known_km": 1069.16,
-          "not_known_km": 38.29
+          "known_km": 1107.46,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
           "segments": 6,
@@ -766,25 +758,25 @@
       "geojson_file": "states/IN-HR.geojson",
       "segments": 1450,
       "total_km": 8191.24,
-      "known_segments": 1343,
-      "known_km": 8058.51,
-      "not_known_segments": 107,
-      "not_known_km": 132.74,
-      "bike_known_km": 8058.6,
+      "known_segments": 1348,
+      "known_km": 8060.96,
+      "not_known_segments": 102,
+      "not_known_km": 130.28,
+      "bike_known_km": 8060.96,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 132.65,
+      "bike_not_known_km": 130.28,
       "school_zone_segments": 4,
       "by_road_type": {
         "EXPRESSWAY": {
           "segments": 317,
           "total_km": 1540.69,
-          "known_km": 1540.6,
-          "not_known_km": 0.09
+          "known_km": 1540.69,
+          "not_known_km": 0.0
         },
         "NH": {
-          "segments": 676,
-          "total_km": 4533.09,
-          "known_km": 4533.09,
+          "segments": 680,
+          "total_km": 4535.46,
+          "known_km": 4535.46,
           "not_known_km": 0.0
         },
         "SH": {
@@ -794,10 +786,10 @@
           "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 106,
-          "total_km": 132.65,
+          "segments": 102,
+          "total_km": 130.28,
           "known_km": 0.0,
-          "not_known_km": 132.65
+          "not_known_km": 130.28
         }
       }
     },
@@ -808,21 +800,21 @@
       "two_wheeler_status": "verified",
       "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-JH.geojson",
-      "segments": 720,
+      "segments": 736,
       "total_km": 5140.45,
-      "known_segments": 680,
-      "known_km": 4918.31,
-      "not_known_segments": 40,
-      "not_known_km": 222.13,
-      "bike_known_km": 4918.31,
+      "known_segments": 705,
+      "known_km": 5010.6,
+      "not_known_segments": 31,
+      "not_known_km": 129.85,
+      "bike_known_km": 5010.6,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 222.13,
+      "bike_not_known_km": 129.85,
       "school_zone_segments": 1,
       "by_road_type": {
         "NH": {
-          "segments": 519,
-          "total_km": 3905.36,
-          "known_km": 3905.36,
+          "segments": 544,
+          "total_km": 3997.64,
+          "known_km": 3997.64,
           "not_known_km": 0.0
         },
         "SH": {
@@ -832,10 +824,10 @@
           "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 40,
-          "total_km": 222.13,
+          "segments": 31,
+          "total_km": 129.85,
           "known_km": 0.0,
-          "not_known_km": 222.13
+          "not_known_km": 129.85
         }
       }
     },
@@ -886,38 +878,38 @@
       "geojson_file": "states/IN-KA.geojson",
       "segments": 4994,
       "total_km": 29819.45,
-      "known_segments": 4914,
-      "known_km": 29731.6,
-      "not_known_segments": 80,
-      "not_known_km": 87.85,
-      "bike_known_km": 0.0,
+      "known_segments": 4928,
+      "known_km": 29742.52,
+      "not_known_segments": 66,
+      "not_known_km": 76.93,
+      "bike_known_km": 29517.06,
       "bike_prohibited_km": 225.46,
-      "bike_not_known_km": 29593.99,
+      "bike_not_known_km": 76.93,
       "school_zone_segments": 40,
       "by_road_type": {
         "EXPRESSWAY": {
           "segments": 243,
           "total_km": 363.28,
-          "known_km": 363.25,
-          "not_known_km": 0.03
+          "known_km": 363.28,
+          "not_known_km": 0.0
         },
         "NH": {
-          "segments": 2771,
-          "total_km": 10523.44,
-          "known_km": 10519.24,
-          "not_known_km": 4.19
+          "segments": 2778,
+          "total_km": 10528.58,
+          "known_km": 10528.58,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 1907,
           "total_km": 18850.67,
-          "known_km": 18849.11,
-          "not_known_km": 1.56
+          "known_km": 18850.67,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 73,
-          "total_km": 82.07,
+          "segments": 66,
+          "total_km": 76.93,
           "known_km": 0.0,
-          "not_known_km": 82.07
+          "not_known_km": 76.93
         }
       }
     },
@@ -930,10 +922,10 @@
       "geojson_file": "states/IN-KL.geojson",
       "segments": 7097,
       "total_km": 6582.18,
-      "known_segments": 6913,
-      "known_km": 6441.97,
-      "not_known_segments": 184,
-      "not_known_km": 140.21,
+      "known_segments": 6918,
+      "known_km": 6443.51,
+      "not_known_segments": 179,
+      "not_known_km": 138.68,
       "bike_known_km": 6443.51,
       "bike_prohibited_km": 0.0,
       "bike_not_known_km": 138.68,
@@ -942,14 +934,14 @@
         "NH": {
           "segments": 3438,
           "total_km": 2374.76,
-          "known_km": 2373.26,
-          "not_known_km": 1.51
+          "known_km": 2374.76,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 3480,
           "total_km": 4068.74,
-          "known_km": 4068.71,
-          "not_known_km": 0.03
+          "known_km": 4068.74,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
           "segments": 179,
@@ -972,9 +964,9 @@
       "known_km": 788.21,
       "not_known_segments": 1,
       "not_known_km": 0.09,
-      "bike_known_km": 0.0,
+      "bike_known_km": 788.21,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 788.3,
+      "bike_not_known_km": 0.09,
       "school_zone_segments": 0,
       "by_road_type": {
         "NH": {
@@ -1030,40 +1022,40 @@
       "two_wheeler_status": "partial_verified",
       "school_zone_limit_kmh": null,
       "geojson_file": "states/IN-MH.geojson",
-      "segments": 5743,
+      "segments": 5746,
       "total_km": 41528.16,
-      "known_segments": 5582,
-      "known_km": 40785.96,
-      "not_known_segments": 161,
-      "not_known_km": 742.2,
-      "bike_known_km": 0.0,
+      "known_segments": 5624,
+      "known_km": 40882.7,
+      "not_known_segments": 122,
+      "not_known_km": 645.46,
+      "bike_known_km": 39252.3,
       "bike_prohibited_km": 1630.4,
-      "bike_not_known_km": 39897.76,
+      "bike_not_known_km": 645.46,
       "school_zone_segments": 30,
       "by_road_type": {
         "EXPRESSWAY": {
           "segments": 673,
           "total_km": 1848.14,
-          "known_km": 1848.13,
-          "not_known_km": 0.02
+          "known_km": 1848.14,
+          "not_known_km": 0.0
         },
         "NH": {
-          "segments": 3435,
-          "total_km": 22864.68,
-          "known_km": 22852.9,
-          "not_known_km": 11.78
+          "segments": 3452,
+          "total_km": 22943.5,
+          "known_km": 22943.5,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 1499,
           "total_km": 16091.06,
-          "known_km": 16084.94,
-          "not_known_km": 6.12
+          "known_km": 16091.06,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 136,
-          "total_km": 724.28,
+          "segments": 122,
+          "total_km": 645.46,
           "known_km": 0.0,
-          "not_known_km": 724.28
+          "not_known_km": 645.46
         }
       }
     },
@@ -1146,10 +1138,10 @@
       "geojson_file": "states/IN-MP.geojson",
       "segments": 1728,
       "total_km": 23559.21,
-      "known_segments": 1629,
-      "known_km": 23279.73,
-      "not_known_segments": 99,
-      "not_known_km": 279.48,
+      "known_segments": 1634,
+      "known_km": 23307.43,
+      "not_known_segments": 94,
+      "not_known_km": 251.78,
       "bike_known_km": 23307.43,
       "bike_prohibited_km": 0.0,
       "bike_not_known_km": 251.78,
@@ -1164,14 +1156,14 @@
         "NH": {
           "segments": 986,
           "total_km": 12070.05,
-          "known_km": 12042.6,
-          "not_known_km": 27.45
+          "known_km": 12070.05,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 640,
           "total_km": 10534.72,
-          "known_km": 10534.47,
-          "not_known_km": 0.25
+          "known_km": 10534.72,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
           "segments": 94,
@@ -1264,21 +1256,21 @@
       "two_wheeler_status": "verified",
       "school_zone_limit_kmh": null,
       "geojson_file": "states/IN-OD.geojson",
-      "segments": 761,
+      "segments": 760,
       "total_km": 10854.58,
-      "known_segments": 734,
-      "known_km": 10826.92,
-      "not_known_segments": 27,
-      "not_known_km": 27.65,
-      "bike_known_km": 10826.92,
+      "known_segments": 737,
+      "known_km": 10829.08,
+      "not_known_segments": 23,
+      "not_known_km": 25.5,
+      "bike_known_km": 10829.08,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 27.65,
+      "bike_not_known_km": 25.5,
       "school_zone_segments": 2,
       "by_road_type": {
         "NH": {
-          "segments": 483,
-          "total_km": 7020.41,
-          "known_km": 7020.41,
+          "segments": 486,
+          "total_km": 7022.57,
+          "known_km": 7022.57,
           "not_known_km": 0.0
         },
         "SH": {
@@ -1288,10 +1280,10 @@
           "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 27,
-          "total_km": 27.65,
+          "segments": 23,
+          "total_km": 25.5,
           "known_km": 0.0,
-          "not_known_km": 27.65
+          "not_known_km": 25.5
         }
       }
     },
@@ -1386,13 +1378,13 @@
       "geojson_file": "states/IN-RJ.geojson",
       "segments": 2411,
       "total_km": 30828.55,
-      "known_segments": 2299,
-      "known_km": 30768.36,
-      "not_known_segments": 112,
-      "not_known_km": 60.19,
-      "bike_known_km": 30776.39,
+      "known_segments": 2303,
+      "known_km": 30798.48,
+      "not_known_segments": 108,
+      "not_known_km": 30.06,
+      "bike_known_km": 30798.48,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 52.16,
+      "bike_not_known_km": 30.06,
       "school_zone_segments": 0,
       "by_road_type": {
         "EXPRESSWAY": {
@@ -1402,22 +1394,22 @@
           "not_known_km": 0.0
         },
         "NH": {
-          "segments": 1177,
-          "total_km": 13058.23,
-          "known_km": 13058.23,
+          "segments": 1180,
+          "total_km": 13080.33,
+          "known_km": 13080.33,
           "not_known_km": 0.0
         },
         "SH": {
           "segments": 1067,
           "total_km": 15455.78,
-          "known_km": 15447.75,
-          "not_known_km": 8.03
+          "known_km": 15455.78,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 111,
-          "total_km": 52.16,
+          "segments": 108,
+          "total_km": 30.06,
           "known_km": 0.0,
-          "not_known_km": 52.16
+          "not_known_km": 30.06
         }
       }
     },
@@ -1468,10 +1460,10 @@
       "geojson_file": "states/IN-TN.geojson",
       "segments": 5179,
       "total_km": 22090.17,
-      "known_segments": 5056,
-      "known_km": 22057.93,
-      "not_known_segments": 123,
-      "not_known_km": 32.24,
+      "known_segments": 5084,
+      "known_km": 22076.92,
+      "not_known_segments": 95,
+      "not_known_km": 13.25,
       "bike_known_km": 22076.92,
       "bike_prohibited_km": 0.0,
       "bike_not_known_km": 13.25,
@@ -1486,14 +1478,14 @@
         "NH": {
           "segments": 2756,
           "total_km": 9921.17,
-          "known_km": 9909.09,
-          "not_known_km": 12.08
+          "known_km": 9921.17,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 2300,
           "total_km": 11886.98,
-          "known_km": 11880.07,
-          "not_known_km": 6.91
+          "known_km": 11886.98,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
           "segments": 95,
@@ -1542,15 +1534,15 @@
       "two_wheeler_status": "partial_verified",
       "school_zone_limit_kmh": null,
       "geojson_file": "states/IN-TS.geojson",
-      "segments": 3435,
+      "segments": 3427,
       "total_km": 8565.37,
-      "known_segments": 3108,
-      "known_km": 7918.41,
-      "not_known_segments": 327,
-      "not_known_km": 646.96,
-      "bike_known_km": 620.62,
+      "known_segments": 3153,
+      "known_km": 7936.52,
+      "not_known_segments": 274,
+      "not_known_km": 628.85,
+      "bike_known_km": 7936.52,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 7944.76,
+      "bike_not_known_km": 628.85,
       "school_zone_segments": 50,
       "by_road_type": {
         "EXPRESSWAY": {
@@ -1560,9 +1552,9 @@
           "not_known_km": 0.0
         },
         "NH": {
-          "segments": 2091,
-          "total_km": 5865.96,
-          "known_km": 5865.96,
+          "segments": 2136,
+          "total_km": 5884.07,
+          "known_km": 5884.07,
           "not_known_km": 0.0
         },
         "SH": {
@@ -1572,10 +1564,10 @@
           "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 327,
-          "total_km": 646.96,
+          "segments": 274,
+          "total_km": 628.85,
           "known_km": 0.0,
-          "not_known_km": 646.96
+          "not_known_km": 628.85
         }
       }
     },
@@ -1674,15 +1666,15 @@
       "two_wheeler_status": "not_known",
       "school_zone_limit_kmh": null,
       "geojson_file": "states/IN-WB.geojson",
-      "segments": 1979,
+      "segments": 1982,
       "total_km": 8360.86,
-      "known_segments": 1888,
-      "known_km": 8266.68,
-      "not_known_segments": 91,
-      "not_known_km": 94.19,
-      "bike_known_km": 8299.44,
+      "known_segments": 1903,
+      "known_km": 8356.2,
+      "not_known_segments": 79,
+      "not_known_km": 4.66,
+      "bike_known_km": 8356.2,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 61.43,
+      "bike_not_known_km": 4.66,
       "school_zone_segments": 0,
       "by_road_type": {
         "EXPRESSWAY": {
@@ -1692,22 +1684,22 @@
           "not_known_km": 0.0
         },
         "NH": {
-          "segments": 822,
-          "total_km": 4812.31,
-          "known_km": 4782.24,
-          "not_known_km": 30.07
+          "segments": 830,
+          "total_km": 4869.07,
+          "known_km": 4869.07,
+          "not_known_km": 0.0
         },
         "SH": {
           "segments": 987,
           "total_km": 3361.69,
-          "known_km": 3359.0,
-          "not_known_km": 2.69
+          "known_km": 3361.69,
+          "not_known_km": 0.0
         },
         "UNKNOWN": {
-          "segments": 84,
-          "total_km": 61.43,
+          "segments": 79,
+          "total_km": 4.66,
           "known_km": 0.0,
-          "not_known_km": 61.43
+          "not_known_km": 4.66
         }
       }
     }

@@ -184,7 +184,15 @@ class BuildDatabaseTest(unittest.TestCase):
             "requireSignEvidence": ["NH_4_PLUS_LANE", "NH_OTHER"], "osmMaxspeedPolicy": "conflict_unknown",
         }
         r_dl = bd.resolve_segment("NH", 4, True, True, 60, None, dl_rule, "IN-DL", morth_rule=MORTH_FIXTURE)
-        self.assertEqual((r_dl["speed_status"], r_dl["reason"], r_dl["rule_basis"]), ("not_known", "no verified sign data", "not_known"))
+        self.assertEqual((r_dl["speed_status"], r_dl["speed_limit_kmh"], r_dl["rule_basis"]), ("known", 60, "signed_osm"))
+
+        # Signed 25 km/h school/hospital zone MUST be preserved (lower bound is 20 km/h, not 30 km/h)
+        r_25 = bd.resolve_segment("NH", 2, False, True, 25, None, dl_rule, "IN-DL", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_25["speed_status"], r_25["speed_limit_kmh"], r_25["rule_basis"]), ("known", 25, "signed_osm"))
+
+        # Invalid out-of-range OSM maxspeed (< 20 km/h or > 120 km/h) is ignored and falls back to legal ceiling
+        r_bad = bd.resolve_segment("NH", 4, True, True, 10, None, dl_rule, "IN-DL", morth_rule=MORTH_FIXTURE)
+        self.assertEqual((r_bad["speed_status"], r_bad["speed_limit_kmh"]), ("known", 50))
 
     def test_osm_urban_polygon_index_splits_inside_and_unknown_outside(self):
         with tempfile.TemporaryDirectory() as d:
@@ -539,7 +547,8 @@ class BuildDatabaseTest(unittest.TestCase):
         )
         self.assertEqual(b_atal["bike_status"], "prohibited")
         b_mh_nh = bd.resolve_bike_segment("NH", 4, True, False, "NH_4_PLUS_LANE", mh_rule, "IN-MH", morth_rule=MORTH_FIXTURE)
-        self.assertEqual((b_mh_nh["bike_status"], b_mh_nh["bike_limit_kmh"]), ("not_known", None))
+        # Outside prohibited expressways, MH falls back to MoRTH S.O. 1522(E) 2W limit (80 on 4L+ divided)
+        self.assertEqual((b_mh_nh["bike_status"], b_mh_nh["bike_limit_kmh"], b_mh_nh["bike_rule_basis"]), ("known", 80, "morth_default"))
 
         # Karnataka NH-275 Bengaluru-Mysuru Expressway prohibited
         ka_rule = {"jurisdiction": "Karnataka", "verified": False, "status": "partial_verified", "morthDefaultApplies": True, "twoWheelerStatus": "partial_verified", "twoWheelerLimits": {}}

@@ -43,7 +43,23 @@ export interface StateDetailLoadResult {
   searchEntries: SearchEntry[];
 }
 
-const DATA_CACHE_BUST = '20261226b';
+const DATA_CACHE_BUST = '20261226c';
+
+export async function detectPmTilesUrl(): Promise<string | null> {
+  const candidates = [
+    './data/india_speed_limits.pmtiles',
+    './database/roads/india_speed_limits.pmtiles',
+  ];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { method: 'HEAD' });
+      if (res.ok) return `pmtiles://${new URL(url, window.location.href).href}`;
+    } catch {
+      // Fall back silently to GeoJSON assets
+    }
+  }
+  return null;
+}
 
 export function getStateGeoJsonUrl(stateCode: string): string {
   return `./data/states/${stateCode.trim().toUpperCase()}.geojson?v=${DATA_CACHE_BUST}`;

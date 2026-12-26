@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 
-const STANDARD_LIMITS = [30, 40, 45, 50, 60, 65, 70, 75, 80, 85, 90, 100, 110, 120];
+const STANDARD_LIMITS = [25, 30, 40, 45, 50, 60, 65, 70, 75, 80, 85, 90, 100, 110, 120];
 
 function renderSpeedSignImage(label: string, isUnknown: boolean): ImageData {
   const size = 64; // 2x pixelRatio -> crisp 32px logical icon

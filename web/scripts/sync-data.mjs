@@ -70,6 +70,11 @@ const mappings = [
     label: 'India national backbone GeoJSON (<5 MB)',
   },
   {
+    src: path.join(customRoadsDir, 'india_speed_limits.pmtiles'),
+    dest: path.join(targetDir, 'india_speed_limits.pmtiles'),
+    label: 'India speed limits PMTiles vector archive',
+  },
+  {
     src: path.join(customRulesDir, 'india_national_rules.json'),
     dest: path.join(targetRulesDir, 'india_national_rules.json'),
     label: 'India national rules JSON',

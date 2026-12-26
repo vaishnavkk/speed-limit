@@ -554,68 +554,7 @@ function addAtlasRoadLayers(
   });
   registerFilter(refLabelId, refLabelFilter, options.excludeLoadedStates);
 
-  // 5. Speed Limit Shield Symbols (strictly decluttered per zoom tier)
-  if (options.includeOverview) {
-    const shieldOverviewFilter: FilterSpecification = [
-      'in',
-      ['get', 'road_type'],
-      ['literal', ['EXPRESSWAY', 'NH']],
-    ];
-    const shieldOverviewId = `${sourceId}-shields-overview`;
-    map.addLayer({
-      id: shieldOverviewId,
-      type: 'symbol',
-      source: sourceId,
-      minzoom: 4,
-      maxzoom: 6,
-      filter: combineFilters(
-        shieldOverviewFilter,
-        ['in', statusExprFor(initialVehicle), ['literal', ['known', 'prohibited']]] as unknown as FilterSpecification
-      ),
-      layout: {
-        'symbol-placement': 'line',
-        'symbol-spacing': 380,
-        'icon-image': shieldIconExpr,
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.54, 6, 0.66],
-        'icon-padding': 22,
-        'icon-allow-overlap': false,
-        'icon-ignore-placement': false,
-        'icon-rotation-alignment': 'viewport',
-        'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 2],
-      },
-    });
-    registerFilter(shieldOverviewId, shieldOverviewFilter, false, 'known');
-    shieldLayers.push(shieldOverviewId);
-  }
-
-  const shieldRegionalFilter: FilterSpecification = [
-    'in',
-    ['get', 'road_type'],
-    ['literal', ['EXPRESSWAY', 'NH', 'SH', 'MDR', 'OTHER', 'UNKNOWN']],
-  ];
-  const shieldRegionalId = `${sourceId}-shields-regional`;
-  map.addLayer({
-    id: shieldRegionalId,
-    type: 'symbol',
-    source: sourceId,
-    minzoom: 6.5,
-    maxzoom: 11,
-    filter: shieldRegionalFilter,
-    layout: {
-      'symbol-placement': 'line',
-      'symbol-spacing': 240,
-      'icon-image': shieldIconExpr,
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 6.5, 0.66, 10.5, 0.78],
-      'icon-padding': 14,
-      'icon-allow-overlap': false,
-      'icon-ignore-placement': false,
-      'icon-rotation-alignment': 'viewport',
-      'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 'SH', 3, 4],
-    },
-  });
-  registerFilter(shieldRegionalId, shieldRegionalFilter, options.excludeLoadedStates, 'known');
-  shieldLayers.push(shieldRegionalId);
-
+  // 5. Speed Limit Shield Symbols (z11+ line-placed; z3.5–z11 use crisp Point anchors from speed_shields.geojson)
   const shieldDetailKnownId = `${sourceId}-shields-detail-known`;
   map.addLayer({
     id: shieldDetailKnownId,
@@ -759,7 +698,16 @@ async function bootstrap(): Promise<void> {
     pitchWithRotate: false,
     dragRotate: false,
     touchPitch: false,
+    fadeDuration: 150,
     attributionControl: { compact: true },
+  });
+
+  // Defensive dynamic icon generator so no numeric speed limit shield ever renders blank
+  map.on('styleimagemissing', (evt) => {
+    const m = /^shield-(\d+)$/.exec(evt.id);
+    if (m) {
+      ensureSpeedShield(map, Number(m[1]));
+    }
   });
 
   // Strictly enforce flat classic 2D road map across pointer, touch, and keyboard controls
@@ -791,6 +739,12 @@ async function bootstrap(): Promise<void> {
     updateZoomTierHud(map.getZoom(), zoomValueEl, zoomDescEl);
   });
 
+  const shieldAnchorsPromise = fetch(
+    new URL('./data/speed_shields.geojson', window.location.href).href
+  )
+    .then((r) => (r.ok ? r.json() : { type: 'FeatureCollection', features: [] }))
+    .catch(() => ({ type: 'FeatureCollection', features: [] })) as Promise<GeoJSON.FeatureCollection>;
+
   const dataPromise = loadAtlasData();
   const stateDetailLoader = createStateDetailLoader();
 
@@ -810,8 +764,9 @@ async function bootstrap(): Promise<void> {
     });
   }
 
-  const [atlasData] = await Promise.all([
+  const [atlasData, shieldAnchorsData] = await Promise.all([
     dataPromise,
+    shieldAnchorsPromise,
     new Promise<void>((resolve) => {
       if (map.isStyleLoaded()) resolve();
       else map.once('style.load', () => resolve());
@@ -852,6 +807,99 @@ async function bootstrap(): Promise<void> {
   const schoolCasingLayers: string[] = [...majorBuild.schoolCasingLayers];
   const mountedStates = new Set<string>();
   const excludedMajorStateCodes: string[] = [];
+
+  // Crisp, evenly spaced Point-based speed shields for z3.5–z11 (separate Car & Bike layers for instant 0ms toggle)
+  const carShieldAnchorLayerIds: string[] = [];
+  const bikeShieldAnchorLayerIds: string[] = [];
+  const managedShieldAnchorMeta: { layerId: string; baseFilter: FilterSpecification; vehicle: VehicleClass }[] = [];
+
+  if (Array.isArray(shieldAnchorsData.features) && shieldAnchorsData.features.length > 0) {
+    for (const f of shieldAnchorsData.features) {
+      const p = (f.properties ?? {}) as Record<string, unknown>;
+      if (typeof p.speed_limit_kmh === 'number') ensureSpeedShield(map, p.speed_limit_kmh);
+      if (typeof p.bike_limit_kmh === 'number') ensureSpeedShield(map, p.bike_limit_kmh);
+    }
+
+    map.addSource('speed-shields', {
+      type: 'geojson',
+      data: shieldAnchorsData,
+    });
+
+    const anchorSpecs: { suffix: string; minzoom: number; maxzoom: number; maxTier: number; iconSize: ExpressionSpecification; padding: number }[] = [
+      {
+        suffix: 't1',
+        minzoom: 3.5,
+        maxzoom: 6,
+        maxTier: 1,
+        iconSize: ['interpolate', ['linear'], ['zoom'], 3.5, 0.54, 6, 0.72] as unknown as ExpressionSpecification,
+        padding: 4,
+      },
+      {
+        suffix: 't2',
+        minzoom: 6,
+        maxzoom: 8,
+        maxTier: 2,
+        iconSize: ['interpolate', ['linear'], ['zoom'], 6, 0.68, 8, 0.78] as unknown as ExpressionSpecification,
+        padding: 5,
+      },
+      {
+        suffix: 't3',
+        minzoom: 8,
+        maxzoom: 11,
+        maxTier: 3,
+        iconSize: ['interpolate', ['linear'], ['zoom'], 8, 0.74, 10.9, 0.84] as unknown as ExpressionSpecification,
+        padding: 4,
+      },
+    ];
+
+    for (const vehicle of ['car', 'bike'] as const) {
+      const targetList = vehicle === 'car' ? carShieldAnchorLayerIds : bikeShieldAnchorLayerIds;
+      const vStatusExpr = statusExprFor(vehicle);
+      const vIconExpr = shieldIconExprFor(vehicle);
+
+      for (const spec of anchorSpecs) {
+        const layerId = `speed-shields-${vehicle}-${spec.suffix}`;
+        const baseTierFilter: FilterSpecification = ['<=', ['get', 'tier'], spec.maxTier];
+        map.addLayer({
+          id: layerId,
+          type: 'symbol',
+          source: 'speed-shields',
+          minzoom: spec.minzoom,
+          maxzoom: spec.maxzoom,
+          filter: combineFilters(
+            baseTierFilter,
+            ['in', vStatusExpr, ['literal', ['known', 'prohibited']]] as unknown as FilterSpecification
+          ),
+          layout: {
+            visibility: filterState.vehicleClass === vehicle ? 'visible' : 'none',
+            'symbol-placement': 'point',
+            'icon-image': vIconExpr,
+            'icon-size': spec.iconSize,
+            'icon-padding': spec.padding,
+            'icon-allow-overlap': false,
+            'icon-ignore-placement': false,
+            'symbol-sort-key': ['match', ['get', 'road_type'], 'EXPRESSWAY', 1, 'NH', 2, 'SH', 3, 4],
+            'text-field': ['coalesce', ['get', 'ref'], ''],
+            'text-font': ['Noto Sans Bold'],
+            'text-size': spec.maxTier === 1 ? 9.5 : 10,
+            'text-offset': [0, 1.55],
+            'text-anchor': 'top',
+            'text-optional': true,
+          },
+          paint: {
+            'text-color': '#2b2620',
+            'text-halo-color': '#faf6ec',
+            'text-halo-width': 1.6,
+          },
+        });
+        managedShieldAnchorMeta.push({ layerId, baseFilter: baseTierFilter, vehicle });
+        targetList.push(layerId);
+        interactiveLayers.push(layerId);
+      }
+    }
+  }
+
+  const shieldAnchorLayerIds: string[] = [...carShieldAnchorLayerIds, ...bikeShieldAnchorLayerIds];
 
   // Optional School Zones GeoJSON overlay (z9+)
   const schoolOverlayLayers: string[] = [];
@@ -974,11 +1022,31 @@ async function bootstrap(): Promise<void> {
       }
     }
 
+    // Instant 0ms GPU visibility toggle for Car (M1) vs Bike (2W) point shields
+    for (const meta of managedShieldAnchorMeta) {
+      if (!map.getLayer(meta.layerId)) continue;
+      const isActiveVehicle = meta.vehicle === filterState.vehicleClass;
+      map.setLayoutProperty(meta.layerId, 'visibility', isActiveVehicle ? 'visible' : 'none');
+      if (isActiveVehicle) {
+        const vStatusClause: FilterSpecification = ['in', statusExpr, ['literal', ['known', 'prohibited']]] as unknown as FilterSpecification;
+        map.setFilter(meta.layerId, combineFilters(meta.baseFilter, vStatusClause, ...userClauses));
+      }
+    }
+
     // Toggle School Zone layers visibility
     const schoolVis = filterState.showSchoolZones ? 'visible' : 'none';
     for (const layerId of [...schoolCasingLayers, ...schoolOverlayLayers]) {
       if (map.getLayer(layerId)) {
         map.setLayoutProperty(layerId, 'visibility', schoolVis);
+      }
+    }
+  };
+
+  // Always keep point speed-limit shields & school-zone badges on TOP of lazy-loaded state road lines
+  const keepOverlaysOnTop = () => {
+    for (const layerId of [...schoolOverlayLayers, ...shieldAnchorLayerIds]) {
+      if (map.getLayer(layerId)) {
+        map.moveLayer(layerId);
       }
     }
   };
@@ -1102,6 +1170,7 @@ async function bootstrap(): Promise<void> {
 
       mountedStates.add(stateCode);
       appendSuggestions(loaded.searchEntries);
+      keepOverlaysOnTop();
       applyFilters();
 
       // Defer hiding india-major z6+ segments for this state until its tiles are ready

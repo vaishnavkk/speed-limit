@@ -14,11 +14,11 @@ export const INDIA_VIEWPORT: StateViewport = {
   key: 'india',
   isoCode: null,
   label: 'India Overview',
-  center: [79.0, 21.8],
-  zoom: 4.5,
+  center: [82.2, 22.1],
+  zoom: 4.15,
   bounds: [
     [68.0, 6.5],
-    [97.5, 35.5],
+    [97.5, 37.2],
   ],
 };
 

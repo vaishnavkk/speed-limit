@@ -58,6 +58,11 @@ const mappings = [
     label: 'School zones GeoJSON',
   },
   {
+    src: path.join(customRoadsDir, 'speed_shields.geojson'),
+    dest: path.join(targetDir, 'speed_shields.geojson'),
+    label: 'Speed-limit shield anchors GeoJSON',
+  },
+  {
     src: path.join(customDbDir, 'SCHEMA.md'),
     dest: path.join(targetDir, 'SCHEMA.md'),
     label: 'Database schema markdown',

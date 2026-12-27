@@ -897,6 +897,100 @@ body {
   background-color: #f3efe4;
 }
 
+/* Modern UI Chart Cards & KPI Progress Meters (zero extra deps) */
+.kpi-meter {
+  display: flex;
+  gap: 1px;
+  inline-size: 100%;
+  block-size: 5px;
+  border-radius: 999px;
+  background-color: #e5e7eb;
+  overflow: hidden;
+  margin-block-start: 0.45rem;
+}
+
+.kpi-meter-fill {
+  block-size: 100%;
+  border-radius: 999px;
+  transition: width 260ms ease;
+}
+
+.kpi-meter-fill.is-indigo,
+.bar-fill.is-indigo { background-color: #4f46e5; }
+.kpi-meter-fill.is-emerald,
+.bar-fill.is-emerald { background-color: #16a34a; }
+.kpi-meter-fill.is-crimson,
+.bar-fill.is-crimson { background-color: #dc2626; }
+.bar-fill.is-sky { background-color: #0ea5e9; }
+.bar-fill.is-purple { background-color: #9333ea; }
+.bar-fill.is-slate { background-color: #94a3b8; }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.875rem;
+  margin-block: 0.875rem 1.125rem;
+}
+
+.chart-card {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--atlas-border);
+  border-radius: 8px;
+  background-color: var(--atlas-surface);
+  box-shadow: 0 1px 3px rgba(30, 36, 43, 0.05);
+}
+
+.chart-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-ink-muted);
+}
+
+.bar-row {
+  margin-block-end: 0.5625rem;
+}
+
+.bar-row:last-child {
+  margin-block-end: 0;
+}
+
+.bar-row-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.25rem;
+  font-size: 0.78rem;
+}
+
+.bar-label {
+  font-weight: 600;
+  color: var(--atlas-ink);
+}
+
+.bar-value {
+  color: var(--atlas-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar-track {
+  inline-size: 100%;
+  block-size: 8px;
+  border-radius: 999px;
+  background-color: #efebe1;
+  overflow: hidden;
+}
+
+.bar-fill {
+  block-size: 100%;
+  border-radius: 999px;
+  transition: width 280ms ease;
+}
+
 .map-canvas {
   inline-size: 100%;
   block-size: 100%;

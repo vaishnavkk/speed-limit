@@ -85,12 +85,69 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
   const bikeTotals = summary.bike_totals;
   const schoolTotals = summary.school_zone_totals;
 
+  const m1KnownPct = t.total_km > 0 ? Math.min(100, (t.known_km / t.total_km) * 100) : 0;
+  const bikeKnownPct =
+    bikeTotals && t.total_km > 0 ? Math.min(100, ((bikeTotals.known_km ?? 0) / t.total_km) * 100) : 0;
+  const bikeProhPct =
+    bikeTotals && t.total_km > 0 ? Math.min(100, ((bikeTotals.prohibited_km ?? 0) / t.total_km) * 100) : 0;
+
+  const roadTypeChartBars = summary.by_road_type
+    ? Object.entries(summary.by_road_type)
+        .map(([rtype, stats]) => {
+          const pct = stats.total_km > 0 ? Math.min(100, ((stats.known_km ?? 0) / stats.total_km) * 100) : 0;
+          return `
+            <div class="bar-row">
+              <div class="bar-row-meta">
+                <span class="bar-label">${escapeHtml(rtype)}</span>
+                <span class="bar-value">${pct.toFixed(1)}% · ${escapeHtml(formatKm(stats.total_km))}</span>
+              </div>
+              <div class="bar-track" role="img" aria-label="${escapeHtml(rtype)} ${pct.toFixed(1)}% known">
+                <div class="bar-fill is-indigo" style="width:${pct.toFixed(1)}%"></div>
+              </div>
+            </div>`;
+        })
+        .join('')
+    : '';
+
+  const maxBasisKm = summary.by_rule_basis
+    ? Math.max(1, ...Object.values(summary.by_rule_basis).map((s) => s.total_km))
+    : 1;
+  const ruleBasisChartBars = summary.by_rule_basis
+    ? Object.entries(summary.by_rule_basis)
+        .sort((a, b) => b[1].total_km - a[1].total_km)
+        .map(([basis, stats]) => {
+          const pct = Math.min(100, (stats.total_km / maxBasisKm) * 100);
+          const colorCls =
+            basis === 'signed_osm'
+              ? 'is-emerald'
+              : basis === 'state_gazette'
+                ? 'is-sky'
+                : basis === 'corridor_order'
+                  ? 'is-purple'
+                  : basis === 'not_known'
+                    ? 'is-slate'
+                    : 'is-indigo';
+          return `
+            <div class="bar-row">
+              <div class="bar-row-meta">
+                <span class="bar-label mono">${escapeHtml(basis)}</span>
+                <span class="bar-value">${formatNum(stats.segments)} segs · ${escapeHtml(formatKm(stats.total_km))}</span>
+              </div>
+              <div class="bar-track" role="img" aria-label="${escapeHtml(basis)} ${escapeHtml(formatKm(stats.total_km))}">
+                <div class="bar-fill ${colorCls}" style="width:${pct.toFixed(1)}%"></div>
+              </div>
+            </div>`;
+        })
+        .join('')
+    : '';
+
   const extraKpisHtml = [
     bikeTotals
       ? `<div class="kpi-card">
            <div class="kpi-label">Bike (2W) Known Limits</div>
            <div class="kpi-value">${formatNum(bikeTotals.known_segments)}</div>
            <div class="kpi-sub">${escapeHtml(formatKm(bikeTotals.known_km))}${isFiniteNumber(bikeTotals.known_pct_km) ? ` (${bikeTotals.known_pct_km.toFixed(2)}%)` : ''}</div>
+           <div class="kpi-meter"><div class="kpi-meter-fill is-emerald" style="width:${bikeKnownPct.toFixed(1)}%"></div><div class="kpi-meter-fill is-crimson" style="width:${bikeProhPct.toFixed(1)}%"></div></div>
          </div>
          <div class="kpi-card">
            <div class="kpi-label">Bike (2W) Prohibited</div>
@@ -129,6 +186,7 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
         <div class="kpi-label">Car (M1) Known Limits</div>
         <div class="kpi-value">${formatNum(t.known_segments)}</div>
         <div class="kpi-sub">${escapeHtml(formatKm(t.known_km))} (${escapeHtml(knownPctText)})</div>
+        <div class="kpi-meter"><div class="kpi-meter-fill is-indigo" style="width:${m1KnownPct.toFixed(1)}%"></div></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Car (M1) "Not known"</div>
@@ -137,6 +195,15 @@ function renderSummaryPanel(summary: DatabaseSummary | null): string {
       </div>
       ${extraKpisHtml}
     </div>
+
+    ${
+      roadTypeChartBars || ruleBasisChartBars
+        ? `<div class="charts-grid">
+             ${roadTypeChartBars ? `<div class="chart-card"><h3 class="chart-title">Coverage by Road Type (Car M1)</h3>${roadTypeChartBars}</div>` : ''}
+             ${ruleBasisChartBars ? `<div class="chart-card"><h3 class="chart-title">Distribution by Legal Rule Basis</h3>${ruleBasisChartBars}</div>` : ''}
+           </div>`
+        : ''
+    }
 
     ${
       ruleBasisRows

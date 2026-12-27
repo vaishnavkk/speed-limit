@@ -53,11 +53,17 @@ export function formatRoadTier(tier: string): string {
 
 function formatRuleBasis(basis: string | null): string {
   switch (basis) {
+    case 'signed_osm':
+      return 'Signed OSM maxspeed';
+    case 'expressway_override':
+      return 'Expressway Corridor Order';
     case 'state_gazette':
+    case 'state_override':
       return 'State Gazette Notification';
     case 'corridor_order':
       return 'Verified Corridor Order';
     case 'morth_national_default':
+    case 'morth_default':
       return 'MoRTH S.O. 1522(E) National Default';
     case 'not_known':
       return 'Not known';

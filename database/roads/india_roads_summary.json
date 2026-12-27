@@ -1,29 +1,29 @@
 {
-  "generated_at": "2026-12-26T15:55:20Z",
+  "generated_at": "2026-12-27T06:40:09Z",
   "vehicle_class": "LMV_M1",
   "totals": {
-    "segments": 50856,
+    "segments": 50925,
     "total_km": 324012.58,
-    "known_segments": 48933,
+    "known_segments": 49002,
     "known_km": 320739.07,
     "not_known_segments": 1923,
     "not_known_km": 3273.52,
     "known_pct_km": 98.99
   },
   "bike_totals": {
-    "known_segments": 48369,
-    "known_km": 318734.6,
-    "prohibited_segments": 442,
-    "prohibited_km": 1855.85,
-    "not_known_segments": 2045,
-    "not_known_km": 3422.13,
-    "known_pct_km": 98.37
+    "known_segments": 47282,
+    "known_km": 310257.88,
+    "prohibited_segments": 957,
+    "prohibited_km": 2630.03,
+    "not_known_segments": 2686,
+    "not_known_km": 11124.67,
+    "known_pct_km": 95.75
   },
   "school_zone_totals": {
     "tagged_segments": 276,
     "tagged_km": 511.21,
-    "with_verified_limit_segments": 72,
-    "with_verified_limit_km": 164.75,
+    "with_verified_limit_segments": 276,
+    "with_verified_limit_km": 511.21,
     "school_zone_features": 2072,
     "coverage_strategy": "geojson",
     "coverage_notes": []
@@ -68,7 +68,7 @@
   },
   "by_road_type": {
     "EXPRESSWAY": {
-      "segments": 2673,
+      "segments": 2742,
       "total_km": 14979.61,
       "known_km": 14979.61,
       "not_known_km": 0.0
@@ -100,7 +100,7 @@
   },
   "by_road_tier": {
     "expressway": {
-      "segments": 2673,
+      "segments": 2742,
       "total_km": 14979.61,
       "known_km": 14979.61,
       "not_known_km": 0.0
@@ -126,47 +126,47 @@
   },
   "by_rule_basis": {
     "corridor_order": {
-      "segments": 1863,
-      "total_km": 4325.41
+      "segments": 2339,
+      "total_km": 4876.83
     },
     "morth_national_default": {
-      "segments": 27334,
-      "total_km": 229152.85
+      "segments": 26433,
+      "total_km": 221186.04
     },
     "not_known": {
       "segments": 1923,
       "total_km": 3273.52
     },
     "signed_osm": {
-      "segments": 11058,
-      "total_km": 32746.24
+      "segments": 10933,
+      "total_km": 32520.96
     },
     "state_gazette": {
-      "segments": 8678,
-      "total_km": 54514.57
+      "segments": 9297,
+      "total_km": 62155.24
     }
   },
   "bike_by_rule_basis": {
     "morth_default": {
-      "segments": 38030,
-      "total_km": 295110.05
+      "segments": 30664,
+      "total_km": 240469.82
     },
     "not_known": {
-      "segments": 2045,
-      "total_km": 3422.13
+      "segments": 2686,
+      "total_km": 11124.67
     },
     "state_corridor": {
-      "segments": 2107,
-      "total_km": 2491.96
+      "segments": 2511,
+      "total_km": 3229.45
     },
     "state_gazette": {
-      "segments": 8674,
-      "total_km": 22988.44
+      "segments": 15064,
+      "total_km": 69188.64
     }
   },
   "by_speed_limit": {
     "100": {
-      "segments": 8665,
+      "segments": 8667,
       "total_km": 46501.23
     },
     "110": {
@@ -174,7 +174,7 @@
       "total_km": 18.04
     },
     "120": {
-      "segments": 1638,
+      "segments": 1702,
       "total_km": 11097.73
     },
     "20": {
@@ -214,16 +214,16 @@
       "total_km": 18.0
     },
     "60": {
-      "segments": 4377,
-      "total_km": 17341.67
+      "segments": 4378,
+      "total_km": 17352.55
     },
     "65": {
       "segments": 40,
       "total_km": 82.76
     },
     "70": {
-      "segments": 23197,
-      "total_km": 214163.25
+      "segments": 22613,
+      "total_km": 206856.49
     },
     "73": {
       "segments": 1,
@@ -242,8 +242,8 @@
       "total_km": 10.08
     },
     "80": {
-      "segments": 5022,
-      "total_km": 12770.08
+      "segments": 5608,
+      "total_km": 20065.97
     },
     "85": {
       "segments": 1034,
@@ -285,8 +285,8 @@
       "state": "Andaman and Nicobar Islands",
       "state_code": "IN-AN",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-AN.geojson",
       "segments": 23,
       "total_km": 333.13,
@@ -317,8 +317,8 @@
       "state": "Andhra Pradesh",
       "state_code": "IN-AP",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-AP.geojson",
       "segments": 3401,
       "total_km": 23379.18,
@@ -361,8 +361,8 @@
       "state": "Arunachal Pradesh",
       "state_code": "IN-AR",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-AR.geojson",
       "segments": 67,
       "total_km": 2426.92,
@@ -386,9 +386,9 @@
     "IN-AS": {
       "state": "Assam",
       "state_code": "IN-AS",
-      "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "verified_rules": true,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-AS.geojson",
       "segments": 660,
       "total_km": 7704.24,
@@ -396,9 +396,9 @@
       "known_km": 7702.54,
       "not_known_segments": 19,
       "not_known_km": 1.7,
-      "bike_known_km": 7702.54,
+      "bike_known_km": 0.0,
       "bike_prohibited_km": 0.0,
-      "bike_not_known_km": 1.7,
+      "bike_not_known_km": 7704.24,
       "school_zone_segments": 0,
       "by_road_type": {
         "NH": {
@@ -425,8 +425,8 @@
       "state": "Bihar",
       "state_code": "IN-BR",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-BR.geojson",
       "segments": 1299,
       "total_km": 9669.33,
@@ -469,8 +469,8 @@
       "state": "Chhattisgarh",
       "state_code": "IN-CG",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-CG.geojson",
       "segments": 332,
       "total_km": 6377.66,
@@ -552,7 +552,7 @@
       "state_code": "IN-DH",
       "verified_rules": false,
       "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-DH.geojson",
       "segments": 43,
       "total_km": 129.1,
@@ -590,7 +590,7 @@
       "state_code": "IN-DL",
       "verified_rules": true,
       "two_wheeler_status": "verified",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-DL.geojson",
       "segments": 394,
       "total_km": 466.23,
@@ -634,7 +634,7 @@
       "state_code": "IN-GA",
       "verified_rules": false,
       "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-GA.geojson",
       "segments": 276,
       "total_km": 564.82,
@@ -671,8 +671,8 @@
       "state": "Gujarat",
       "state_code": "IN-GJ",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-GJ.geojson",
       "segments": 3116,
       "total_km": 25604.73,
@@ -680,8 +680,8 @@
       "known_km": 25453.53,
       "not_known_segments": 129,
       "not_known_km": 151.21,
-      "bike_known_km": 25453.53,
-      "bike_prohibited_km": 0.0,
+      "bike_known_km": 25267.8,
+      "bike_prohibited_km": 185.73,
       "bike_not_known_km": 151.21,
       "school_zone_segments": 0,
       "by_road_type": {
@@ -715,8 +715,8 @@
       "state": "Himachal Pradesh",
       "state_code": "IN-HP",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-HP.geojson",
       "segments": 462,
       "total_km": 3734.02,
@@ -754,21 +754,21 @@
       "state_code": "IN-HR",
       "verified_rules": false,
       "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-HR.geojson",
-      "segments": 1450,
+      "segments": 1452,
       "total_km": 8191.24,
-      "known_segments": 1348,
+      "known_segments": 1350,
       "known_km": 8060.96,
       "not_known_segments": 102,
       "not_known_km": 130.28,
-      "bike_known_km": 8060.96,
-      "bike_prohibited_km": 0.0,
+      "bike_known_km": 7861.72,
+      "bike_prohibited_km": 199.24,
       "bike_not_known_km": 130.28,
       "school_zone_segments": 4,
       "by_road_type": {
         "EXPRESSWAY": {
-          "segments": 317,
+          "segments": 319,
           "total_km": 1540.69,
           "known_km": 1540.69,
           "not_known_km": 0.0
@@ -835,8 +835,8 @@
       "state": "Jammu and Kashmir",
       "state_code": "IN-JK",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-JK.geojson",
       "segments": 371,
       "total_km": 2075.93,
@@ -874,7 +874,7 @@
       "state_code": "IN-KA",
       "verified_rules": false,
       "two_wheeler_status": "partial_verified",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-KA.geojson",
       "segments": 4994,
       "total_km": 29819.45,
@@ -918,7 +918,7 @@
       "state_code": "IN-KL",
       "verified_rules": true,
       "two_wheeler_status": "verified",
-      "school_zone_limit_kmh": 30,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-KL.geojson",
       "segments": 7097,
       "total_km": 6582.18,
@@ -956,7 +956,7 @@
       "state_code": "IN-LA",
       "verified_rules": false,
       "two_wheeler_status": "partial_verified",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-LA.geojson",
       "segments": 30,
       "total_km": 788.3,
@@ -987,8 +987,8 @@
       "state": "Lakshadweep",
       "state_code": "IN-LD",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-LD.geojson",
       "segments": 148,
       "total_km": 87.1,
@@ -1020,21 +1020,21 @@
       "state_code": "IN-MH",
       "verified_rules": true,
       "two_wheeler_status": "partial_verified",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-MH.geojson",
-      "segments": 5746,
+      "segments": 5749,
       "total_km": 41528.16,
-      "known_segments": 5624,
+      "known_segments": 5627,
       "known_km": 40882.7,
       "not_known_segments": 122,
       "not_known_km": 645.46,
-      "bike_known_km": 39252.3,
-      "bike_prohibited_km": 1630.4,
+      "bike_known_km": 39227.74,
+      "bike_prohibited_km": 1654.96,
       "bike_not_known_km": 645.46,
       "school_zone_segments": 30,
       "by_road_type": {
         "EXPRESSWAY": {
-          "segments": 673,
+          "segments": 676,
           "total_km": 1848.14,
           "known_km": 1848.14,
           "not_known_km": 0.0
@@ -1063,8 +1063,8 @@
       "state": "Meghalaya",
       "state_code": "IN-ML",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-ML.geojson",
       "segments": 58,
       "total_km": 1252.56,
@@ -1101,8 +1101,8 @@
       "state": "Manipur",
       "state_code": "IN-MN",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-MN.geojson",
       "segments": 72,
       "total_km": 1740.59,
@@ -1133,8 +1133,8 @@
       "state": "Madhya Pradesh",
       "state_code": "IN-MP",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-MP.geojson",
       "segments": 1728,
       "total_km": 23559.21,
@@ -1177,8 +1177,8 @@
       "state": "Mizoram",
       "state_code": "IN-MZ",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-MZ.geojson",
       "segments": 33,
       "total_km": 1442.62,
@@ -1216,7 +1216,7 @@
       "state_code": "IN-NL",
       "verified_rules": false,
       "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-NL.geojson",
       "segments": 54,
       "total_km": 1475.1,
@@ -1254,7 +1254,7 @@
       "state_code": "IN-OD",
       "verified_rules": true,
       "two_wheeler_status": "verified",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-OD.geojson",
       "segments": 760,
       "total_km": 10854.58,
@@ -1291,8 +1291,8 @@
       "state": "Punjab",
       "state_code": "IN-PB",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-PB.geojson",
       "segments": 970,
       "total_km": 6435.07,
@@ -1335,8 +1335,8 @@
       "state": "Puducherry",
       "state_code": "IN-PY",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-PY.geojson",
       "segments": 95,
       "total_km": 258.22,
@@ -1373,8 +1373,8 @@
       "state": "Rajasthan",
       "state_code": "IN-RJ",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-RJ.geojson",
       "segments": 2411,
       "total_km": 30828.55,
@@ -1455,8 +1455,8 @@
       "state": "Tamil Nadu",
       "state_code": "IN-TN",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-TN.geojson",
       "segments": 5179,
       "total_km": 22090.17,
@@ -1499,8 +1499,8 @@
       "state": "Tripura",
       "state_code": "IN-TR",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-TR.geojson",
       "segments": 54,
       "total_km": 664.06,
@@ -1532,21 +1532,21 @@
       "state_code": "IN-TS",
       "verified_rules": false,
       "two_wheeler_status": "partial_verified",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-TS.geojson",
-      "segments": 3427,
+      "segments": 3491,
       "total_km": 8565.37,
-      "known_segments": 3153,
+      "known_segments": 3217,
       "known_km": 7936.52,
       "not_known_segments": 274,
       "not_known_km": 628.85,
-      "bike_known_km": 7936.52,
-      "bike_prohibited_km": 0.0,
+      "bike_known_km": 7571.88,
+      "bike_prohibited_km": 364.64,
       "bike_not_known_km": 628.85,
       "school_zone_segments": 50,
       "by_road_type": {
         "EXPRESSWAY": {
-          "segments": 521,
+          "segments": 585,
           "total_km": 578.05,
           "known_km": 578.05,
           "not_known_km": 0.0
@@ -1575,8 +1575,8 @@
       "state": "Uttarakhand",
       "state_code": "IN-UK",
       "verified_rules": false,
-      "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "two_wheeler_status": "morth_default",
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-UK.geojson",
       "segments": 426,
       "total_km": 4590.3,
@@ -1620,7 +1620,7 @@
       "state_code": "IN-UP",
       "verified_rules": false,
       "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-UP.geojson",
       "segments": 2882,
       "total_km": 26869.53,
@@ -1664,7 +1664,7 @@
       "state_code": "IN-WB",
       "verified_rules": false,
       "two_wheeler_status": "not_known",
-      "school_zone_limit_kmh": null,
+      "school_zone_limit_kmh": 25,
       "geojson_file": "states/IN-WB.geojson",
       "segments": 1982,
       "total_km": 8360.86,

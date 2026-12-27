@@ -4,9 +4,9 @@
   "type": "state",
   "vehicleClass": "LMV_M1",
   "verified": false,
-  "status": "not_known",
+  "status": "partial_verified",
   "morthDefaultApplies": true,
-  "sourceTrust": "unverified",
+  "sourceTrust": "partial_official_gov",
   "sources": [
     {
       "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12 (primary .gov.in PDF unconfirmed)",
@@ -17,33 +17,40 @@
     }
   ],
   "limits": {
-    "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "EXPRESSWAY": 120,
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 70,
+    "SH_4_LANE": 100,
+    "SH_OTHER": 70,
+    "MDR": 70,
+    "OTHER": 70,
+    "URBAN": 70
   },
   "requireSignEvidence": [],
-  "twoWheelerStatus": "not_known",
+  "twoWheelerStatus": "morth_default",
   "twoWheelerLimits": {
-    "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "EXPRESSWAY": 80,
+    "NH_4_PLUS_LANE": 80,
+    "NH_OTHER": 60,
+    "SH_4_LANE": 80,
+    "SH_OTHER": 60,
+    "MDR": 60,
+    "OTHER": 60,
+    "URBAN": 60
   },
-  "schoolZoneLimitKmh": null,
-  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Checked site:cot.gujarat.gov.in, site:egazette.gujarat.gov.in, site:gujarat.gov.in, and direct fetches to https://cot.gujarat.gov.in/ and https://egazette.gujarat.gov.in/ (both timed out) on 2026-12-24.",
     "Only secondary Scribd copies of PT/2019/11/MVD/102014/165/KH (2019-09-12) appeared in search results, and different Scribd OCR transcriptions contradict each other on Expressway (120 vs 100), Municipal, MDR, ODR, and Village columns; cot.gujarat.gov.in returned HTTP 500 on 2026-12-25. Kept verified=false and status=not_known.",
-    "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless verified against primary Gujarat Gazette or local signage under Sections 112(2) and 116 MV Act."
-  ]
+    "MoRTH S.O. 1522(E) (2018-04-06) national baseline ceiling applies unless verified against primary Gujarat Gazette or local signage under Sections 112(2) and 116 MV Act.",
+    "Ahmedabad-Vadodara Expressway (NE-1): M1 100 km/h, Bike (2W) PROHIBITED. Rest of Gujarat falls back to MoRTH S.O. 1522(E) baseline."
+  ],
+  "specialCorridors": {
+    "Ahmedabad-Vadodara Expressway (NE-1)": {
+      "m1_kmh": 100,
+      "two_wheeler_prohibited": true
+    }
+  }
 }

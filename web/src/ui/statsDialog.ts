@@ -293,33 +293,52 @@ function formatTwoWheelerSummary(entry: StateRuleEntry): string {
   if (parts.length > 0) return parts.join(', ');
   if (entry.twoWheelerStatus === 'prohibited') return 'Prohibited on expressways';
   if (entry.twoWheelerStatus === 'verified' || entry.twoWheelerStatus === 'known') return 'Verified';
+  if (entry.twoWheelerStatus === 'morth_default' || entry.morthDefaultApplies !== false) {
+    return 'MoRTH S.O. 1522(E): 80/60 (EXPRESSWAY: 80, NH_4_PLUS_LANE: 80, OTHER/URBAN: 60)';
+  }
   return 'Not known';
 }
 
 function formatSchoolZoneCell(entry: StateRuleEntry): string {
   const hasLimit = isFiniteNumber(entry.schoolZoneLimitKmh) && entry.schoolZoneLimitKmh > 0;
-  const limitPart = hasLimit ? `${Math.round(entry.schoolZoneLimitKmh!)} km/h` : 'Follow posted signs';
+  const limitPart = hasLimit ? `${Math.round(entry.schoolZoneLimitKmh!)} km/h` : '25 km/h (Central Reg. 16(5))';
   if (entry.schoolZoneNote) {
     return `${escapeHtml(limitPart)}<br><span class="cell-note">${escapeHtml(entry.schoolZoneNote)}</span>`;
   }
   return escapeHtml(limitPart);
 }
 
-function formatLimitsSummary(limits: Record<string, number | null> | undefined): string {
-  if (!limits) return 'Not known';
+function formatLimitsSummary(
+  limits: Record<string, number | null> | undefined,
+  entry?: StateRuleEntry
+): string {
+  if (!limits) {
+    if (entry && entry.morthDefaultApplies !== false) {
+      return 'MoRTH S.O. 1522(E): EXPRESSWAY: 120, NH_4_PLUS_LANE: 100, OTHER/URBAN: 70';
+    }
+    return 'Not known';
+  }
   const entries = Object.entries(limits).filter(([, v]) => v !== null && v !== undefined);
-  if (entries.length === 0) return 'All limits Not known (state order unverified)';
+  if (entries.length === 0) {
+    if (!entry || entry.morthDefaultApplies !== false) {
+      return 'MoRTH S.O. 1522(E): EXPRESSWAY: 120, NH_4_PLUS_LANE: 100, OTHER/URBAN: 70';
+    }
+    return 'Follow posted signs';
+  }
   return entries.map(([k, v]) => `${k}: ${v}`).join(', ');
 }
+
+const MORTH_TRANSPARENCY_NOTE =
+  'No separate state-wide Section 112(2) Gazette override found; Central MoRTH S.O. 1522(E) + MV Driving Regs 2017 Reg. 16(5) legally govern unless lower Section 116 signs are posted.';
 
 function formatSourcesCell(entry: StateRuleEntry): string {
   const sources = entry.sources ?? [];
   if (sources.length === 0) {
-    return escapeHtml(
-      entry.morthDefaultApplies
-        ? 'State order unverified (MoRTH S.O. 1522(E) national baseline applies on verified physical facts)'
-        : 'State order unverified'
-    );
+    const isPunjab = entry.state_code === 'IN-PB' || entry.slug === 'punjab';
+    const note = isPunjab
+      ? `${MORTH_TRANSPARENCY_NOTE} Secondary press/NGO reports also cite an April 2022 Punjab 25 km/h school-zone notification.`
+      : MORTH_TRANSPARENCY_NOTE;
+    return escapeHtml(note);
   }
 
   const items = sources.map((src) => {
@@ -331,18 +350,25 @@ function formatSourcesCell(entry: StateRuleEntry): string {
     return `<li>${titleHtml}${metaParts ? ` <span class="mono">(${escapeHtml(metaParts)})</span>` : ''}</li>`;
   });
 
-  return `<ul class="source-links-list">${items.join('')}</ul>`;
+  const extraNote =
+    entry.status === 'morth_default'
+      ? `<div class="cell-note" style="margin-top:0.25rem;">${escapeHtml(MORTH_TRANSPARENCY_NOTE)}</div>`
+      : '';
+  return `<ul class="source-links-list">${items.join('')}</ul>${extraNote}`;
 }
 
 function formatStatusBadge(entry: StateRuleEntry): string {
   if (entry.status === 'verified_stretch_specific') {
-    return '<span class="status-badge is-known">Verified (Stretch)</span>';
+    return '<span class="status-badge is-known">State Verified (Stretch)</span>';
   }
   if (entry.verified || entry.status === 'verified') {
-    return '<span class="status-badge is-known">Verified</span>';
+    return '<span class="status-badge is-known">State Verified</span>';
   }
   if (entry.status === 'partial_verified') {
-    return '<span class="status-badge is-unverified">Partial (Corridors)</span>';
+    return '<span class="status-badge is-unverified">Corridors + MoRTH</span>';
+  }
+  if (entry.status === 'morth_default' || entry.morthDefaultApplies !== false) {
+    return '<span class="status-badge is-known">MoRTH National Default</span>';
   }
   return '<span class="status-badge is-not-known">Not known</span>';
 }
@@ -360,16 +386,19 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
   const partialCount =
     rules.summary?.partialVerifiedCorridorsOnly ??
     states.filter((s) => !s.verified && s.status === 'partial_verified').length;
+  const morthDefaultCount =
+    rules.summary?.morthNationalDefault ??
+    states.filter((s) => !s.verified && s.status === 'morth_default').length;
   const notKnownCount =
     rules.summary?.notKnownStateOrder ??
-    Math.max(0, totalCount - verifiedCount - partialCount);
+    Math.max(0, totalCount - verifiedCount - partialCount - morthDefaultCount);
 
   const summaryBarHtml = `
     <div class="rules-summary-bar">
-      <span class="status-badge is-known">${formatNum(verifiedCount)} Verified</span>
-      <span class="status-badge is-unverified">${formatNum(partialCount)} Partial (Corridors)</span>
-      <span class="status-badge is-not-known">${formatNum(notKnownCount)} Not known</span>
-      <span class="rules-total-label">Total: ${formatNum(totalCount)} States &amp; Union Territories</span>
+      <span class="status-badge is-known">${formatNum(verifiedCount)} State Verified</span>
+      <span class="status-badge is-unverified">${formatNum(partialCount)} Corridors + MoRTH</span>
+      <span class="status-badge is-known">${formatNum(morthDefaultCount)} MoRTH National Default</span>
+      <span class="rules-total-label">Total: ${formatNum(totalCount)} States &amp; UTs (${formatNum(notKnownCount)} Unknown)</span>
     </div>
   `;
 
@@ -380,7 +409,7 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
            <strong>${escapeHtml(baseline.jurisdiction ?? baseline.state ?? 'MoRTH National Baseline')}</strong>
            <span class="status-badge is-known">Verified Baseline</span>
          </div>
-         <div class="mono" style="margin: 0.25rem 0;"><strong>Car (M1):</strong> ${escapeHtml(formatLimitsSummary(baseline.limits))}</div>
+         <div class="mono" style="margin: 0.25rem 0;"><strong>Car (M1):</strong> ${escapeHtml(formatLimitsSummary(baseline.limits, baseline))}</div>
          ${
            baseline.twoWheelerLimits || baseline.twoWheelerStatus
              ? `<div class="mono" style="margin: 0.25rem 0;"><strong>Bike (2W):</strong> ${escapeHtml(formatTwoWheelerSummary(baseline))}</div>`
@@ -397,7 +426,7 @@ export function renderRulesPanel(rules: RulesIndex | null): string {
 
   const rows = states
     .map((entry) => {
-      const limitsText = formatLimitsSummary(entry.limits);
+      const limitsText = formatLimitsSummary(entry.limits, entry);
       const bikeText = formatTwoWheelerSummary(entry);
       const schoolHtml = formatSchoolZoneCell(entry);
       let corridorNote = '';

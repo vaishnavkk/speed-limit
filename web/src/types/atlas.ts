@@ -107,6 +107,7 @@ export interface RulesIndex {
     totalStatesAndUTs?: number;
     verifiedStateWideOrCityWide?: number;
     partialVerifiedCorridorsOnly?: number;
+    morthNationalDefault?: number;
     notKnownStateOrder?: number;
   };
   states: StateRuleEntry[];

@@ -17,14 +17,14 @@
     }
   ],
   "limits": {
-    "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "EXPRESSWAY": 120,
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 70,
+    "SH_4_LANE": 100,
+    "SH_OTHER": 70,
+    "MDR": 70,
+    "OTHER": 70,
+    "URBAN": 70
   },
   "specialCorridors": {
     "GHMC Municipal Limits (Hyderabad)": {
@@ -34,25 +34,34 @@
       "two_wheeler_divided_kmh": 50,
       "two_wheeler_undivided_kmh": 40,
       "two_wheeler_colony_residential_kmh": 30
+    },
+    "Hyderabad Nehru ORR": {
+      "lanes_1_2_kmh": 120,
+      "lanes_3_4_kmh": 80,
+      "two_wheeler_prohibited": true
+    },
+    "RGIA Airport Road": {
+      "m1_kmh": 80
     }
   },
   "requireSignEvidence": [],
   "twoWheelerStatus": "partial_verified",
   "twoWheelerLimits": {
-    "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "EXPRESSWAY": 80,
+    "NH_4_PLUS_LANE": 80,
+    "NH_OTHER": 60,
+    "SH_4_LANE": 80,
+    "SH_OTHER": 60,
+    "MDR": 60,
+    "OTHER": 60,
+    "URBAN": 60
   },
-  "schoolZoneLimitKmh": null,
-  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "GHMC municipal car speed limits (60 divided / 50 undivided / 30 colony) and other vehicles incl. 2W/3W/Buses/Goods (50 divided / 40 undivided / 30 colony) are directly verified on https://echallan.tspolice.gov.in/htp/speed.html (re-checked 2026-12-25).",
-    "Checked hmda.gov.in/orr/, hmda.gov.in/gos-acts/, echallan.tspolice.gov.in/htp/corridors.html, cyberabadpolice.gov.in, and hyderabadpolice.gov.in on 2026-12-24: no primary .gov.in notification PDF/table was found confirming Nehru ORR (120/80 reported in press) or PVNR Expressway (80 vs 40-60 reported in press); non-GHMC state-wide Telangana NH/SH/MDR notification also remains not_known (MoRTH S.O. 1522(E) applies by default)."
+    "Checked hmda.gov.in/orr/, hmda.gov.in/gos-acts/, echallan.tspolice.gov.in/htp/corridors.html, cyberabadpolice.gov.in, and hyderabadpolice.gov.in on 2026-12-24: no primary .gov.in notification PDF/table was found confirming Nehru ORR (120/80 reported in press) or PVNR Expressway (80 vs 40-60 reported in press); non-GHMC state-wide Telangana NH/SH/MDR notification also remains not_known (MoRTH S.O. 1522(E) applies by default).",
+    "Hyderabad Nehru ORR (M1: 120 Lanes 1-2 / 80 Lanes 3-4, 2W PROHIBITED) and RGIA Airport Road (80 km/h) added alongside GHMC; MoRTH S.O. 1522(E) applies elsewhere."
   ]
 }

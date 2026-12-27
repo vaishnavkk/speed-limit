@@ -21,6 +21,13 @@
       "date": null,
       "url": "https://www.wbtrafficpolice.com/notification.php",
       "status": "official portal hosting Commissionerate speed-limit orders; no uniform state-wide M1 gazette table found"
+    },
+    {
+      "title": "West Bengal Transport Department Speed Limit Notification (January 2025)",
+      "notificationNumber": "WB Transport Dept Jan 2025",
+      "date": "2025-01",
+      "url": null,
+      "status": "sets uniform urban 50 km/h, market/residential 30 km/h, and school zone 25 km/h for all vehicles"
     }
   ],
   "limits": {
@@ -31,12 +38,17 @@
     "SH_OTHER": null,
     "MDR": null,
     "OTHER": null,
-    "URBAN": null
+    "URBAN": 50
   },
   "specialCorridors": {
     "Kolkata Metropolitan Corridors": {
       "arterial_flyovers_kmh": "40-60",
       "narrow_feeder_kmh": "25-30"
+    },
+    "West Bengal Urban / Market / School (Jan 2025)": {
+      "urban_kmh": 50,
+      "market_residential_kmh": 30,
+      "school_zone_kmh": 25
     }
   },
   "requireSignEvidence": [],
@@ -56,6 +68,6 @@
     "OTHER": null,
     "URBAN": null
   },
-  "schoolZoneLimitKmh": null,
-  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h school zone limit (West Bengal Transport Dept Notification, January 2025; consistent with Central MV Driving Regulations, 2017, Reg. 16(5))."
 }

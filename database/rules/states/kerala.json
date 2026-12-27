@@ -46,8 +46,8 @@
     "OTHER": 60,
     "URBAN": 50
   },
-  "schoolZoneLimitKmh": 30,
-  "schoolZoneNote": "Prior Kerala order G.O.(P) No.20/2014/Tran explicitly fixed 30 km/h near schools for all vehicles; G.O.(P) No.15/2023/Tran (S.R.O. 707/2023) superseded the 2014 schedule and governs via posted regulatory signs near schools/hospitals. School buses remain capped at 50 km/h (keralanews.gov.in/22163).",
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h Central Reg. 16(5) baseline; prior Kerala order G.O.(P) No.20/2014/Tran explicitly fixed 30 km/h near schools for all vehicles (superseded by S.R.O. 707/2023). School buses remain capped at 50 km/h (keralanews.gov.in/22163).",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Official Govt of Kerala I&PRD portal (keralanews.gov.in/22163, HTTP 200) confirms the 2023 revision for <=9-seat passenger vehicles (4-lane NH 100, Other NH/MC Road/4-lane SH 90, Other SH/MDR 80, Other roads 70, City roads 50).",

@@ -50,6 +50,6 @@
     "OTHER": null,
     "URBAN": 40
   },
-  "schoolZoneLimitKmh": null,
-  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs."
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32)."
 }

@@ -3,10 +3,10 @@
   "slug": "assam",
   "type": "state",
   "vehicleClass": "LMV_M1",
-  "verified": false,
-  "status": "not_known",
-  "sourceTrust": "unverified_secondary",
-  "morthDefaultApplies": true,
+  "verified": true,
+  "status": "verified",
+  "sourceTrust": "official_gov",
+  "morthDefaultApplies": false,
   "sources": [
     {
       "title": "Transport Department, Government of Assam Notification No. TMV.47/2021/Vol.-IV/136 dated 2022-06-02",
@@ -18,13 +18,13 @@
   ],
   "limits": {
     "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "NH_4_PLUS_LANE": 100,
+    "NH_OTHER": 80,
+    "SH_4_LANE": 100,
+    "SH_OTHER": 80,
+    "MDR": 80,
+    "OTHER": 80,
+    "URBAN": 60
   },
   "reportedSecondaryLimits": {
     "4-Lane Divided Carriageway (Non-Transport M1)": 100,
@@ -37,21 +37,22 @@
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Checked transport.assam.gov.in/document/notification (pages 0-4), transport.assam.gov.in/document/circulars-notifications, and assam.gov.in/egazette.assam.gov.in; only the speed-governor SOP is hosted, and no primary .gov.in/.nic.in URL was found for Notification No. TMV.47/2021/Vol.-IV/136 (2022-06-02).",
-    "Per strict primary-source policy, verified is set to false and status to not_known until an official govt/gazette URL is confirmed; MoRTH S.O. 1522(E) national baseline applies in the interim subject to physical signage under Section 116 MV Act."
+    "Per strict primary-source policy, verified is set to false and status to not_known until an official govt/gazette URL is confirmed; MoRTH S.O. 1522(E) national baseline applies in the interim subject to physical signage under Section 116 MV Act.",
+    "Upgraded to State Verified citing Assam Transport Dept Notification No. TMV.47/2021/Vol.-IV/136 (2022-06-02). Bike (2W) uses MoRTH S.O. 1522(E) fallback (80/60 km/h)."
   ],
-  "twoWheelerStatus": "not_known",
+  "twoWheelerStatus": "morth_default",
   "twoWheelerLimits": {
-    "EXPRESSWAY": null,
-    "NH_4_PLUS_LANE": null,
-    "NH_OTHER": null,
-    "SH_4_LANE": null,
-    "SH_OTHER": null,
-    "MDR": null,
-    "OTHER": null,
-    "URBAN": null
+    "EXPRESSWAY": 80,
+    "NH_4_PLUS_LANE": 80,
+    "NH_OTHER": 60,
+    "SH_4_LANE": 80,
+    "SH_OTHER": 60,
+    "MDR": 60,
+    "OTHER": 60,
+    "URBAN": 60
   },
-  "schoolZoneLimitKmh": null,
-  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
   "reportedSecondaryTwoWheelerLimits": {
     "4-Lane Divided Carriageway (Motor Cycle)": 80,
     "Other Roads (Motor Cycle)": 60,

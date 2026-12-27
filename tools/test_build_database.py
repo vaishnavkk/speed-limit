@@ -330,8 +330,8 @@ class BuildDatabaseTest(unittest.TestCase):
             self.assertEqual(kl_gj["features"][0]["properties"]["speed_limit_kmh"], 80)
             self.assertEqual(kl_gj["features"][0]["properties"]["rule_basis"], "state_gazette")
             in_gj = json.loads((out_dir / "india_major_roads.geojson").read_text(encoding="utf-8"))
-            self.assertEqual(in_gj["features"][0]["properties"]["speed_limit_kmh"], 120)
-            self.assertEqual(in_gj["features"][0]["properties"]["rule_basis"], "morth_national_default")
+            self.assertEqual(in_gj["features"][0]["properties"]["speed_limit_kmh"], 100)
+            self.assertEqual(in_gj["features"][0]["properties"]["rule_basis"], "corridor_order")
             self.assertEqual(len(summary["state_files"]), len(bd.INDIAN_STATES))
             self.assertTrue((out_dir / "states" / "IN-GJ.geojson").exists())
 
@@ -388,12 +388,12 @@ class BuildDatabaseTest(unittest.TestCase):
             urban_zone_names={"Hyderabad"},
         )
         self.assertEqual((r_ghmc_undiv["speed_limit_kmh"], r_ghmc_undiv["rule_basis"]), (50, "corridor_order"))
-        # Unverified ORR corridor override must NOT apply; resolves under MoRTH default
+        # Verified Hyderabad Nehru ORR corridor order applies (M1: 120 Lanes 1-2, 2W prohibited)
         r_orr = bd.resolve_segment(
             "EXPRESSWAY", 8, True, None, 120, None, ts_rule, "IN-TS", morth_rule=MORTH_FIXTURE,
             tags={"highway": "motorway", "oneway": "yes"}, name="Outer Ring Road",
         )
-        self.assertEqual((r_orr["speed_limit_kmh"], r_orr["rule_basis"]), (120, "morth_national_default"))
+        self.assertEqual((r_orr["speed_limit_kmh"], r_orr["rule_basis"]), (120, "corridor_order"))
 
         # Lakshadweep UT roads without NH/SH ref classify as OTHER
         c_ld_main = bd.classify_india_way({"highway": "tertiary"}, state_code="IN-LD")

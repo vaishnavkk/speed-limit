@@ -31,6 +31,14 @@
       "date": "2015-04-15",
       "url": "https://egazette.gov.in",
       "status": "verified as CMVR speed-governor mandate for transport vehicles; does not restrict non-transport M1 cars below S.O. 1522(E)"
+    },
+    {
+      "title": "Motor Vehicles (Driving) Regulations, 2017 — G.S.R. 634(E) dated 2017-06-23 (Regulation 16(5) & Regulation 14(5)(h))",
+      "notificationNumber": "G.S.R. 634(E)",
+      "date": "2017-06-23",
+      "url": "https://egazette.gov.in",
+      "officialPortal": "https://egazette.gov.in",
+      "status": "verified central statutory baseline: max 25 km/h (or lower if signed) passing signed schools, hospitals, or construction sites, with no overtaking (Reg. 16(5) & 14(5)(h))"
     }
   ],
   "limits": {
@@ -68,6 +76,6 @@
     "OTHER": 60,
     "URBAN": 60
   },
-  "schoolZoneLimitKmh": null,
-  "schoolZoneNote": "No national statutory school-zone speed limit is specified in MoRTH S.O. 1522(E) (2018-04-06); state/local orders and posted signs under Section 116 MV Act govern school zones."
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "Max 25 km/h (or lower if signed) passing signed schools, hospitals, or construction sites, and no overtaking (MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)). Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32)."
 }

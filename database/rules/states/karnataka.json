@@ -45,8 +45,8 @@
     "OTHER": null,
     "URBAN": null
   },
-  "schoolZoneLimitKmh": null,
-  "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+  "schoolZoneLimitKmh": 25,
+  "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
   "osmMaxspeedPolicy": "conflict_unknown",
   "notes": [
     "Bengaluru-Mysuru NH-275 access-controlled main carriageway is verified at 100 km/h ceiling for cars with 2/3-wheelers prohibited (service road / old Mysuru road available) via MoRTH PIB PRID 1945193 (2023-08-02, re-checked 2026-12-25); unverified media claims (such as FIR threshold 130 km/h) are excluded.",

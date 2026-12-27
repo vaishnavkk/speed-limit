@@ -276,14 +276,14 @@ test('normalizeRulesIndex and renderRulesPanel support 36-state metadata, citati
   assert.equal(idx.states[1]?.state_code, 'IN-TN');
 
   const html = renderRulesPanel(idx);
-  assert.equal(html.includes('36 States &amp; Union Territories'), true);
-  assert.equal(html.includes('7 Verified'), true);
-  assert.equal(html.includes('9 Partial (Corridors)'), true);
-  assert.equal(html.includes('20 Not known'), true);
+  assert.equal(html.includes('Total: 36 States &amp; UTs'), true);
+  assert.equal(html.includes('7 State Verified'), true);
+  assert.equal(html.includes('9 Corridors + MoRTH'), true);
+  assert.equal(html.includes('MoRTH National Default'), true);
   assert.equal(html.includes('2 verified corridors'), true);
   assert.equal(html.includes('Samruddhi Mahamarg'), true);
   assert.equal(html.includes('202508211827577484.pdf'), true);
-  assert.equal(html.includes('Not known'), true);
+  assert.equal(html.includes('All limits Not known'), false);
 });
 
 test('normalizeSummary converts keyed by_state object and preserves state_files and known_pct_km', () => {

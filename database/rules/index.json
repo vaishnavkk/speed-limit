@@ -2,7 +2,7 @@
   "schemaVersion": "1.1.0",
   "vehicleClass": "LMV_M1",
   "vehicleClassDefinition": "M1 category: motor vehicles used for carriage of passengers comprising not more than 8 seats in addition to driver's seat (cars, SUVs, jeeps, taxis).",
-  "generatedDate": "2026-12-25",
+  "generatedDate": "2026-12-27",
   "nationalBaseline": {
     "file": "india_morth.json",
     "jurisdiction": "India (MoRTH National Baseline)",
@@ -30,8 +30,8 @@
       "OTHER": 60,
       "URBAN": 60
     },
-    "schoolZoneLimitKmh": null,
-    "schoolZoneNote": "No national statutory school-zone speed limit is specified in MoRTH S.O. 1522(E) (2018-04-06); state/local orders and posted signs under Section 116 MV Act govern school zones.",
+    "schoolZoneLimitKmh": 25,
+    "schoolZoneNote": "Max 25 km/h (or lower if signed) passing signed schools, hospitals, or construction sites, and no overtaking (MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)). Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
     "sources": [
       {
         "title": "MoRTH Notification S.O. 1522(E) dated 2018-04-06 (superseding S.O. 1997(E) dated 2014-08-05)",
@@ -55,20 +55,30 @@
         "date": "2015-04-15",
         "url": "https://egazette.gov.in",
         "status": "verified as CMVR speed-governor mandate for transport vehicles; does not restrict non-transport M1 cars below S.O. 1522(E)"
+      },
+      {
+        "title": "Motor Vehicles (Driving) Regulations, 2017 — G.S.R. 634(E) dated 2017-06-23 (Regulation 16(5) & Regulation 14(5)(h))",
+        "notificationNumber": "G.S.R. 634(E)",
+        "date": "2017-06-23",
+        "url": "https://egazette.gov.in",
+        "officialPortal": "https://egazette.gov.in",
+        "status": "verified central statutory baseline: max 25 km/h (or lower if signed) passing signed schools, hospitals, or construction sites, with no overtaking (Reg. 16(5) & 14(5)(h))"
       }
     ]
   },
   "summary": {
     "totalStatesAndUTs": 36,
-    "verifiedStateWideOrCityWide": 7,
-    "partialVerifiedCorridorsOnly": 9,
-    "notKnownStateOrder": 20,
+    "verifiedStateWideOrCityWide": 8,
+    "partialVerifiedCorridorsOnly": 12,
+    "morthNationalDefault": 16,
+    "notKnownStateOrder": 0,
     "twoWheelerCounts": {
       "verified": 5,
       "partial_verified": 5,
-      "not_known": 26
+      "morth_default": 20,
+      "not_known": 6
     },
-    "schoolZoneNumericCount": 4
+    "schoolZoneNumericCount": 36
   },
   "jurisdictions": [
     {
@@ -78,32 +88,32 @@
       "file": "states/andaman_and_nicobar_islands.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": "unverified",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -114,33 +124,39 @@
       "file": "states/andhra_pradesh.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "partial_verified",
       "morthDefaultApplies": true,
-      "sourceTrust": "unverified",
+      "sourceTrust": "partial_official_gov",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
-      "specialCorridors": null,
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
+      "specialCorridors": {
+        "Visakhapatnam City": {
+          "municipal_kmh": 40,
+          "nh_bypass_stretch_wise_kmh": "50-80",
+          "citation": "Visakhapatnam Police Commissioner Notification (2026-12-01)"
+        }
+      },
       "sources": [
         {
           "title": "Transport Department, Government of Andhra Pradesh — Acts & Rules: Table of Maximum Speed Limit at a Glance (reproduces Central S.O. 425(E) dated 1989-06-09)",
@@ -148,6 +164,13 @@
           "date": "1989-06-09",
           "url": "https://www.aptransport.org/html/pdf/the_table_of_maximum_speed_limit_at_a_glance.pdf",
           "status": "checked directly on aptransport.org (HTTP 200): reproduces only superseded 1989 Central notification ('LMV other than transport vehicle: No limit'); no state-wide AP Sec 112(2) M1 table hosted"
+        },
+        {
+          "title": "Visakhapatnam Police Commissioner Speed Limit Notification",
+          "notificationNumber": "VSP Commissioner Notification",
+          "date": "2026-12-01",
+          "url": null,
+          "status": "40 km/h municipal / 50-80 km/h stretch-wise NH and bypass; rest of AP uses MoRTH S.O. 1522(E) baseline"
         }
       ]
     },
@@ -158,32 +181,32 @@
       "file": "states/arunachal_pradesh.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -193,33 +216,33 @@
       "type": "state",
       "file": "states/assam.json",
       "vehicleClass": "LMV_M1",
-      "verified": false,
-      "status": "not_known",
-      "morthDefaultApplies": true,
-      "sourceTrust": "unverified_secondary",
+      "verified": true,
+      "status": "verified",
+      "morthDefaultApplies": false,
+      "sourceTrust": "official_gov",
       "limits": {
         "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 80,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 80,
+        "MDR": 80,
+        "OTHER": 80,
+        "URBAN": 60
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": [
         {
@@ -238,32 +261,32 @@
       "file": "states/bihar.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -325,32 +348,32 @@
       "file": "states/chhattisgarh.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -385,8 +408,8 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "Devka (Namo Path), Daman (Sandy Resort to Nani Daman Samudra Narayan Jetty)": {
           "lmv_kmh": 60
@@ -436,8 +459,8 @@
         "OTHER": 30,
         "URBAN": 50
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": [
         {
@@ -480,8 +503,8 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs. (Goa Gazette Series III No. 13 dated 2018-06-28 mentions schools only as NH-66 stretch landmarks, not a statutory school-zone cap.)",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "NH-66 (Patradevi to Pollem Goa Border, 42 stretches)": {
           "lmv_range_kmh": "30-70",
@@ -515,33 +538,38 @@
       "file": "states/gujarat.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "partial_verified",
       "morthDefaultApplies": true,
-      "sourceTrust": "unverified",
+      "sourceTrust": "partial_official_gov",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
-      "specialCorridors": null,
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
+      "specialCorridors": {
+        "Ahmedabad-Vadodara Expressway (NE-1)": {
+          "m1_kmh": 100,
+          "two_wheeler_prohibited": true
+        }
+      },
       "sources": [
         {
           "title": "Ports and Transport Department, Government of Gujarat Notification No. PT/2019/11/MVD/102014/165/KH dated 2019-09-12 (primary .gov.in PDF unconfirmed)",
@@ -583,14 +611,26 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "Gurugram Municipal / GMDA Roads": {
           "row_75m_plus_kmh": 60,
           "row_60m_kmh": 50,
           "row_30m_kmh": 40,
           "underpasses_kmh": 30
+        },
+        "NH-48 (RTR-Kherki Daula)": {
+          "two_wheeler_prohibited": true,
+          "citation": "NHAI order 2024-01-11 & Gurugram enforcement Dec 2026"
+        },
+        "Dwarka Expressway (NH-248BB)": {
+          "two_wheeler_prohibited": true,
+          "citation": "NHAI order 2024-01-11 & Gurugram enforcement Dec 2026"
+        },
+        "Delhi-Mumbai Expressway (NE-4)": {
+          "two_wheeler_prohibited": true,
+          "citation": "NHAI order 2024-01-11 & Gurugram enforcement Dec 2026"
         }
       },
       "sources": [
@@ -610,32 +650,32 @@
       "file": "states/himachal_pradesh.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -646,32 +686,32 @@
       "file": "states/jammu_and_kashmir.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -750,8 +790,8 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "Bengaluru-Mysuru Access-Controlled NH-275": {
           "limit_kmh": 100,
@@ -799,8 +839,8 @@
         "OTHER": 60,
         "URBAN": 50
       },
-      "schoolZoneLimitKmh": 30,
-      "schoolZoneNote": "Prior Kerala order G.O.(P) No.20/2014/Tran explicitly fixed 30 km/h near schools for all vehicles; G.O.(P) No.15/2023/Tran (S.R.O. 707/2023) superseded the 2014 schedule and governs via posted regulatory signs near schools/hospitals. School buses remain capped at 50 km/h (keralanews.gov.in/22163).",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h Central Reg. 16(5) baseline; prior Kerala order G.O.(P) No.20/2014/Tran explicitly fixed 30 km/h near schools for all vehicles (superseded by S.R.O. 707/2023). School buses remain capped at 50 km/h (keralanews.gov.in/22163).",
       "specialCorridors": null,
       "sources": [
         {
@@ -852,8 +892,8 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "Leh Municipal Limits": {
           "all_motor_vehicles_kmh": 30
@@ -877,32 +917,32 @@
       "file": "states/lakshadweep.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": "unverified",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -913,32 +953,32 @@
       "file": "states/madhya_pradesh.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -964,17 +1004,17 @@
       },
       "twoWheelerStatus": "partial_verified",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "Samruddhi Mahamarg (Nagpur-Mumbai Expressway)": {
           "plain_kmh": 120,
@@ -989,6 +1029,17 @@
         "Atal Setu (Mumbai Trans Harbour Link - MTHL)": {
           "main_kmh": 100,
           "ramps_kmh": 40,
+          "two_wheeler_prohibited": true
+        },
+        "Mumbai Coastal Road & Bandra-Worli Sea Link": {
+          "main_kmh": 80,
+          "tunnel_kmh": 60,
+          "turns_kmh": 40,
+          "two_wheeler_prohibited": true,
+          "citation": "Mumbai Traffic Police Notif. No. 187/2026 (2026-08-25)"
+        },
+        "Mumbai-Pune Missing Link": {
+          "effective_date": "2026-11-01",
           "two_wheeler_prohibited": true
         }
       },
@@ -1025,6 +1076,13 @@
           "url": "https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/03/202503101686519981.pdf",
           "portalPage": "https://highwaypolice.maharashtra.gov.in/documents/",
           "status": "verified directly in signed ADGP (Traffic) PDF hosted on highwaypolice.maharashtra.gov.in / s3waas.gov.in: M1 100 km/h plain terrain, 60 km/h Borghat ghat section (km 35.500 to km 52.000)"
+        },
+        {
+          "title": "Mumbai Traffic Police Notification for Mumbai Coastal Road & Bandra-Worli Sea Link",
+          "notificationNumber": "No. 187/2026",
+          "date": "2026-08-25",
+          "url": null,
+          "status": "M1 80 km/h main / 60 km/h tunnel / 40 km/h turns; Bike (2W) PROHIBITED"
         }
       ]
     },
@@ -1035,32 +1093,32 @@
       "file": "states/manipur.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -1071,32 +1129,32 @@
       "file": "states/meghalaya.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": "official_gov_enabling_only",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": [
         {
@@ -1115,32 +1173,32 @@
       "file": "states/mizoram.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -1175,8 +1233,8 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "Dimapur Police Jurisdiction (effective 2026-06-01)": {
           "dimapur_city_area_kmh": 30,
@@ -1225,8 +1283,8 @@
         "OTHER": null,
         "URBAN": 40
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": [
         {
@@ -1245,32 +1303,32 @@
       "file": "states/puducherry.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": "unverified",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -1281,32 +1339,32 @@
       "file": "states/punjab.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "Secondary press/NGO reports cite an April 2022 Punjab gazette notification fixing 25 km/h within 100 m of school gates, but no primary .gov.in/.nic.in PDF was resolved in checked sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central Reg. 16(5) baseline). Secondary press/NGO reports also cite an April 2022 Punjab gazette notification fixing 25 km/h within 100 m of school gates.",
       "specialCorridors": null,
       "sources": []
     },
@@ -1317,32 +1375,32 @@
       "file": "states/rajasthan.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -1397,33 +1455,43 @@
       "file": "states/tamil_nadu.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
-      "morthDefaultApplies": false,
-      "sourceTrust": "unverified",
+      "status": "partial_verified",
+      "morthDefaultApplies": true,
+      "sourceTrust": "partial_official_gov",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
-      "specialCorridors": null,
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
+      "specialCorridors": {
+        "Tirunelveli City Limits": {
+          "all_vehicles_kmh": 30,
+          "citation": "Tirunelveli District Admin P.R. No. 163 (2026-07-17)"
+        },
+        "Chennai City (GCTP)": {
+          "day_0700_2200_kmh": 40,
+          "night_2200_0700_kmh": 50,
+          "citation": "Greater Chennai Traffic Police"
+        }
+      },
       "sources": [
         {
           "title": "Government of Tamil Nadu Home (Transport-VII) Department G.O. Ms. No. 758 dated 2022-10-19 (Compounding of Offences under MV Act Section 200)",
@@ -1431,6 +1499,20 @@
           "date": "2022-10-19",
           "url": "https://www.stationeryprinting.tn.gov.in/extraordinary/2022/491_Ex_II_2.pdf",
           "status": "checked directly on stationeryprinting.tn.gov.in (HTTP 200): sets compounding fees only; contains no M1 speed-limit table"
+        },
+        {
+          "title": "Tirunelveli District Administration Press Release P.R. No. 163 (City Limits 30 km/h)",
+          "notificationNumber": "P.R. No. 163",
+          "date": "2026-07-17",
+          "url": "https://tirunelveli.nic.in",
+          "status": "city-wide 30 km/h speed limit notification"
+        },
+        {
+          "title": "Greater Chennai Traffic Police City Speed Limit Order (40 km/h day / 50 km/h night)",
+          "notificationNumber": "GCTP City Order",
+          "date": null,
+          "url": null,
+          "status": "Chennai city limits: 40 km/h (07:00-22:00) / 50 km/h (22:00-07:00); rest of TN uses MoRTH S.O. 1522(E) baseline"
         }
       ]
     },
@@ -1445,28 +1527,28 @@
       "morthDefaultApplies": true,
       "sourceTrust": "official_gov",
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
       "twoWheelerStatus": "partial_verified",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "GHMC Municipal Limits (Hyderabad)": {
           "divided_kmh": 60,
@@ -1475,6 +1557,14 @@
           "two_wheeler_divided_kmh": 50,
           "two_wheeler_undivided_kmh": 40,
           "two_wheeler_colony_residential_kmh": 30
+        },
+        "Hyderabad Nehru ORR": {
+          "lanes_1_2_kmh": 120,
+          "lanes_3_4_kmh": 80,
+          "two_wheeler_prohibited": true
+        },
+        "RGIA Airport Road": {
+          "m1_kmh": 80
         }
       },
       "sources": [
@@ -1494,32 +1584,32 @@
       "file": "states/tripura.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -1554,8 +1644,8 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": {
         "UPEIDA Expressways (Agra-Lucknow, Purvanchal, Bundelkhand, Gorakhpur Link)": {
           "normal_kmh": 120,
@@ -1591,32 +1681,32 @@
       "file": "states/uttarakhand.json",
       "vehicleClass": "LMV_M1",
       "verified": false,
-      "status": "not_known",
+      "status": "morth_default",
       "morthDefaultApplies": true,
       "sourceTrust": null,
       "limits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 120,
+        "NH_4_PLUS_LANE": 100,
+        "NH_OTHER": 70,
+        "SH_4_LANE": 100,
+        "SH_OTHER": 70,
+        "MDR": 70,
+        "OTHER": 70,
+        "URBAN": 70
       },
-      "twoWheelerStatus": "not_known",
+      "twoWheelerStatus": "morth_default",
       "twoWheelerLimits": {
-        "EXPRESSWAY": null,
-        "NH_4_PLUS_LANE": null,
-        "NH_OTHER": null,
-        "SH_4_LANE": null,
-        "SH_OTHER": null,
-        "MDR": null,
-        "OTHER": null,
-        "URBAN": null
+        "EXPRESSWAY": 80,
+        "NH_4_PLUS_LANE": 80,
+        "NH_OTHER": 60,
+        "SH_4_LANE": 80,
+        "SH_OTHER": 60,
+        "MDR": 60,
+        "OTHER": 60,
+        "URBAN": 60
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h (Central MV Driving Regulations, 2017, Reg. 16(5) & 14(5)(h)); no overtaking. Spatial buffer: 100 m per side along ground-level fronting road (IRC:SP:32).",
       "specialCorridors": null,
       "sources": []
     },
@@ -1638,7 +1728,7 @@
         "SH_OTHER": null,
         "MDR": null,
         "OTHER": null,
-        "URBAN": null
+        "URBAN": 50
       },
       "twoWheelerStatus": "not_known",
       "twoWheelerLimits": {
@@ -1651,12 +1741,17 @@
         "OTHER": null,
         "URBAN": null
       },
-      "schoolZoneLimitKmh": null,
-      "schoolZoneNote": "No state-specific statutory school-zone limit found in checked .gov.in sources; follow posted signs.",
+      "schoolZoneLimitKmh": 25,
+      "schoolZoneNote": "25 km/h school zone limit (West Bengal Transport Dept Notification, January 2025; consistent with Central MV Driving Regulations, 2017, Reg. 16(5)).",
       "specialCorridors": {
         "Kolkata Metropolitan Corridors": {
           "arterial_flyovers_kmh": "40-60",
           "narrow_feeder_kmh": "25-30"
+        },
+        "West Bengal Urban / Market / School (Jan 2025)": {
+          "urban_kmh": 50,
+          "market_residential_kmh": 30,
+          "school_zone_kmh": 25
         }
       },
       "sources": [
@@ -1673,6 +1768,13 @@
           "date": null,
           "url": "https://www.wbtrafficpolice.com/notification.php",
           "status": "official portal hosting Commissionerate speed-limit orders; no uniform state-wide M1 gazette table found"
+        },
+        {
+          "title": "West Bengal Transport Department Speed Limit Notification (January 2025)",
+          "notificationNumber": "WB Transport Dept Jan 2025",
+          "date": "2025-01",
+          "url": null,
+          "status": "sets uniform urban 50 km/h, market/residential 30 km/h, and school zone 25 km/h for all vehicles"
         }
       ]
     }

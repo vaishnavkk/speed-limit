@@ -587,6 +587,13 @@ def match_special_corridor(
             return (limit, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Mumbai-Pune Expressway Order No. 1268/2024 (2024-04-19)")
         if "atal setu" in name_l or "mumbai trans harbour" in name_l or "mthl" in name_l:
             return (100, "EXPRESSWAY", "Maharashtra ADGP (Traffic) Atal Setu (MTHL) Order No. 147/2024 (2024-01-09)")
+        if "coastal road" in name_l or "bandra-worli" in name_l or "bandra - worli" in name_l or "sea link" in name_l:
+            limit = 60 if tags.get("tunnel") == "yes" else 80
+            return (limit, "EXPRESSWAY", "Mumbai Traffic Police Notif. No. 187/2026 (2026-08-25): Coastal Rd & Sea Link")
+
+    if state_code == "IN-GJ" and hw in ("motorway", "trunk") and divided is True:
+        if "ne-1" in ref_l or "ne 1" in ref_l or ("ahmedabad" in name_l and "vadodara" in name_l):
+            return (100, "EXPRESSWAY", "Ahmedabad-Vadodara Expressway (NE-1): M1 100 km/h, 2W prohibited")
 
     if state_code == "IN-UP" and hw == "motorway" and divided is True:
         if any(k in name_l for k in ("agra - lucknow", "agra-lucknow", "purvanchal", "bundelkhand", "gorakhpur link")):
@@ -598,18 +605,24 @@ def match_special_corridor(
         if ("mysuru" in name_l or "mysore" in name_l) and "expressway" in name_l and "service" not in name_l:
             return (100, "NH_4_PLUS_LANE", "NHAI / Karnataka Traffic Police NH-275 Access-Controlled Highway Order (2023-08-01)")
 
-    if state_code == "IN-TS" and in_urban is True:
-        ghmc_cfg = special_corridors.get("GHMC Municipal Limits (Hyderabad)")
-        zones_l = {z.lower() for z in (urban_zone_names or set())}
-        in_ghmc = any(("hyderabad" in z or "ghmc" in z) for z in zones_l)
-        if ghmc_cfg and in_ghmc and divided is not None:
-            ghmc_limit = ghmc_cfg.get("divided_kmh") if divided else ghmc_cfg.get("undivided_kmh")
-            if ghmc_limit is not None:
-                return (
-                    int(ghmc_limit),
-                    "URBAN",
-                    "Hyderabad Traffic Police / Telangana Police: GHMC Municipal Limits (echallan.tspolice.gov.in)",
-                )
+    if state_code == "IN-TS":
+        if hw in ("motorway", "trunk") and divided is True:
+            if "outer ring road" in name_l or "nehru orr" in name_l or "orr" in name_l:
+                return (120, "EXPRESSWAY", "Hyderabad Nehru ORR: M1 120 (Lanes 1-2) / 80 (Lanes 3-4), 2W prohibited")
+            if "rgia" in name_l or "airport road" in name_l:
+                return (80, "NH_4_PLUS_LANE", "Hyderabad RGIA Airport Road: M1 80 km/h")
+        if in_urban is True:
+            ghmc_cfg = special_corridors.get("GHMC Municipal Limits (Hyderabad)")
+            zones_l = {z.lower() for z in (urban_zone_names or set())}
+            in_ghmc = any(("hyderabad" in z or "ghmc" in z) for z in zones_l)
+            if ghmc_cfg and in_ghmc and divided is not None:
+                ghmc_limit = ghmc_cfg.get("divided_kmh") if divided else ghmc_cfg.get("undivided_kmh")
+                if ghmc_limit is not None:
+                    return (
+                        int(ghmc_limit),
+                        "URBAN",
+                        "Hyderabad Traffic Police / Telangana Police: GHMC Municipal Limits (echallan.tspolice.gov.in)",
+                    )
 
     return None
 
@@ -775,6 +788,31 @@ def match_bike_special_corridor(
                 "bike_reason": "Two-wheelers prohibited on Atal Setu / MTHL (ADGP(T)/45/Planning/147/2024)",
                 "bike_rule_basis": "state_corridor",
             }
+        if "coastal road" in name_l or "bandra-worli" in name_l or "bandra - worli" in name_l or "sea link" in name_l:
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited on Mumbai Coastal Road & Bandra-Worli Sea Link (Notif. No. 187/2026)",
+                "bike_rule_basis": "state_corridor",
+            }
+
+    if state_code == "IN-GJ" and hw in ("motorway", "trunk") and divided is True:
+        if "ne-1" in ref_l or "ne 1" in ref_l or ("ahmedabad" in name_l and "vadodara" in name_l):
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited on Ahmedabad-Vadodara Expressway (NE-1)",
+                "bike_rule_basis": "state_corridor",
+            }
+
+    if state_code == "IN-HR" and hw in ("motorway", "trunk") and divided is True:
+        if "dwarka" in name_l or "nh-248bb" in ref_l or "nh 248bb" in ref_l or "ne-4" in ref_l or "ne 4" in ref_l or ("delhi" in name_l and "mumbai" in name_l):
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited (NHAI order 2024-01-11 & Gurugram enforcement Dec 2026)",
+                "bike_rule_basis": "state_corridor",
+            }
 
     if state_code == "IN-KA" and hw in ("motorway", "trunk") and divided is True:
         if ("mysuru" in name_l or "mysore" in name_l) and "expressway" in name_l and "service" not in name_l:
@@ -785,18 +823,26 @@ def match_bike_special_corridor(
                 "bike_rule_basis": "state_corridor",
             }
 
-    if state_code == "IN-TS" and in_urban is True:
-        ghmc_cfg = special_corridors.get("GHMC Municipal Limits (Hyderabad)")
-        zones_l = {z.lower() for z in (urban_zone_names or set())}
-        if ghmc_cfg and any(("hyderabad" in z or "ghmc" in z) for z in zones_l) and divided is not None:
-            tw_lim = ghmc_cfg.get("two_wheeler_divided_kmh") if divided else ghmc_cfg.get("two_wheeler_undivided_kmh")
-            if tw_lim is not None:
-                return {
-                    "bike_limit_kmh": int(tw_lim),
-                    "bike_status": "known",
-                    "bike_reason": "GHMC Hyderabad Traffic Police 2W limit (echallan.tspolice.gov.in)",
-                    "bike_rule_basis": "state_corridor",
-                }
+    if state_code == "IN-TS":
+        if hw in ("motorway", "trunk") and divided is True and ("outer ring road" in name_l or "nehru orr" in name_l or "orr" in name_l):
+            return {
+                "bike_limit_kmh": None,
+                "bike_status": "prohibited",
+                "bike_reason": "Two-wheelers prohibited on Hyderabad Nehru ORR",
+                "bike_rule_basis": "state_corridor",
+            }
+        if in_urban is True:
+            ghmc_cfg = special_corridors.get("GHMC Municipal Limits (Hyderabad)")
+            zones_l = {z.lower() for z in (urban_zone_names or set())}
+            if ghmc_cfg and any(("hyderabad" in z or "ghmc" in z) for z in zones_l) and divided is not None:
+                tw_lim = ghmc_cfg.get("two_wheeler_divided_kmh") if divided else ghmc_cfg.get("two_wheeler_undivided_kmh")
+                if tw_lim is not None:
+                    return {
+                        "bike_limit_kmh": int(tw_lim),
+                        "bike_status": "known",
+                        "bike_reason": "GHMC Hyderabad Traffic Police 2W limit (echallan.tspolice.gov.in)",
+                        "bike_rule_basis": "state_corridor",
+                    }
 
     if state_code == "IN-LA" and in_urban is True:
         leh_cfg = special_corridors.get("Leh Municipal Limits")
@@ -950,10 +996,10 @@ def resolve_bike_segment(
                 "bike_rule_basis": "not_known",
             }
 
-    # 3) MoRTH S.O. 1522(E) fallback when state 2W is not_known or partial_verified (outside special corridors)
+    # 3) MoRTH S.O. 1522(E) fallback when state 2W is not_known, morth_default, or partial_verified (outside special corridors)
     if (
         (morth_applies or state_code in ("IN-MH", "IN-KA", "IN-TS", "IN-LA", "IN-CH", "IN-DL"))
-        and tw_status in ("not_known", "partial_verified")
+        and tw_status in ("not_known", "partial_verified", "morth_default")
         and morth_rule
         and morth_rule.get("twoWheelerStatus") == "verified"
     ):

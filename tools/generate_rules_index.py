@@ -44,12 +44,18 @@ def build_rules_index(rules_dir: Path = DEFAULT_RULES_DIR) -> tuple[dict[str, An
 
     verified_count = sum(1 for s in states if s.get("verified") is True)
     partial_count = sum(1 for s in states if not s.get("verified") and s.get("status") == "partial_verified")
-    not_known_count = sum(1 for s in states if not s.get("verified") and s.get("status") != "partial_verified")
+    morth_default_count = sum(1 for s in states if not s.get("verified") and s.get("status") == "morth_default")
+    not_known_count = sum(
+        1
+        for s in states
+        if not s.get("verified") and s.get("status") not in ("partial_verified", "morth_default")
+    )
 
     tw_counter = Counter(s.get("twoWheelerStatus") or "not_known" for s in states)
     two_wheeler_counts = {
         "verified": int(tw_counter.get("verified", 0)),
         "partial_verified": int(tw_counter.get("partial_verified", 0)),
+        "morth_default": int(tw_counter.get("morth_default", 0)),
         "not_known": int(tw_counter.get("not_known", 0)),
     }
     school_zone_numeric_count = sum(1 for s in states if s.get("schoolZoneLimitKmh") is not None)
@@ -101,6 +107,7 @@ def build_rules_index(rules_dir: Path = DEFAULT_RULES_DIR) -> tuple[dict[str, An
             "totalStatesAndUTs": len(states),
             "verifiedStateWideOrCityWide": verified_count,
             "partialVerifiedCorridorsOnly": partial_count,
+            "morthNationalDefault": morth_default_count,
             "notKnownStateOrder": not_known_count,
             "twoWheelerCounts": two_wheeler_counts,
             "schoolZoneNumericCount": school_zone_numeric_count,
@@ -133,9 +140,10 @@ def build_rules_index(rules_dir: Path = DEFAULT_RULES_DIR) -> tuple[dict[str, An
         "",
         f"- **Total Jurisdictions:** {len(states)} (28 States + 8 Union Territories)",
         f"- **M1 Verified State/UT-Wide (or Stretch-Specific Gazette):** {verified_count}",
-        f"- **M1 Partially Verified (Specific Expressways / Cities Only):** {partial_count}",
+        f"- **M1 Partially Verified (Corridors + MoRTH):** {partial_count}",
+        f"- **M1 MoRTH National Default (`morth_default`):** {morth_default_count}",
         f"- **M1 State Order Not Known (`not_known`):** {not_known_count}",
-        f"- **Two-Wheeler (`twoWheelerStatus`):** `{two_wheeler_counts['verified']}` verified, `{two_wheeler_counts['partial_verified']}` partial_verified, `{two_wheeler_counts['not_known']}` not_known",
+        f"- **Two-Wheeler (`twoWheelerStatus`):** `{two_wheeler_counts['verified']}` verified, `{two_wheeler_counts['partial_verified']}` partial_verified, `{two_wheeler_counts['morth_default']}` morth_default, `{two_wheeler_counts['not_known']}` not_known",
         f"- **School Zone (numeric `schoolZoneLimitKmh`):** `{school_zone_numeric_count}` jurisdictions",
         "",
         "### A. Verified State / UT Notifications (`verified: true`)",
@@ -188,9 +196,9 @@ def build_rules_index(rules_dir: Path = DEFAULT_RULES_DIR) -> tuple[dict[str, An
 
     lines.extend([
         "",
-        "### C. Jurisdictions with Unconfirmed State-Wide Order (`status: \"not_known\"`, `verified: false`)",
+        "### C. Jurisdictions Under MoRTH National Default (`status: \"morth_default\"`, `verified: false`)",
         "",
-        "For the following States and Union Territories, no state-wide M1 speed limit notification was verified from an authoritative primary `.gov.in` / `.nic.in` / `egazette` source. `verified` is set to `false`, `status` is `not_known`, and `limits` fields are `null` (`morthDefaultApplies: true` indicates MoRTH S.O. 1522(E) is the statutory national ceiling unless modified by local orders/signage under Sections 112(2) and 116 of the MV Act, 1988; Tamil Nadu has `morthDefaultApplies: false` due to Madras HC S.O. 1522(E) context).",
+        "For the following States and Union Territories, no separate state-wide Section 112(2) Gazette override was found; Central **MoRTH S.O. 1522(E)** (M1: `120/100/70`, 2W: `80/60`) and **MV Driving Regulations, 2017 Reg. 16(5)** (School Zone: `25 km/h`) legally govern unless lower Section 116 signs are posted.",
         "",
         "| Jurisdiction | Type | File | M1 Status | 2W Status | School Zone | MoRTH Ceiling Applies? |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
@@ -200,12 +208,13 @@ def build_rules_index(rules_dir: Path = DEFAULT_RULES_DIR) -> tuple[dict[str, An
         if s.get("verified") or s.get("status") == "partial_verified":
             continue
         slug = s.get("slug")
-        tw_status = s.get("twoWheelerStatus", "not_known")
+        st_status = s.get("status", "morth_default")
+        tw_status = s.get("twoWheelerStatus", "morth_default")
         sz = s.get("schoolZoneLimitKmh")
         sz_str = f"**{sz}**" if sz is not None else "—"
-        morth_str = "Yes (`india_morth.json`)" if s.get("morthDefaultApplies", True) else "No (Madras HC context)"
+        morth_str = "Yes (`india_morth.json`)" if s.get("morthDefaultApplies", True) else "No"
         lines.append(
-            f"| {s['jurisdiction']} | {s.get('type')} | `states/{slug}.json` | `not_known` | `{tw_status}` | {sz_str} | {morth_str} |"
+            f"| {s['jurisdiction']} | {s.get('type')} | `states/{slug}.json` | `{st_status}` | `{tw_status}` | {sz_str} | {morth_str} |"
         )
 
     lines.extend([
